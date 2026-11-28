@@ -186,7 +186,7 @@ textarea.ta,.ta{font-size:13px;line-height:1.45;resize:vertical}
 .nr{margin-top:10px;border:1px solid var(--line);border-left:4px solid var(--warn,#b7791f);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}.nrS{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}.nrN{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}.nrS .list{margin-top:6px}.nrS .qal{padding:7px 10px}
 .rh{display:block;font:600 10.5px var(--f-body);color:var(--muted);white-space:nowrap;margin-top:1px}.rh.up{color:var(--bad)}.rh.dn{color:var(--good,#0a7a3e)}.rh.new{color:var(--accent)}
 .csParts{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}.csParts.one{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;border-style:dashed}.csParts .csSh{gap:8px}.csPAdd{margin-left:auto}.csPAdd select,.csPart select{width:auto;max-width:230px;padding:4px 8px;font-size:12.5px}.csPart{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px}.csPSt{color:var(--muted)}.csPAns{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0 2px}
-.hoPrev{margin-top:12px}.hoPrev>summary{cursor:pointer;font-size:13px}.hoTbl{margin-top:8px;overflow:auto}.hoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 14px;margin-top:10px}.hoSc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.hoErr{margin:10px 0 0;padding:8px 12px 8px 28px;border:1px solid var(--bad);border-radius:10px;color:var(--bad);font-size:12.5px}.hoNote{margin:8px 0;padding:8px 12px;border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:8px;font-size:13px}.hoForm .csBtns{margin-top:12px;flex-wrap:wrap}
+.cdBk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}.cdBk .csSh{gap:8px;margin-bottom:6px}.cdAct{white-space:nowrap}.cdAct .mini{margin:2px 0 2px 4px}.cdRes{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px}.hoPrev{margin-top:12px}.hoPrev>summary{cursor:pointer;font-size:13px}.hoTbl{margin-top:8px;overflow:auto}.hoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 14px;margin-top:10px}.hoSc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.hoErr{margin:10px 0 0;padding:8px 12px 8px 28px;border:1px solid var(--bad);border-radius:10px;color:var(--bad);font-size:12.5px}.hoNote{margin:8px 0;padding:8px 12px;border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:8px;font-size:13px}.hoForm .csBtns{margin-top:12px;flex-wrap:wrap}
 details.whatif{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 details.whatif summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}
 details.whatif summary::-webkit-details-marker{display:none}
@@ -697,6 +697,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
     <section class="pane" id="p-sheet" hidden></section>
     <section class="pane" id="p-plog" hidden></section>
     <section class="pane" id="p-ho" hidden></section>
+    <section class="pane" id="p-cd" hidden></section>
     <section class="pane" id="p-cases" hidden></section>
     <section class="pane" id="p-ckpi" hidden></section>
     <section class="pane" id="p-cmbx" hidden></section>
@@ -2838,6 +2839,7 @@ function mdPricing(L){ const now=Date.now(), me=CSV.me, lead=avLead(me), open=L.
   try{ const HH=hoLoad().items, back=HH.filter(h=>h.st==="missing"), wonNo=QT.items.filter(x=>effStatus(x)==="won"&&!hoOf(x.id)), pen=HH.filter(h=>h.st==="pen");
     if(back.length) I.push({sev:"exp",txt:`<b>${back.length} handover${back.length>1?"s":""} came back from ops:</b> ${back.slice(0,2).map(h=>esc(h.f.shipper)+" ("+esc(h.note)+")").join(", ")}`,act:"tab:ho",btn:"Fix"});
     if(wonNo.length) I.push({sev:"warn",txt:`<b>${wonNo.length} won quote${wonNo.length>1?"s have":" has"} no handover to ops yet.</b>`,act:"tab:ho",btn:"Hand over"});
+    try{ let late=0; HH.filter(h=>h.st==="sent"||h.st==="accepted").forEach(h=>CD_DOCS.forEach(d=>{ if(cdNext(h,d).st==="over") late++; })); if(late) I.push({sev:"exp",txt:`<b>${late} carrier document${late>1?"s are":" is"} late.</b> The next person to write to is named.`,act:"tab:cd",btn:"Open"}); }catch(e){}
     if(pen.length) I.push({sev:"fu",txt:`<b>${pen.length} booking${pen.length>1?"s are":" is"} PEN</b> (no booking number yet): the handover waits.`,act:"tab:ho",btn:"Open"}); }catch(e){}
   mine.forEach(c=>{ const P=csP(c); if(P&&P.some(x=>x.st!=="open")){ const rest=csPOpen(c); if(rest.length) I.push({sev:"warn",txt:`<b>${rest.length} part${rest.length>1?"s":""} still open</b> in ${q(c)}: ${esc(csPNames(rest))}. The customer has only part of the answer.`,act:"case:"+c.id}); } });
   if(CS_AVAIL_ON){ const c=avCur(me), S=CS_ST[c.t]; if(c.since&&S[2]&&(now-c.since)/6e4>S[2]) I.push({sev:"warn",txt:`<b>Your status is ${S[0]}</b> since ${csTime(c.since)} (usual length ${csDur(S[2])}). New requests are not assigned to you.`,act:"st:ok",btn:"I am back"}); }
@@ -3018,7 +3020,9 @@ function hoTable(h,forMail){ const td='style="border:1px solid #fff;padding:5px 
 const HO_ATT=[["bc","Booking confirmation (BC)"],["sd","Shipping declaration (SD)"],["thread","Client email thread"]];
 const HO_ST={draft:["Draft","seen"],pen:["PEN · no booking number","open"],sent:["Sent to ops","pending"],accepted:["Accepted by ops","won"],missing:["Missing info","lost"]};
 let HO=null; const HOV={as:"pricing",open:null,msg:"",errs:[]}, HO_BK=new Set();
-function hoLoad(){ if(HO) return HO; try{ HO=JSON.parse(localStorage.getItem(HO_K)||"null"); }catch(e){ HO=null; } if(!HO||!Array.isArray(HO.items)) HO={items:[],own:HO_OWN_DEF.map(x=>x.slice())}; HO.items.forEach(h=>{ h.scope=(h.scope||[]).map(s=>s==="Pickup"?"Pickup/Delivery":s); }); return HO; }
+function hoLoad(){ if(HO) return HO; try{ HO=JSON.parse(localStorage.getItem(HO_K)||"null"); }catch(e){ HO=null; } if(!HO||!Array.isArray(HO.items)){ const now=Date.now(), mk=(id,sh,cn,bkg,car,pol,pod,qty,eq,buy,sell,etdD,sentH,ops)=>({id,qid:null,no:"",seed:true,st:"accepted",ops,opsWhy:"sample",created:now-sentH*36e5,sentAt:now-sentH*36e5,ackAt:now-(sentH-1)*36e5,note:"",att:{bc:true,sd:true,thread:true},scope:["OFR"],log:[[now-sentH*36e5,"Sample handover (dummy)"]],
+      f:{shipper:sh,cnee:cn,inco:"FOB",bkg,ucr:"",vol:qty+"x"+eq.replace(/['\s]/g,""),pol,pod,buy:String(buy),sell:String(sell),pay:"Prepaid",etd:avISO(now+etdD*864e5),car,bill:sh,pic:"Pricing",ctrl:"DP EG",sellNote:"",seller:"Karim Nabil",qty,eq}});
+    HO={items:[mk("hs1","Nile Valley Foods","Genoa Fine Foods (dummy)","DEMO-BK-4410","Pharos Line","Alexandria","Genoa",3,"40' HC",875,950,4,80,"farida"),mk("hs2","Delta Textile Co.","Barcelona Textiles (dummy)","DEMO-BK-4427","Aurora Lines","Alexandria","Barcelona",1,"40' HC",900,960,9,6,"tarek")],own:HO_OWN_DEF.map(x=>x.slice())}; } HO.items.forEach(h=>{ h.scope=(h.scope||[]).map(s=>s==="Pickup"?"Pickup/Delivery":s); }); return HO; }
 function hoSave(){ try{ localStorage.setItem(HO_K,JSON.stringify(HO)); }catch(e){} }
 function hoName(id){ return (HO_OPS.find(x=>x.id===id)||{}).name||"Ops"; }
 function hoOwner(cust){ const H=hoLoad(), s=String(cust||"").toLowerCase(), m=H.own.find(([k])=>k&&s.includes(String(k).toLowerCase())); if(m) return {id:m[1],why:"account owner of "+m[0]};
@@ -3106,6 +3110,101 @@ function csUtc(t){ try{ const m=Math.round(csOff(t)/6e4), h=Math.trunc(m/60), r=
 function csAutoAck(c,S){ if(c.ackChk) return false; c.ackChk=true; if(!S.ar||c.rt==="line"||csInHours(c.recv)) return true;
   const at=c.recv+6e4, text=csAckText(c,S); c.ack=at; c.msgs.splice(1,0,{dir:"out",auto:true,cat:c.rt,by:null,at,text}); c.log.splice(1,0,[at,"Automatic reply went out (request arrived outside working hours) · it is not the answer, the clock does not stop"]); return true; }
 function csAckAll(){ const D=csLoad(), S=csSet(); let ch=false; D.cases.forEach(c=>{ if(csAutoAck(c,S)) ch=true; }); if(ch) csStore(); }
+
+// ---------- Carrier documents: after the booking, ask the right department of the line, and escalate when it is late ----------
+// 1 A directory of each carrier's departments (documentation, booking, finance …) and people, with levels: team mailbox, supervisor, manager.
+// 2 The department and the level are found from a carrier email by plain rules: the address, the subject, the words and the job title in the signature. No AI model.
+// 3 Each booking has its documents (draft B/L, final B/L or telex release, freight invoice). One click opens a draft to the right department.
+// 4 No answer in time: the tool says the next step and names the person: reminder to the desk, then the supervisor, then the manager. Emails are drafts only.
+const CD_K="cdState_v1";
+const CD_DEPT={doc:"Documentation",bkg:"Booking / customer service",prc:"Pricing / sales",fin:"Finance / invoicing",imp:"Import / delivery order",ops:"Operations / equipment"};
+const CD_DOCS=[["draft","Draft B/L","doc",24],["final","Final B/L or telex release","doc",48],["inv","Freight invoice","fin",48]];   // key, name, department, working hours to wait
+const CD_LVL=["Team mailbox","Supervisor","Manager"], CD_KIND={request:"Request",reminder:"Reminder",escalation:"Escalation"};
+const CD_NAMES=["Hany Lotfy","Rania Fouad","Sherif Nagy","Dalia Kamel","Mostafa Adel","Noha Samy","Wael Hassan","Amira Tarek","Khaled Ezzat"];
+const CD_RULES=[
+  ["doc",/\b(docs?|documentation|doc\.?desk|bl\.?desk|bldesk|billoflading|export\.?docs?)\b/i,/(draft b\/?l|b\/?l draft|bill of lading|shipping instruction|\bsi\b|telex release|sea ?way ?bill|documentation dep|documentation team|docs team)/i],
+  ["bkg",/\b(booking|bookings|bkg|cs|customerservice|customer\.service|export\.?cs)\b/i,/(booking confirmation|booking no|booking number|booking desk|customer service dep|space confirmation|cut[- ]?off)/i],
+  ["fin",/\b(invoice|invoices|invoicing|finance|accounts?|collection|credit)\b/i,/(invoice|debit note|statement of account|payment|finance dep|credit control)/i],
+  ["imp",/\b(import|imports|do|delivery\.?order|arrival)\b/i,/(arrival notice|delivery order|import dep|free time at destination)/i],
+  ["ops",/\b(ops|operations?|equipment|depot|marine)\b/i,/(equipment release|container release|depot|vessel delay|operations dep|rollover)/i],
+  ["prc",/\b(pricing|rates?|quotation|quotes?|sales|commercial)\b/i,/(rate offer|best rates|validity|quotation|pricing dep|pricing desk|sales exec)/i]];
+function cdSlug(c){ return String(c).toLowerCase().replace(/[^a-z0-9]/g,""); }
+function cdSeedCar(car,i){ const s=cdSlug(car), n=k=>CD_NAMES[(i*3+k)%CD_NAMES.length], ml=x=>x.toLowerCase().replace(" ",".")+"@"+s+".example", P=(lvl,name,title,mail)=>({lvl,name,title,mail,src:"sample directory"});
+  return {doc:[P(0,"Documentation desk","Team mailbox","docs@"+s+".example"),P(1,n(0),"Documentation Supervisor",ml(n(0))),P(2,n(1),"Customer Service Manager",ml(n(1)))],
+    bkg:[P(0,"Booking desk","Team mailbox","booking@"+s+".example")],fin:[P(0,"Invoicing desk","Team mailbox","invoices@"+s+".example"),P(1,n(2),"Finance Supervisor",ml(n(2)))],
+    prc:[P(0,"Pricing desk","Team mailbox",((DATA.contacts||{})[car]||["pricing@"+s+".example"])[0])]}; }
+let CD=null; const CDV={car:null,det:null,msg:""};
+function cdLoad(){ if(!CD){ try{ CD=JSON.parse(localStorage.getItem(CD_K)||"null"); }catch(e){ CD=null; } if(!CD||!CD.dir) CD={dir:{},docs:{}};
+    const lp=(DATA.lcl&&DATA.lcl.providers)||[]; Object.keys(DATA.contacts||{}).filter(c=>!lp.includes(c)).forEach((car,i)=>{ if(!CD.dir[car]) CD.dir[car]=cdSeedCar(car,i); });
+    if(!CD.seeded){ CD.seeded=true; const now=Date.now(); CD.docs.hs1={draft:{got:null,steps:[{t:csBack(now,40*60),lvl:0,kind:"request",by:"Farida Nassar"},{t:csBack(now,14*60),lvl:0,kind:"reminder",by:"Farida Nassar"}]},final:{got:null,steps:[]},inv:{got:null,steps:[]}}; cdSave(); } }
+  return CD; }
+function cdSave(){ try{ localStorage.setItem(CD_K,JSON.stringify(CD)); }catch(e){} }
+function cdRec(hid,k){ const D=cdLoad(); D.docs[hid]=D.docs[hid]||{}; D.docs[hid][k]=D.docs[hid][k]||{got:null,steps:[]}; return D.docs[hid][k]; }
+function cdWho(car,dept,lvl){ const L=((cdLoad().dir[car]||{})[dept]||[]).slice().sort((a,b)=>a.lvl-b.lvl); return {at:L.find(x=>x.lvl===lvl)||null,below:L.filter(x=>x.lvl<lvl),all:L}; }
+// what to do next for one document of one booking
+function cdNext(h,doc){ const [k,name,dept,hrs]=doc, r=cdRec(h.id,k), now=Date.now(), n=r.steps.length, car=h.f.car;
+  if(r.got) return {st:"got",txt:"received "+csWhen(r.got)};
+  if(!n){ const w=cdWho(car,dept,0); return {st:"none",kind:"request",lvl:0,who:w.at,cc:[],txt:"not requested yet",why:w.at?"":"No "+CD_DEPT[dept]+" contact for "+car+": add one in the directory below."}; }
+  const last=r.steps[n-1], wait=(n===1?hrs:Math.max(4,hrs/2))*60, due=csAdd(last.t,wait), used=csWork(last.t,now);
+  if(now<due) return {st:"wait",due,txt:CD_KIND[last.kind].toLowerCase()+" sent "+csWhen(last.t)+" · wait until "+csWhen(due)};
+  const late=csDur(Math.max(0,used-wait));
+  if(n===1){ const w=cdWho(car,dept,0); return {st:"over",kind:"reminder",lvl:0,who:w.at,cc:[],late,txt:"no answer "+csDur(used)+" after the request",why:"First a reminder to the same desk."}; }
+  const lvl=Math.min(2,n-1), w=cdWho(car,dept,lvl), up=w.at||w.all.filter(x=>x.lvl>last.lvl)[0]||null;
+  if(n>=4||!up) return {st:"over",kind:null,late,txt:"no answer "+csDur(used)+" after the "+CD_KIND[last.kind].toLowerCase(),why:up?"Every level was tried. Phone "+((cdWho(car,dept,2).at||w.all[w.all.length-1]||{}).name||"the carrier")+" and tell the customer about the delay.":"No higher contact is known for "+car+" "+CD_DEPT[dept]+". Add the supervisor or manager in the directory below."};
+  return {st:"over",kind:"escalation",lvl:up.lvl,who:up,cc:w.all.filter(x=>x.lvl<up.lvl),late,txt:"no answer "+csDur(used)+" after the "+CD_KIND[last.kind].toLowerCase(),why:"Escalate to "+up.name+", "+up.title+", with the desk in copy."}; }
+function cdMail(h,doc,nx){ const [k,name]=doc, f=h.f, r=cdRec(h.id,k), first=r.steps[0], who=nx.who, me=hoMe();
+  const su=(nx.kind==="reminder"?"REMINDER: ":nx.kind==="escalation"?"ESCALATION: ":"")+name+" - BKG# "+f.bkg+" - "+f.shipper;
+  const hist=r.steps.map(s=>"- "+CD_KIND[s.kind]+" to the "+CD_LVL[s.lvl].toLowerCase()+" on "+csFull(s.t)+" Egypt time").join("\n");
+  const body="Dear "+(who.lvl?who.name.split(" ")[0]:"team")+",\n\nGood day.\n\n"+(nx.kind==="request"?"Kindly send us the "+name+" for the booking below.":nx.kind==="reminder"?"A kind reminder: we are still waiting for the "+name+" for the booking below.":"We need your help. We have not received the "+name+" for the booking below, and the shipment is at risk.")+
+    "\n\nBooking: "+f.bkg+"\nShipper: "+f.shipper+"\nPOL / POD: "+f.pol+" / "+f.pod+"\nVolume: "+f.vol+"\nVessel ETD: "+hoEtd(f.etd)+(hist?"\n\nWhat we sent so far:\n"+hist:"")+"\n\nBest regards,\n"+me+"\nDP World Logistics - Egypt\n\nDEMO email with dummy data.";
+  return "https://mail.google.com/mail/?authuser="+encodeURIComponent(IBX_PRICING)+"&view=cm&fs=1&to="+encodeURIComponent(who.mail)+(nx.cc&&nx.cc.length?"&cc="+encodeURIComponent(nx.cc.map(x=>x.mail).join(",")):"")+"&su="+encodeURIComponent(su)+"&body="+encodeURIComponent(body); }
+// department, person and level from one carrier email, by rules
+function cdDetect(from,subj,body){ from=String(from||""); subj=String(subj||""); body=String(body||""); const addr=(from.match(/[\w.+-]+@[\w.-]+/)||[""])[0].toLowerCase(), local=addr.split("@")[0].replace(/[._-]+/g," "), dom=(addr.split("@")[1]||"");
+  const L=body.split(/\n--\s*\n/)[0].split(/\n/).map(x=>x.trim()).filter(Boolean), sig=L.slice(-6).join("\n"), S={}, why={};
+  CD_RULES.forEach(([d,ra,rw])=>{ let s=0, w=[]; if(ra.test(local)){ s+=3; w.push("address “"+addr.split("@")[0]+"”"); } if(rw.test(sig)){ s+=2; w.push("signature"); } if(rw.test(subj)){ s+=2; w.push("subject"); } else if(rw.test(body)){ s+=1; w.push("words in the email"); } if(s){ S[d]=s; why[d]=w; } });
+  const best=Object.keys(S).sort((a,b)=>S[b]-S[a])[0]||null;
+  const tl=L.slice(-6).find(x=>/(manager|head of|director|supervisor|team lead|team leader|executive|coordinator|officer|specialist|assistant)/i.test(x)&&x.length<70)||"";
+  const lvl=/(manager|head of|director)/i.test(tl)?2:/(supervisor|team lead)/i.test(tl)?1:0;
+  let name=""; for(let i=L.length-2;i>=0;i--){ if(/^(thanks|thank you|regards|best regards|kind regards|best|br|many thanks)[,.!]*$/i.test(L[i])){ name=L[i+1].replace(/[,.]$/,""); break; } }
+  if(!name){ const m=from.match(/^\s*"?([^"<@]+?)"?\s*</); if(m) name=m[1].trim(); }
+  const car=guessCarrier(from+"\n"+subj+"\n"+body)||Object.keys(cdLoad().dir).find(c=>dom.includes(cdSlug(c)))||"";
+  const personal=/^[a-z]+[._][a-z]+$/.test(addr.split("@")[0]);
+  return {addr,car,dept:best,why:best?why[best]:[],title:tl,lvl:personal||lvl?lvl:0,name:name||(personal?"":"Desk"),personal}; }
+const CD_SAMPLES=[
+  ["Documentation desk","docs@pharosline.example","Draft B/L - BKG# DEMO-BK-4410","Dear DP World team,\n\nPlease find the draft B/L attached for your review. Kindly confirm or send your amendments before the cut-off.\n\nBest regards,\nDocumentation Team\nPharos Line - Egypt"],
+  ["A supervisor","Salma Reda <salma.reda@pharosline.example>","RE: Draft B/L delay - BKG# DEMO-BK-4410","Dear team,\n\nApologies for the delay. I have asked the documentation team to send the draft B/L today.\n\nBest regards,\nSalma Reda\nDocumentation Supervisor\nPharos Line - Egypt"],
+  ["Booking desk","booking@auroralines.example","Booking confirmation - DEMO-BK-4427","Dear customer,\n\nYour booking number DEMO-BK-4427 is confirmed. Cut-off is Thursday 16:00.\n\nRegards,\nCustomer Service Department\nAurora Lines"]];
+function renderCd(){ const p=$("p-cd"); if(!p) return; const D=cdLoad(), H=hoLoad().items.filter(h=>h.st==="sent"||h.st==="accepted").sort((a,b)=>(a.f.etd||"").localeCompare(b.f.etd||"")), cars=Object.keys(D.dir).sort();
+  if(!CDV.car||!D.dir[CDV.car]) CDV.car=(H[0]&&D.dir[H[0].f.car]?H[0].f.car:cars[0]);
+  let over=0, wait=0, none=0; const blocks=H.map(h=>{ const rows=CD_DOCS.map(doc=>{ const nx=cdNext(h,doc), [k,name,dept]=doc; if(nx.st==="over") over++; else if(nx.st==="wait") wait++; else if(nx.st==="none") none++;
+      const pill=nx.st==="got"?'<span class="pill won">Received</span>':nx.st==="over"?`<span class="pill lost">Late${nx.late?" · "+nx.late:""}</span>`:nx.st==="wait"?'<span class="pill pending">Waiting</span>':'<span class="pill seen">Not requested</span>';
+      const act=nx.st==="got"?"":nx.kind&&nx.who?`<a class="mini${nx.st==="over"?" ok":""}" target="_blank" rel="noopener" data-cdgo="${h.id}|${k}|${nx.kind}|${nx.lvl}" href="${esc(cdMail(h,doc,nx))}">${nx.kind==="request"?"Ask "+esc(CD_DEPT[dept]):nx.kind==="reminder"?"Send reminder":"Escalate to "+esc(nx.who.name)}</a>`:"";
+      return `<tr><td><b>${name}</b><br><span class="note">${esc(CD_DEPT[dept])}</span></td><td>${pill}<br><span class="note">${esc(nx.txt)}</span></td><td>${nx.who&&nx.kind?`<b>${esc(nx.who.name)}</b> · ${esc(nx.who.title)}<br><span class="mono note">${esc(nx.who.mail)}</span>${nx.cc&&nx.cc.length?`<br><span class="note">copy: ${nx.cc.map(x=>esc(x.mail)).join(", ")}</span>`:""}`:""}${nx.why?`<div class="note${nx.st==="over"?" bad-t":""}">${esc(nx.why)}</div>`:""}</td><td class="cdAct">${act}${nx.st!=="got"&&nx.st!=="none"?`<button class="mini" data-cdgot="${h.id}|${k}">Received</button>`:""}${nx.st==="got"?`<button class="mini" data-cdundo="${h.id}|${k}">Undo</button>`:""}</td></tr>`; }).join("");
+    return `<div class="cdBk"><div class="csSh"><b>${esc(h.f.shipper)}</b><span class="note">BKG# ${esc(h.f.bkg)} · ${esc(h.f.car)} · ${esc(h.f.pol)} → ${esc(h.f.pod)} · ETD ${esc(hoEtd(h.f.etd))} · ops ${esc(hoName(h.ops))}</span></div>
+      <div class="csTblW"><table class="csTbl"><thead><tr><th>Document</th><th>Status</th><th>Who to write to now</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`; }).join("");
+  const dir=D.dir[CDV.car]||{}, drow=Object.keys(CD_DEPT).filter(d=>dir[d]&&dir[d].length).map(d=>dir[d].slice().sort((a,b)=>a.lvl-b.lvl).map((x,i)=>`<tr><td>${i?"":"<b>"+esc(CD_DEPT[d])+"</b>"}</td><td>${CD_LVL[x.lvl]}</td><td>${esc(x.name)}</td><td>${esc(x.title)}</td><td class="mono">${esc(x.mail)}</td><td class="note">${esc(x.src||"")}</td><td><button class="mini bad" data-cddel="${d}|${esc(x.mail)}">Remove</button></td></tr>`).join("")).join("");
+  const dt=CDV.det;
+  p.innerHTML=`<div class="csBar2"><span class="note" style="margin-right:auto">For ops and pricing. Sales do not open this screen. Every email here opens as a draft: a person sends it.</span><span class="pill ${over?"lost":"won"}">${over} late</span><span class="pill pending">${wait} waiting</span><span class="pill seen">${none} not requested</span></div>
+  <div class="card"><h3>Documents from the carrier, per booking</h3><p class="note" style="margin:0 0 10px">A booking shows here when its handover is sent. Wait times in working hours: draft B/L ${CD_DOCS[0][3]} h, final B/L ${CD_DOCS[1][3]} h, invoice ${CD_DOCS[2][3]} h after the request, then half of that after each reminder. Order: request → reminder to the desk → supervisor → manager.</p>${blocks||'<p class="note">No booking handed over yet.</p>'}</div>
+  <div class="card"><h3>Carrier contacts by department</h3><div class="qact" style="margin:0 0 10px"><label class="note">Carrier <select id="cdCar" style="width:auto;display:inline-block">${cars.map(c=>`<option${c===CDV.car?" selected":""}>${esc(c)}</option>`).join("")}</select></label><span class="note">Levels: team mailbox → supervisor → manager. “Learned from” says which email the contact came from.</span></div>
+    <div class="csTblW"><table class="csTbl"><thead><tr><th>Department</th><th>Level</th><th>Name</th><th>Job title</th><th>Email</th><th>Learned from</th><th></th></tr></thead><tbody>${drow||'<tr><td colspan="7" class="note">No contacts yet for this carrier.</td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3>Find the department from a carrier email</h3><p class="note" style="margin:0 0 10px">Paste an email from a carrier. Rules read the address, the subject, the words and the job title in the signature, and suggest the department and the level. You confirm before it is added. No AI model.</p>
+    <div class="qact" style="margin:0 0 8px"><span class="note">Try a sample:</span>${CD_SAMPLES.map((s,i)=>`<button class="mini" data-cds="${i}">${esc(s[0])}</button>`).join("")}</div>
+    <div class="two"><label class="f">From<input type="text" id="cdF" placeholder="Name <name@carrier.example>" value="${esc(CDV.f||"")}"></label><label class="f">Subject<input type="text" id="cdS" value="${esc(CDV.s||"")}"></label></div>
+    <label class="f" style="margin-top:8px">Email text, with the signature<textarea id="cdB" rows="6">${esc(CDV.b||"")}</textarea></label>
+    <div class="qact" style="margin-top:8px"><button class="btn primary" id="cdDet">Find the department</button><span class="note" id="cdMsg" aria-live="polite">${esc(CDV.msg)}</span></div>
+    ${dt?`<div class="cdRes"><div class="ibxGrid" style="border:0;padding:0"><div><span>Carrier</span><b>${esc(dt.car||"not recognised")}</b></div><div><span>Department</span><b>${dt.dept?esc(CD_DEPT[dt.dept]):"not clear"}</b><span>${dt.why.length?"from the "+esc(dt.why.join(", ")):""}</span></div><div><span>Person</span><b>${esc(dt.name||"—")}</b><span>${esc(dt.title||(dt.personal?"no job title in the signature":"shared mailbox"))}</span></div><div><span>Level</span><b>${CD_LVL[dt.lvl]}</b></div><div><span>Email</span><b class="mono">${esc(dt.addr||"—")}</b></div></div>
+      <div class="qact" style="margin-top:10px">${dt.car&&dt.dept&&dt.addr?`<button class="mini ok" id="cdAdd">Add to ${esc(dt.car)} · ${esc(CD_DEPT[dt.dept])}</button>`:'<span class="note bad-t">Not enough to add it: the carrier, the department or the address is missing. Add the carrier name or a clearer signature.</span>'}</div></div>`:""}</div>`;
+  CDV.msg=""; const again=()=>renderCd();
+  p.querySelectorAll("[data-cdgo]").forEach(a=>a.addEventListener("click",()=>{ const [hid,k,kind,lvl]=a.dataset.cdgo.split("|"); cdRec(hid,k).steps.push({t:Date.now(),lvl:+lvl,kind,by:hoMe()}); cdSave(); setTimeout(again,300); }));
+  p.querySelectorAll("[data-cdgot]").forEach(b=>b.onclick=()=>{ const [hid,k]=b.dataset.cdgot.split("|"); cdRec(hid,k).got=Date.now(); cdSave(); again(); });
+  p.querySelectorAll("[data-cdundo]").forEach(b=>b.onclick=()=>{ const [hid,k]=b.dataset.cdundo.split("|"); cdRec(hid,k).got=null; cdSave(); again(); });
+  $("cdCar").onchange=()=>{ CDV.car=$("cdCar").value; again(); };
+  p.querySelectorAll("[data-cddel]").forEach(b=>b.onclick=()=>{ const [d,m]=b.dataset.cddel.split("|"); D.dir[CDV.car][d]=D.dir[CDV.car][d].filter(x=>x.mail!==m); cdSave(); again(); });
+  p.querySelectorAll("[data-cds]").forEach(b=>b.onclick=()=>{ const s=CD_SAMPLES[+b.dataset.cds]; CDV.f=s[1]; CDV.s=s[2]; CDV.b=s[3]; CDV.det=cdDetect(s[1],s[2],s[3]); again(); });
+  $("cdDet").onclick=()=>{ CDV.f=$("cdF").value; CDV.s=$("cdS").value; CDV.b=$("cdB").value; if(!CDV.f.trim()&&!CDV.b.trim()){ CDV.msg="Paste the sender and the email text first."; CDV.det=null; } else CDV.det=cdDetect(CDV.f,CDV.s,CDV.b); again(); };
+  const ad=$("cdAdd"); if(ad) ad.onclick=()=>{ const d=CDV.det; D.dir[d.car]=D.dir[d.car]||{}; const L=D.dir[d.car][d.dept]=D.dir[d.car][d.dept]||[]; const old=L.find(x=>x.mail===d.addr), rec={lvl:d.lvl,name:d.name||"Desk",title:d.title||(d.lvl?CD_LVL[d.lvl]:"Team mailbox"),mail:d.addr,src:"email “"+String(CDV.s||"").slice(0,40)+"” · "+csWhen(Date.now())};
+    if(old) Object.assign(old,rec); else L.push(rec); CDV.car=d.car; CDV.msg=(old?"Updated ":"Added ")+rec.name+" in "+d.car+" · "+CD_DEPT[d.dept]+" as "+CD_LVL[d.lvl].toLowerCase()+"."; CDV.det=null; cdSave(); again(); }; }
 
 // ---------- Cases page ----------
 const CSV={box:"all",f:"open",open:null,cat:null,me:"me"};
@@ -3266,15 +3365,15 @@ const NAV={
          ["Reference",[["trk","Trucking rates","truck"],["info","Help","help"]],"everyone"]]
 };
 // merged tabs: one nav item, a small switch on top of the page
-const SUBS={cases:[["cases","Inbox"],["ckpi","Team KPIs"],["cmbx","Mailboxes & SLA"]],q:[["q","Offers & quotes"],["fb","Sales feedback"],["ho","Handover to ops"]],lane:[["lane","Rates & offer"],["svc","Alliance loops"]],sheet:[["sheet","Rate Data Base"],["trk","Trucking rates"],["off","Carrier offers"],["req","Ask carriers"],["plog","Pricing log"],["hl","Rate check"]],home:[["home","Overview"],["dem","Customer requests"],["gw","Market alerts"],["vol","Carrier volumes"]],info:[["info","Help"],["src","Settings & sources"]]};
+const SUBS={cases:[["cases","Inbox"],["ckpi","Team KPIs"],["cmbx","Mailboxes & SLA"]],q:[["q","Offers & quotes"],["fb","Sales feedback"],["ho","Handover to ops"],["cd","Carrier documents"]],lane:[["lane","Rates & offer"],["svc","Alliance loops"]],sheet:[["sheet","Rate Data Base"],["trk","Trucking rates"],["off","Carrier offers"],["req","Ask carriers"],["plog","Pricing log"],["hl","Rate check"]],home:[["home","Overview"],["dem","Customer requests"],["gw","Market alerts"],["vol","Carrier volumes"]],info:[["info","Help"],["src","Settings & sources"]]};
 const SUBS_SALES={q:"My offers & quotes",fb:"Feedback to pricing"};
 const PAR={}; Object.keys(SUBS).forEach(k=>SUBS[k].forEach(([c])=>PAR[c]=k));
 function navKey(t){ const k=PAR[t]; try{ return k&&navItems().some(g=>g[1].some(x=>x[0]===k))?k:t; }catch(e){ return k||t; } }
 function renderSub(t){ let bar=$("subsw"); const pk=navKey(t), L=SUBS[pk]; if(!bar){ bar=document.createElement("div"); bar.id="subsw"; bar.className="subsw"; bar.setAttribute("role","group"); bar.setAttribute("aria-label","Part of this page"); const w=$("work"); w.insertBefore(bar,w.firstChild); }
-  const ok=L&&(isPricing()||pk!=="info"); bar.hidden=!ok; if(!ok) return; bar.innerHTML=L.filter(([k])=>isPricing()||k!=="ho").map(([k,l])=>`<button type="button" data-sk="${k}" aria-pressed="${k===t}">${esc((!isPricing()&&SUBS_SALES[k])||l)}</button>`).join(""); bar.querySelectorAll("[data-sk]").forEach(x=>x.onclick=()=>openTab(x.dataset.sk)); }
+  const ok=L&&(isPricing()||pk!=="info"); bar.hidden=!ok; if(!ok) return; bar.innerHTML=L.filter(([k])=>isPricing()||(k!=="ho"&&k!=="cd")).map(([k,l])=>`<button type="button" data-sk="${k}" aria-pressed="${k===t}">${esc((!isPricing()&&SUBS_SALES[k])||l)}</button>`).join(""); bar.querySelectorAll("[data-sk]").forEach(x=>x.onclick=()=>openTab(x.dataset.sk)); }
 const NAVOPEN=new Set(["Data and reports","Reference"]);
 const PAGE={cases:["Inbox","Every email is one request: one number, an owner and an SLA clock · demo with dummy data"],ckpi:["Team KPIs","Cases, breaches and emails per person · demo with dummy data"],cmbx:["Mailboxes & SLA","Each shared mailbox, its SLA and who can open it"],sheet:["Rate Bank","Rate Data Base, with rates added from email at the bottom · demo with dummy data"],ibx:["Inbox","Carrier offers and customer requests from email · demo with dummy data"],plog:["Pricing log","What pricing asked for, from whom, when, and every reminder"],src:["Settings & sources","Where the data comes from, change the file, fix rates and requests in the tool"],home:["Overview","Today at a glance"],lane:["Rates & offer","Every carrier rate on the lane, the profit, and the offer email to sales"],dem:["Customer requests","Every request in the Reference Sheet, grouped by lane"],
-  ho:["Handover to ops","A won quote with a booking number goes to the ops person who owns the account · internal only · demo with dummy data"],q:["Offers & quotes","Offers pricing sent to sales, and quotes sales sent to customers"],fb:["Sales feedback","What sales hear from customers, with pricing's replies"],off:["Carrier offers","A carrier email or Excel turned into Rate Bank rows"],
+  cd:["Carrier documents","After the booking: ask the right carrier department for each document, and who to escalate to when it is late · demo with dummy data"],ho:["Handover to ops","A won quote with a booking number goes to the ops person who owns the account · internal only · demo with dummy data"],q:["Offers & quotes","Offers pricing sent to sales, and quotes sales sent to customers"],fb:["Sales feedback","What sales hear from customers, with pricing's replies"],off:["Carrier offers","A carrier email or Excel turned into Rate Bank rows"],
   req:["Ask carriers","Monthly “Rate Idea” emails to the lines"],svc:["Alliance loops","Reference list of liner rotations that call Egypt, 19 Oct 2026"],vol:["Carrier volumes","What we booked with each line, for contract and volume talks"],trk:["Trucking rates","Pickup in Egypt for EXW requests, and cross-border trucks"],hl:["Rate Bank check","Rows in the Rate Bank that are wrong or easy to misread"],gw:["Market alerts","Disruptions, rate-increase notices and the weekly market index"],info:["Help","How the platform works and where the numbers come from"]};
 const PAGE_SALES={ibx:["Inbox","Your customer requests from email · demo with dummy data"],lane:["Find a rate","Route, carrier rates, customer offer and quotation"],q:["My offers & quotes","Pricing's offers to you, your quotes to customers, follow-ups and hit ratio"],fb:["Feedback to pricing","Tell pricing what the customer said and read their answer"]};
 const SHORT={cases:"Inbox",ckpi:"KPIs",cmbx:"Boxes",sheet:"Sheet",ibx:"Inbox",plog:"Log",src:"Sources",home:"Overview",lane:"Rates",dem:"Requests",q:"Offers",fb:"Feedback",off:"Offers",req:"Ask",svc:"Loops",vol:"Volumes",trk:"Trucks",hl:"Check",gw:"Market"};
@@ -3304,10 +3403,10 @@ function setTitle(t){ const P=(!isPricing()&&PAGE_SALES[t])||PAGE[t]||["",""]; $
 document.addEventListener("click",e=>{ const c=e.target.closest&&e.target.closest(".cmt"); if(!c) return; e.stopPropagation(); c.classList.toggle("open"); c.title=c.classList.contains("open")?"Click to shorten":"Click to read the full note"; },true);
 function openTab(t,quiet){
   // one Inbox: pricing works in the merged list (cases), sales keep "my requests" (ibx)
-  if(t==="ho"&&!isPricing()) t="q";   // the handover shows buy rates: pricing and ops only, never sales
+  if((t==="ho"||t==="cd")&&!isPricing()) t="q";   // the handover shows buy rates: pricing and ops only, never sales
   if(t==="ibx"&&isPricing()) t="cases"; else if((t==="cases"||t==="ckpi"||t==="cmbx")&&!isPricing()) t="ibx";
   if(!allowed(t)) t="lane";
-  const panes=["ho","cases","ckpi","cmbx","sheet","ibx","home","lane","dem","q","fb","hl","gw","vol","trk","off","req","svc","src","plog","info"]; const prevTab=CUR_TAB; CUR_TAB=t;
+  const panes=["cd","ho","cases","ckpi","cmbx","sheet","ibx","home","lane","dem","q","fb","hl","gw","vol","trk","off","req","svc","src","plog","info"]; const prevTab=CUR_TAB; CUR_TAB=t;
   panes.forEach(k=>{ const p=$("p-"+k); if(p) p.hidden=k!==t; });
   { const wasNo=document.body.classList.contains("nomap"); const noMap=!["home","lane","dem","svc"].includes(t); document.body.classList.toggle("nomap",noMap); if(wasNo&&!noMap) setTimeout(()=>window.dispatchEvent(new Event("resize")),30); }
   document.querySelectorAll("#nav button[data-k],#bnav button[data-k]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.k===navKey(t)))); renderSub(t);
@@ -3330,7 +3429,7 @@ function openTab(t,quiet){
   if(t==="gw") renderGw();
   if(t==="src") renderSrc();
   if(t==="plog") renderPlog();
-  if(t==="cases") renderCases(); if(t==="ckpi") renderCkpi(); if(t==="cmbx") renderCmbx(); if(t==="ho") renderHo();
+  if(t==="cases") renderCases(); if(t==="ckpi") renderCkpi(); if(t==="cmbx") renderCmbx(); if(t==="ho") renderHo(); if(t==="cd") renderCd();
   lsSet("rg-tab",t);
 }
 function setTheme(th){ document.documentElement.setAttribute("data-theme",th); lsSet("rg-theme",th); $("themeIc").setAttribute("href",th==="dark"?"#i-sun":"#i-moon"); }
