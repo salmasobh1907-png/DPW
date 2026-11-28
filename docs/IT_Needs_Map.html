@@ -129,7 +129,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
 <div class="wrap">
 
 <div class="lede">
-  <div class="eyebrow">DP World Egypt · Ocean Freight Pricing · for the IT, AI and security meeting, Tue 24 Nov 2026</div>
+  <div class="eyebrow">DP World Egypt · Ocean Freight Pricing · for the IT, AI and security meeting, Tue 24 Nov 2026 · updated 28 Nov 2026</div>
   <h1>What IT needs to give, task by task</h1>
   <p>The pricing tool today is a demo page with dummy data. To run it for real, each task needs a few building blocks that only IT can provide. This page lists those blocks once, then maps every task to them and shows how each task would work end to end.</p>
   <p class="ar">الصفحة دي بتقول: كل حاجة في الأداة محتاجة إيه من IT، وهتشتغل إزاي من الأول للآخر.</p>
@@ -137,6 +137,18 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <div class="note key">
     <b>The short version for IT</b>
     <span>1. Put the page behind DP World login, with roles from Entra ID groups. 2. Give the app a safe place to store team data. 3. Let the app read the pricing shared mailboxes and the Rate Bank, read-only and limited to named items. 4. Run the jobs on a company account, not on any one person's computer. 5. Decide with HR and Legal whether "My shift" time tracking is allowed.</span>
+  </div>
+  <div class="note key" id="update-28-nov">
+    <b>Update, 28 Nov 2026: what the prototype added, and what it asks from IT on top</b>
+    <span>The prototype grew after the meeting of 24 Nov. The blocks below are extra asks. The rules of every feature are in README section 6 (rules 12 to 34), the screens in TAB_MAP.csv, the data sources in docs/DATA_SOURCES.csv.</span>
+    <span><b>ID2 · one more group, "Ops".</b> Pricing hands a won booking to the ops owner of the account ("Handover to ops") and both follow the carrier documents. Ops see buying and selling on the handover; sales cannot open these screens.</span>
+    <span><b>M1 / M2 · the ops shared mailbox too, read only.</b> So the tool sees the carrier's draft B/L, final B/L, invoice, arrival notice and delivery order arrive, and stops reminding. Same limits as the pricing boxes: named mailboxes only.</span>
+    <span><b>M4 (new) · automatic reply outside working hours.</b> On the shared mailboxes, to every sender except carriers with rate offers. Exchange automatic reply, or a Power Automate flow if the reply should carry the request number. The page itself never sends email. Management approves the text.</span>
+    <span><b>D1 · more to store, with the audit log.</b> Handovers, carrier contacts by department with escalation levels, document requests and reminders, parts of a request, key-account profiles, status and annual leave plans.</span>
+    <span><b>A1 · one more step in the Rate Bank job.</b> Keep a read-only copy of the rate rows at each month end, so the tool can show how each rate moved.</span>
+    <span><b>H1 · host three libraries inside DP World.</b> pdf.js, SheetJS and jsPDF load from a public site (cdnjs) today. Without internet access to it, the offer PDF, the Excel download and reading a carrier's Excel or PDF offer do not work.</span>
+    <span><b>P1 · HR.</b> "My shift" (automatic activity tracking) is switched off in the page. "My status" is different: each person presses a button (available, lunch break, break, mission, coaching, training, Q meeting) and types their leave dates; leave is read only by the person, the leads and the buddy. It still needs a staff notice and HR agreement before real use.</span>
+    <span><b>Names changed.</b> "Shared inbox cases" (Task 1 below) is now part of one "Inbox". Every email gets one request number (Q-…) that stays the same in the Inbox, the offer, the quotes log and the handover.</span>
   </div>
 </div>
 
