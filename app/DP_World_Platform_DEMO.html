@@ -2579,7 +2579,8 @@ function csRoute(from,subj,body){ const x=(subj||"")+"\n"+(body||""); for(const 
 const CS_CAT={cnee:"Consignee request",sales:"Sales request",net:"Network request",ops:"Ops / internal",line:"Shipping line"};
 // work distribution: a customer / word in the email -> the person who owns that work (checked before the fewest-open rule)
 const CS_DIST_DEF=[["Gulf Home Retail","me"],["Nile Valley Foods","omar"],["Delta Textile","omar"],["Mombasa","nour"]];
-const CS_DEF={start:9,end:17,idle:5,target:8,count:["cnee","sales","net"],sla:{},dist:CS_DIST_DEF};
+const CS_AR_TXT="Dear {name},\n\nThank you for your request. It reached us outside our working hours (Sunday to Thursday, {from}:00 to {to}:00, Cairo time).\nYour request number is {no}. Our pricing team will start on it on {start}.\n\nBest regards,\nPricing team\nDP World Logistics - Egypt\n\nThis is an automatic reply.";
+const CS_DEF={ar:true,arText:CS_AR_TXT,start:9,end:17,idle:5,target:8,count:["cnee","sales","net"],sla:{},dist:CS_DIST_DEF};
 function csSet(){ let r={}; try{ r=JSON.parse(localStorage.getItem(CS_SETK)||"{}")||{}; }catch(e){} return Object.assign({},CS_DEF,r,{sla:Object.assign({},r.sla||{})}); }
 function csSave(o){ try{ localStorage.setItem(CS_SETK,JSON.stringify(o)); }catch(e){} }
 function csSla(m){ const S=csSet(); return +(S.sla[m]!=null?S.sla[m]:(CS_MBX.find(x=>x.id===m)||{}).sla||3); }
@@ -3042,6 +3043,16 @@ function renderHo(){ const p=$("p-ho"); if(!p) return; const H=hoLoad(), pr=HOV.
   p.querySelectorAll("[data-hod]").forEach(b=>b.onclick=()=>{ H.own=rd(); H.own.splice(+b.dataset.hod,1); hoSave(); again(); }); }
 try{ hoBookings(); }catch(e){}
 
+// ---------- Automatic reply to a customer request that arrives outside working hours ----------
+// It is an acknowledgement, not the answer: the SLA clock does not stop. It goes once per request, to customer, sales and network requests only
+// (never to a carrier offer or an internal email). In this demo it is only shown in the request; nothing is sent.
+// In production the shared mailbox sends it (Exchange automatic reply or a Power Automate flow), not this page.
+function csAckText(c,S){ const start=csAdd(c.recv,1)-6e4, pad=n=>String(n).padStart(2,"0");
+  return String(S.arText||CS_AR_TXT).replace(/\{name\}/g,String(c.from||"").split(" (")[0]).replace(/\{no\}/g,c.id).replace(/\{from\}/g,pad(S.start)).replace(/\{to\}/g,pad(S.end)).replace(/\{start\}/g,csWhen(start)); }
+function csAutoAck(c,S){ if(c.ackChk) return false; c.ackChk=true; if(!S.ar||!["cnee","sales","net"].includes(c.rt)||csInHours(c.recv)) return true;
+  const at=c.recv+6e4, text=csAckText(c,S); c.ack=at; c.msgs.splice(1,0,{dir:"out",auto:true,cat:c.rt,by:null,at,text}); c.log.splice(1,0,[at,"Automatic reply went out (request arrived outside working hours) · it is not the answer, the clock does not stop"]); return true; }
+function csAckAll(){ const D=csLoad(), S=csSet(); let ch=false; D.cases.forEach(c=>{ if(csAutoAck(c,S)) ch=true; }); if(ch) csStore(); }
+
 // ---------- Cases page ----------
 const CSV={box:"all",f:"open",open:null,cat:null,me:"me"};
 function csVisible(L){ const A=new Set(csAcc(CSV.me)); return L.filter(c=>A.has(c.mbx)||c.who===CSV.me); }
@@ -3058,10 +3069,10 @@ function csDetHtml(c){ if(!c) return `<div class="card"><p class="note">Pick a c
   const ppl=CS_PEOPLE.map(p=>`<option value="${p.id}"${c.who===p.id?" selected":""}>${esc(p.name)}</option>`).join("");
   return `<div class="card csDet"><div class="csSh"><h3>${esc(c.subj)}</h3>${csPill(c)}</div>
    <div class="csMeta"><span><b>Request no.</b> ${esc(c.id)}</span><span><b>Routed to</b> ${esc(csMbx(c.mbx).name)} <span class="note">· ${esc(c.why||"moved by hand")}</span></span>${c.direct?`<span><b>Came in</b> direct to ${esc(csMail(c.direct))} <span class="note">· pulled in and assigned to ${esc(csName(c.direct))}</span></span>`:""}<span><b>From</b> ${esc(c.from)}</span><span><b>Request type</b> ${esc(CS_CAT[c.rt])}</span>
-   <span><b>Arrived</b> ${csWhen(c.recv)}${s.late?` <span class="pill open">after hours · clock starts ${String(S.start).padStart(2,"0")}:00</span>`:""}</span><span><b>SLA</b> ${csSla(c.mbx)} working h · due ${csWhen(s.due)}</span>
+   <span><b>Arrived</b> ${csWhen(c.recv)}${s.late?` <span class="pill open">after hours · clock starts ${String(S.start).padStart(2,"0")}:00</span>${c.ack?' <span class="pill seen">automatic reply sent</span>':""}`:""}</span><span><b>SLA</b> ${csSla(c.mbx)} working h · due ${csWhen(s.due)}</span>
    ${c.ab?`<span><b>Assigned by</b> ${esc(c.ab)}</span>`:""}<span><b>Assigned to</b> <select id="csWho"><option value="">Not assigned</option>${ppl}</select>${!c.who?` <button class="mini ok" id="csTake">Take it</button>`:""}</span></div>
    ${csIbxBlock(c)}
-   <div class="csMsgs">${c.msgs.map(m=>`<div class="csMsg ${m.dir}"><div class="note">${m.dir==="in"?esc(m.by):"Sent by "+esc(csName(m.by))+" · to "+esc(CS_CAT[m.cat]||"")}${m.submit?" · <b>submitted</b>":""} · ${csWhen(m.at)}</div><div class="csTx">${esc(m.text).replace(/\n/g,"<br>")}</div></div>`).join("")}</div>
+   <div class="csMsgs">${c.msgs.map(m=>`<div class="csMsg ${m.dir}"><div class="note">${m.auto?"<b>Automatic reply</b> · outside working hours · demo: shown here, nothing is sent":m.dir==="in"?esc(m.by):"Sent by "+esc(csName(m.by))+" · to "+esc(CS_CAT[m.cat]||"")}${m.submit?" · <b>submitted</b>":""} · ${csWhen(m.at)}</div><div class="csTx">${esc(m.text).replace(/\n/g,"<br>")}</div></div>`).join("")}</div>
    ${c.sub?`<p class="note">Clock stopped at ${csWhen(c.sub)} when ${esc(csName(c.subBy))} sent the reply and pressed Submit. Time used: ${csDur(s.used)} of ${csSla(c.mbx)}h.</p>`:""}
    ${csPartsHtml(c)}
    <div class="csComp"><div class="csSh"><b>Write an email</b><label class="f csTo">Send to<select id="csCat">${Object.entries(CS_CAT).map(([k,l])=>`<option value="${k}"${k===cat?" selected":""}>${l}</option>`).join("")}</select></label></div>
@@ -3078,7 +3089,7 @@ function csSendMsg(c,submit){ let txt=($("csTxt")||{}).value||"", cat=($("csCat"
   const stop=!!submit&&!rest.length;
   c.msgs.push({dir:"out",cat,by:me,at:now,text:txt||"(email sent)",submit:stop}); c.log.push([now,"Email to "+CS_CAT[cat]+" sent by "+csName(me)+(ans.length?" · answered: "+csPNames(ans):"")+(rest.length?" · still open: "+csPNames(rest)+" · clock keeps running":stop?" and submitted · clock stopped":"")]);
   if(stop){ c.sub=now; c.subBy=me; c.status="submitted"; } CSV.cat=null; csStore(); csRender(); }
-function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIbx(); const D=csLoad(), ALL=D.cases, L=csVisible(ALL), now=Date.now(), S=csSet(), acc=csAcc(CSV.me);
+function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIbx(); csAckAll(); const D=csLoad(), ALL=D.cases, L=csVisible(ALL), now=Date.now(), S=csSet(), acc=csAcc(CSV.me);
   if(CSV.box!=="all"&&!acc.includes(CSV.box)) CSV.box="all"; if(CSV.open&&!L.some(c=>c.id===CSV.open)) CSV.open=null;
   const boxes=[["all",acc.length>1?"All my mailboxes":"My mailbox",L.filter(c=>!c.sub).length],...CS_MBX.filter(m=>acc.includes(m.id)).map(m=>[m.id,m.name,L.filter(c=>c.mbx===m.id&&!c.sub).length])];
   const fs=[["open","Open"],["mine","My cases"],["new","Not assigned"],["breach","Breached"]].concat(CS_AVAIL_ON&&avLead(CSV.me)?[["away","Owner away"]]:[],[["done","Submitted"],["all","All"]]);
@@ -3134,7 +3145,7 @@ function csWireDet(){ const c=csLoad().cases.find(x=>x.id===CSV.open); if(!c) re
   if($("csSub")) $("csSub").onclick=()=>csSendMsg(c,true); }
 // light refresh every 15 s: list, KPIs and my status, never the email box being typed in
 function csLive(){ try{ if(typeof CUR_TAB==="undefined") return;
-  if(CUR_TAB==="cases"){ csSyncIbx(); const l=$("csList"); if(l){ const sc=l.scrollTop; l.innerHTML=csListHtml(); l.scrollTop=sc; csWireList(l); } const k=$("csK"); if(k) k.innerHTML=csKpis(csVisible(csLoad().cases));
+  if(CUR_TAB==="cases"){ csSyncIbx(); csAckAll(); const l=$("csList"); if(l){ const sc=l.scrollTop; l.innerHTML=csListHtml(); l.scrollTop=sc; csWireList(l); } const k=$("csK"); if(k) k.innerHTML=csKpis(csVisible(csLoad().cases));
     const st=$("csMySt"); if(st){ const [t,cl]=csMyState(csMy()); st.textContent=t; st.className="pill "+cl; } }
   if(CUR_TAB==="ckpi"&&!document.activeElement?.closest?.("#p-ckpi")) renderCkpi(); }catch(e){} }
 
@@ -3178,9 +3189,12 @@ function renderCmbx(){ const p=$("p-cmbx"); if(!p) return; const S=csSet(), L=cs
    <label class="f">Day starts<input type="number" id="cmS" min="0" max="23" value="${S.start}"></label><label class="f">Day ends<input type="number" id="cmE" min="1" max="24" value="${S.end}"></label>
    ${CS_SHIFT_ON?`<label class="f">Shift target (hours)<input type="number" id="cmT" min="1" max="12" value="${S.target}"></label><label class="f">Away after no activity (min)<input type="number" id="cmI" min="1" max="60" value="${S.idle}"></label>`:""}</div>
    <p class="note" style="margin:8px 0 0">Work days Sunday to Thursday, Cairo time. An email that arrives after ${S.end}:00 starts its clock at ${S.start}:00 the next work day.</p>
+   <label class="tg" style="margin-top:12px;font-size:13px"><input type="checkbox" id="cmAr"${S.ar?" checked":""}> Automatic reply to a customer, sales or network request that arrives outside working hours</label>
+   <label class="f" style="margin-top:8px">Text of the automatic reply <span class="note">{name} sender · {no} request number · {start} when work starts · {from} and {to} working hours</span><textarea id="cmArT" rows="7">${esc(S.arText||CS_AR_TXT)}</textarea></label>
+   <p class="note" style="margin:6px 0 0">Once per request. Never to a carrier offer or an internal email. It is not the answer, so the SLA clock does not stop. In this demo it is only shown in the request. For real use the shared mailbox sends it (Exchange automatic reply or a Power Automate flow), and management approves the text.</p>
    <div class="csBtns"><button class="btn primary" id="cmSave">Save</button><button class="mini" id="cmDef">Back to defaults</button><span class="note" id="cmMsg"></span></div></div>`;
   $("cmSave").onclick=()=>{ const o=csSet(); p.querySelectorAll("[data-sla]").forEach(i=>{ const v=+i.value; if(v>0) o.sla[i.dataset.sla]=v; });
-    const g=id=>{ const el=$(id); return el?+el.value:0; }; if(g("cmE")>g("cmS")){ o.start=g("cmS"); o.end=g("cmE"); } o.target=g("cmT")||o.target||8; o.idle=g("cmI")||o.idle||5; csSave(o); renderCmbx(); $("cmMsg").textContent="Saved. SLA clocks use the new hours."; };
+    const g=id=>{ const el=$(id); return el?+el.value:0; }; if(g("cmE")>g("cmS")){ o.start=g("cmS"); o.end=g("cmE"); } o.target=g("cmT")||o.target||8; o.idle=g("cmI")||o.idle||5; { const a=$("cmAr"), x=$("cmArT"); if(a) o.ar=a.checked; if(x) o.arText=x.value.trim()||CS_AR_TXT; } csSave(o); renderCmbx(); $("cmMsg").textContent="Saved. SLA clocks use the new hours."; };
   $("cmDef").onclick=()=>{ csSave({}); renderCmbx(); };
   const rd=()=>[...p.querySelectorAll("[data-dk]")].map(i=>[i.value.trim(),p.querySelector(`[data-dw="${i.dataset.dk}"]`).value]);
   $("cdAdd").onclick=()=>{ const o=csSet(); o.dist=rd().concat([["","me"]]); csSave(o); renderCmbx(); const L2=p.querySelectorAll("[data-dk]"); if(L2.length) L2[L2.length-1].focus(); };
