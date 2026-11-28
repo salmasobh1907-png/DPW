@@ -186,7 +186,7 @@ textarea.ta,.ta{font-size:13px;line-height:1.45;resize:vertical}
 .nr{margin-top:10px;border:1px solid var(--line);border-left:4px solid var(--warn,#b7791f);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}.nrS{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}.nrN{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}.nrS .list{margin-top:6px}.nrS .qal{padding:7px 10px}
 .rh{display:block;font:600 10.5px var(--f-body);color:var(--muted);white-space:nowrap;margin-top:1px}.rh.up{color:var(--bad)}.rh.dn{color:var(--good,#0a7a3e)}.rh.new{color:var(--accent)}
 .csParts{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}.csParts.one{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;border-style:dashed}.csParts .csSh{gap:8px}.csPAdd{margin-left:auto}.csPAdd select,.csPart select{width:auto;max-width:230px;padding:4px 8px;font-size:12.5px}.csPart{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px}.csPSt{color:var(--muted)}.csPAns{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0 2px}
-.hoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 14px;margin-top:10px}.hoSc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.hoErr{margin:10px 0 0;padding:8px 12px 8px 28px;border:1px solid var(--bad);border-radius:10px;color:var(--bad);font-size:12.5px}.hoNote{margin:8px 0;padding:8px 12px;border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:8px;font-size:13px}.hoForm .csBtns{margin-top:12px;flex-wrap:wrap}
+.hoPrev{margin-top:12px}.hoPrev>summary{cursor:pointer;font-size:13px}.hoTbl{margin-top:8px;overflow:auto}.hoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 14px;margin-top:10px}.hoSc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.hoErr{margin:10px 0 0;padding:8px 12px 8px 28px;border:1px solid var(--bad);border-radius:10px;color:var(--bad);font-size:12.5px}.hoNote{margin:8px 0;padding:8px 12px;border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:8px;font-size:13px}.hoForm .csBtns{margin-top:12px;flex-wrap:wrap}
 details.whatif{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 details.whatif summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}
 details.whatif summary::-webkit-details-marker{display:none}
@@ -3005,12 +3005,20 @@ function csPClose(c,now,by){ const P=csP(c); if(!P||c.sub||P.some(p=>p.st==="ope
 const HO_K="hoState_v1";
 const HO_OPS=[{id:"farida",name:"Farida Nassar",mail:"farida.nassar@ops.dpw-demo"},{id:"tarek",name:"Tarek Mansour",mail:"tarek.mansour@ops.dpw-demo"}];
 const HO_OWN_DEF=[["Nile Valley Foods","farida"],["Gulf Home Retail","farida"],["Delta Ceramics","tarek"]];
-const HO_SCOPE=["OFR","Pickup","Clearance","G-set"], HO_PAY=["Prepaid","Collect","Credit 30 days","Cash against documents"], HO_INCO=["EXW","FCA","FOB","CFR","CIF","DAP","DDP"];
-const HO_F=[["shipper","Shipper"],["cnee","Cnee"],["inco","Incoterms"],["bkg","BKG#"],["ucr","UCR#"],["vol","Volume"],["pol","POL"],["pod","POD"],["buy","Buying rate"],["sell","Selling rate"],["pay","Payment term"],["etd","Vessel ETD"],["car","Carrier"],["bill","Billing party"],["pic","Pricing PIC"],["ctrl","Control party"]];
+const HO_SCOPE=["OFR","Pickup/Delivery","Clearance","G-set"], HO_PAY=["Prepaid","Collect"], HO_INCO=["EXW","FCA","FOB","CFR","CIF","DAP","DDP"];
+// the table in the email, in the team's order. BKG# is not a row: it goes in the subject ("Handover - <shipper> - BKG# <number>").
+const HO_F=[["shipper","Shipper Name"],["cnee","Cngee"],["inco","Incoterms"],["ucr","UCR"],["vol","Volume"],["pol","POL"],["pod","POD"],["buy","Buying Rate"],["sell","Selling Rate"],["pay","Freight Payment Term"],["etd","Vessel ETD"],["car","Carrier Name"],["bill","Billing Party"],["pic","Pricing PIC"],["ctrl","Control Party"]];
+function hoEtd(d){ try{ const x=new Date(d+"T12:00:00Z"); return isFinite(x)?x.getUTCDate()+"-"+x.toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"}):""; }catch(e){ return ""; } }
+function hoEq(f){ return String(f.eq||"").replace(/\s+/g,"")||"container"; }
+// what each row of the table shows
+function hoVal(h,k){ const f=h.f; if(k==="buy") return parseFloat(f.buy)>0?money(parseFloat(f.buy)):""; if(k==="sell") return parseFloat(f.sell)>0?money(parseFloat(f.sell))+" USD per "+hoEq(f)+(f.sellNote?" "+f.sellNote:""):""; if(k==="etd") return hoEtd(f.etd); if(k==="ucr") return f.ucr?(/^ucr/i.test(f.ucr)?f.ucr:"UCR "+f.ucr):""; return f[k]||""; }
+function hoTable(h,forMail){ const td='style="border:1px solid #fff;padding:5px 10px;font:13px Calibri,Arial,sans-serif"', hd='style="border:1px solid #fff;padding:5px 10px;font:bold 13px Calibri,Arial,sans-serif;background:#595959;color:#fff;text-align:center"';
+  return `<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;min-width:480px;background:#262626;color:#fff"><tr><td colspan="4" ${hd}>Scope of Business</td></tr><tr>${HO_SCOPE.map(s=>`<td ${td.replace('font:','text-align:center;font-weight:bold;'+(h.scope.includes(s)?"background:#3f8f1f;":"")+'font:')}>${s}</td>`).join("")}</tr></table>
+  <table cellspacing="0" cellpadding="0" style="border-collapse:collapse;min-width:480px;background:#262626;color:#fff;margin-top:6px"><tr><td colspan="2" ${hd}>Shipment Details</td></tr>${HO_F.map(([k,l])=>`<tr><td ${td.replace('font:','font-weight:bold;font:')}>${l}</td><td ${td.replace('font:','text-align:center;font-weight:bold;font:')}>${esc(hoVal(h,k))||"&nbsp;"}</td></tr>`).join("")}</table>`; }
 const HO_ATT=[["bc","Booking confirmation (BC)"],["sd","Shipping declaration (SD)"],["thread","Client email thread"]];
 const HO_ST={draft:["Draft","seen"],pen:["PEN · no booking number","open"],sent:["Sent to ops","pending"],accepted:["Accepted by ops","won"],missing:["Missing info","lost"]};
 let HO=null; const HOV={as:"pricing",open:null,msg:"",errs:[]}, HO_BK=new Set();
-function hoLoad(){ if(HO) return HO; try{ HO=JSON.parse(localStorage.getItem(HO_K)||"null"); }catch(e){ HO=null; } if(!HO||!Array.isArray(HO.items)) HO={items:[],own:HO_OWN_DEF.map(x=>x.slice())}; return HO; }
+function hoLoad(){ if(HO) return HO; try{ HO=JSON.parse(localStorage.getItem(HO_K)||"null"); }catch(e){ HO=null; } if(!HO||!Array.isArray(HO.items)) HO={items:[],own:HO_OWN_DEF.map(x=>x.slice())}; HO.items.forEach(h=>{ h.scope=(h.scope||[]).map(s=>s==="Pickup"?"Pickup/Delivery":s); }); return HO; }
 function hoSave(){ try{ localStorage.setItem(HO_K,JSON.stringify(HO)); }catch(e){} }
 function hoName(id){ return (HO_OPS.find(x=>x.id===id)||{}).name||"Ops"; }
 function hoOwner(cust){ const H=hoLoad(), s=String(cust||"").toLowerCase(), m=H.own.find(([k])=>k&&s.includes(String(k).toLowerCase())); if(m) return {id:m[1],why:"account owner of "+m[0]};
@@ -3018,19 +3026,19 @@ function hoOwner(cust){ const H=hoLoad(), s=String(cust||"").toLowerCase(), m=H.
 function hoOf(qid){ return hoLoad().items.find(x=>x.qid===qid); }
 function hoMe(){ return HOV.as==="pricing"?(QT.meName||csName(CSV.me)):hoName(HOV.as); }
 function hoNew(q){ const o=hoOwner(q.customer), now=Date.now();
-  return {id:"h"+now.toString(36)+Math.random().toString(36).slice(2,5),qid:q.id,no:q.no||"",st:"draft",ops:o.id,opsWhy:o.why,created:now,sentAt:null,ackAt:null,note:"",att:{},scope:["OFR"].concat(q.inco==="EXW"?["Pickup"]:[]),log:[[now,"Handover started by "+hoMe()+" from the won quote "+(q.no||"")]],
-    f:{shipper:q.customer||"",cnee:"",inco:q.inco||"",bkg:q.booking||"",ucr:"",vol:(q.qty||1)+" x "+(q.eq||""),pol:q.pol||"",pod:q.pod||"",buy:q.buy!=null?String(q.buy):"",sell:q.sell!=null?String(q.sell):"",pay:"",etd:"",car:q.car||"",bill:q.customer||"",pic:q.pricedBy||"Pricing",ctrl:"",seller:q.seller||"",qty:q.qty||1,eq:q.eq||""}}; }
+  return {id:"h"+now.toString(36)+Math.random().toString(36).slice(2,5),qid:q.id,no:q.no||"",st:"draft",ops:o.id,opsWhy:o.why,created:now,sentAt:null,ackAt:null,note:"",att:{},scope:["OFR"].concat(q.inco==="EXW"?["Pickup/Delivery"]:[]),log:[[now,"Handover started by "+hoMe()+" from the won quote "+(q.no||"")]],
+    f:{shipper:q.customer||"",cnee:"",inco:q.inco||"",bkg:q.booking||"",ucr:"",vol:(q.qty||1)+"x"+String(q.eq||"").replace(/['\s]/g,""),pol:q.pol||"",pod:q.pod||"",buy:q.buy!=null?String(q.buy):"",sell:q.sell!=null?String(q.sell):"",pay:"",etd:"",car:q.car||"",bill:q.customer||"",pic:q.pricedBy||"Pricing",ctrl:"",sellNote:"",seller:q.seller||"",qty:q.qty||1,eq:q.eq||""}}; }
 function hoCheck(h){ const f=h.f, E=[]; if(!String(f.bkg||"").trim()||/wait|\bpen\b|tbc|tba|pending/i.test(f.bkg)) return {pen:true,E:["No booking number yet (waiting SD or waiting booking). This booking is PEN: the handover cannot be sent."]};
   const dup=hoLoad().items.find(x=>x.id!==h.id&&String(x.f.bkg).trim().toLowerCase()===String(f.bkg).trim().toLowerCase()); if(dup) E.push("BKG# "+f.bkg+" already has a handover ("+(dup.no||dup.f.shipper)+"). One handover per booking.");
-  if(!h.scope.length) E.push("Tick the scope (OFR, Pickup, Clearance, G-set).");
+  if(!h.scope.length) E.push("Tick the Scope of Business (OFR, Pickup/Delivery, Clearance, G-set).");
   HO_F.forEach(([k,l])=>{ if(k!=="ucr"&&k!=="buy"&&k!=="sell"&&!String(f[k]||"").trim()) E.push(l+" is missing."); });
   if(!(parseFloat(f.buy)>0)) E.push("Buying rate must be a number: the line net rate.");
   if(!(parseFloat(f.sell)>0)) E.push("Selling rate must be a number: the price the client accepted, never TBC (collect shipments too).");
   HO_ATT.forEach(([k,l])=>{ if(!h.att[k]) E.push("Attach to the email and tick: "+l+"."); });
   return {pen:false,E}; }
 function hoMail(h){ const f=h.f, o=HO_OPS.find(x=>x.id===h.ops)||HO_OPS[0];
-  const L=[["Scope",h.scope.join(" / ")]].concat(HO_F.map(([k,l])=>[l,k==="buy"||k==="sell"?"USD "+money(parseFloat(f[k]))+" per container":k==="etd"?fmtDate(f.etd):f[k]||"—"]));
-  return gmCompose(IBX_PRICING,o.mail,"Handover - "+f.shipper+" - BKG# "+f.bkg,"Dear "+o.name.split(" ")[0]+",\n\nPlease find the handover below.\n\n"+L.map(([l,v])=>l+": "+v).join("\n")+"\n\nAttached: "+HO_ATT.filter(([k])=>h.att[k]).map(([,l])=>l).join(", ")+"\n\nCarrier rate (line) - email below\n\nBest regards,\n"+f.pic+"\nPricing team\nDP World Logistics - Egypt\n\nDEMO email with dummy data. Internal: not for the client."); }
+  const L=[["Scope of Business",h.scope.join(" / ")]].concat(HO_F.map(([k,l])=>[l,hoVal(h,k)||"—"]));
+  return gmCompose(IBX_PRICING,o.mail,"Handover - "+f.shipper+" - BKG# "+f.bkg,"Dear "+o.name.split(" ")[0]+",\n\nPlease find the handover below. (Paste the table here with Copy table for the email, or keep the lines.)\n\n"+L.map(([l,v])=>l+": "+v).join("\n")+"\n\nAttached: "+HO_ATT.filter(([k])=>h.att[k]).map(([,l])=>l).join(", ")+"\n\nCarrier rate (line) - email below\n\nBest regards,\n"+f.pic+"\nPricing team\nDP World Logistics - Egypt\n\nDEMO email with dummy data. Internal: not for the client."); }
 // a handed-over booking is a row in Bookings (Carrier volumes), so no second sheet is needed
 function hoBookings(){ try{ hoLoad().items.filter(h=>h.sentAt&&!HO_BK.has(h.id)).forEach(h=>{ HO_BK.add(h.id); const f=h.f, is20=/^20/.test(f.eq||""), n=+f.qty||1;
     (DATA.bookings=DATA.bookings||[]).push({m:new Date(h.sentAt).toLocaleDateString("en-GB",{month:"short"}),car:f.car,vol:n,eq:String(f.eq||"").replace(/['\s]/g,""),teu:n*(is20?1:2),cg:f.cnee,sh:f.shipper,src:f.seller||f.pic,own:f.pic,bkg:f.bkg,ho:true}); }); }catch(e){} }
@@ -3039,14 +3047,17 @@ function hoForm(h){ const f=h.f, ro=HOV.as!=="pricing"||h.st==="sent"||h.st==="a
   const inp=(k,l)=>{ const v=esc(f[k]||""); if(k==="pay") return `<label class="f">${l}<select data-hf="pay"${dis}><option value=""></option>${HO_PAY.map(x=>`<option${f.pay===x?" selected":""}>${x}</option>`).join("")}</select></label>`;
     if(k==="inco") return `<label class="f">${l}<select data-hf="inco"${dis}><option value=""></option>${HO_INCO.map(x=>`<option${f.inco===x?" selected":""}>${x}</option>`).join("")}</select></label>`;
     if(k==="etd") return `<label class="f">${l}<input type="date" data-hf="etd" value="${v}"${dis}></label>`;
-    if(k==="buy"||k==="sell") return `<label class="f">${l}, USD per container <span class="note">${k==="buy"?"line net":"accepted by the client"}</span><input type="number" min="0" step="5" data-hf="${k}" value="${v}"${dis}></label>`;
+    if(k==="buy") return `<label class="f">${l}, USD per container <span class="note">line net</span><input type="number" min="0" step="5" data-hf="buy" value="${v}"${dis}></label>`;
+    if(k==="sell") return `<label class="f">${l}, USD per container <span class="note">accepted by the client</span><input type="number" min="0" step="5" data-hf="sell" value="${v}"${dis}></label><label class="f">Selling includes <span class="note">optional, e.g. including DTHC</span><input type="text" data-hf="sellNote" value="${esc(f.sellNote||"")}"${dis}></label>`;
     return `<label class="f">${l}${k==="ucr"?' <span class="note">if there is one</span>':""}<input type="text" data-hf="${k}" value="${v}"${dis}></label>`; };
+  const bkg=`<label class="f">BKG# <span class="note">goes in the email subject · no number = PEN</span><input type="text" data-hf="bkg" value="${esc(f.bkg||"")}"${dis}></label>`;
   const buy=parseFloat(f.buy), sell=parseFloat(f.sell), n=+f.qty||1;
   return `<div class="card hoForm" id="hoForm"><div class="csSh"><h3>Handover · ${esc(f.shipper||"—")} · BKG# ${esc(f.bkg||"—")}</h3>${h.no?`<span class="qno">${esc(h.no)}</span>`:""}<span class="pill ${HO_ST[h.st][1]}">${HO_ST[h.st][0]}${h.st==="sent"||h.st==="accepted"?" · "+esc(hoName(h.ops)):""}</span></div>
    ${h.st==="missing"&&h.note?`<div class="hoNote"><b>${esc(hoName(h.ops))} sent it back:</b> ${esc(h.note)}</div>`:""}
    <div class="hoSc"><b>Scope</b>${HO_SCOPE.map(s=>`<label class="csCk"><input type="checkbox" data-hs="${s}"${h.scope.includes(s)?" checked":""}${dis}> ${s}</label>`).join("")}</div>
-   <div class="hoGrid">${HO_F.map(([k,l])=>inp(k,l)).join("")}</div>
+   <div class="hoGrid">${bkg}${HO_F.map(([k,l])=>inp(k,l)).join("")}</div>
    ${buy>0&&sell>0?`<p class="note" style="margin:8px 0 0">Buying USD ${money(buy)} + profit USD ${money(sell-buy)} = selling USD ${money(sell)} per container · ${n} container${n>1?"s":""}: profit USD ${money((sell-buy)*n)} in total. Numbers from the won quote; change them only if the booking confirmation says otherwise.</p>`:""}
+   <details class="hoPrev"${HOV.prev?" open":""}><summary><b>The table as it goes in the email</b></summary><div class="hoTbl" id="hoTbl">${hoTable(h)}</div><div class="qact" style="margin-top:8px"><button type="button" class="mini ok" id="hoCopy">Copy table for the email</button><span class="note">Paste it in the draft with Ctrl+V. It keeps the table.</span></div></details>
    <div class="hoSc" style="margin-top:10px"><b>Attached to the email</b>${HO_ATT.map(([k,l])=>`<label class="csCk"><input type="checkbox" data-ha="${k}"${h.att[k]?" checked":""}${dis}> ${l}</label>`).join("")}</div>
    ${HOV.as==="pricing"?`<div class="hoSc" style="margin-top:10px"><b>Goes to</b><select id="hoOps"${dis} style="width:auto">${HO_OPS.map(o=>`<option value="${o.id}"${o.id===h.ops?" selected":""}>${esc(o.name)}</option>`).join("")}</select><span class="note">${esc(h.opsWhy||"")}</span></div>`:""}
    ${HOV.errs.length?`<ul class="hoErr">${HOV.errs.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}
@@ -3067,7 +3078,10 @@ function renderHo(){ const p=$("p-ho"); if(!p) return; const H=hoLoad(), pr=HOV.
   p.querySelectorAll("[data-ho]").forEach(b=>b.onclick=()=>{ HOV.open=b.dataset.ho; HOV.errs=[]; again(); });
   p.querySelectorAll("[data-hon]").forEach(b=>b.onclick=()=>{ const q=QT.items.find(x=>x.id===b.dataset.hon); if(!q||hoOf(q.id)) return; const h=hoNew(q); H.items.unshift(h); HOV.open=h.id; HOV.errs=[]; hoSave(); again(); const el=$("hoForm"); if(el) el.scrollIntoView({block:"start"}); });
   const F=$("hoForm");
-  if(cur&&F){ const sv=$("hoSaveB"), sd=$("hoSend"), dl=$("hoDel"), ac=$("hoAcc"), bk=$("hoBack");
+  if(cur&&F){ const pv=F.querySelector(".hoPrev"); if(pv) pv.ontoggle=()=>{ HOV.prev=pv.open; };
+    const cpy=$("hoCopy"); if(cpy) cpy.onclick=async()=>{ if(HOV.as==="pricing"&&!cpy.closest("#hoForm").querySelector("[data-hf]").disabled) hoRead(cur,F); const html=hoTable(cur,true), text=[["Scope of Business",cur.scope.join(" / ")]].concat(HO_F.map(([k,l])=>[l,hoVal(cur,k)])).map(x=>x.join(": ")).join("\n"); let ok=false;
+      try{ await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]); ok=true; }catch(e){ try{ await navigator.clipboard.writeText(text); ok=true; }catch(x){} }
+      HOV.prev=true; HOV.msg=ok?"Table copied. Paste it in the email draft.":"Could not copy. Select the table and copy it by hand."; hoSave(); again(); }; const sv=$("hoSaveB"), sd=$("hoSend"), dl=$("hoDel"), ac=$("hoAcc"), bk=$("hoBack");
     if(sv) sv.onclick=()=>{ hoRead(cur,F); const c=hoCheck(cur); cur.st=c.pen?"pen":cur.st==="missing"?"missing":"draft"; HOV.errs=[]; HOV.msg="Saved."; hoSave(); again(); };
     if(dl) dl.onclick=()=>{ H.items=H.items.filter(x=>x.id!==cur.id); HOV.open=null; HOV.errs=[]; hoSave(); again(); };
     if(sd) sd.onclick=()=>{ hoRead(cur,F); const c=hoCheck(cur); if(c.pen){ cur.st="pen"; HOV.errs=c.E; hoSave(); again(); return; } if(c.E.length){ if(cur.st==="pen") cur.st="draft"; HOV.errs=c.E; hoSave(); again(); return; }
