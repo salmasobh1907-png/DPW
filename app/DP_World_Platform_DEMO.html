@@ -1175,6 +1175,8 @@ function ofTabs(M0){ const w=$("of-tabs"); if(!w) return; const n=M0.list.length
   $("of-short").setAttribute("aria-pressed",String(OFMODE==="short")); $("of-table").setAttribute("aria-pressed",String(OFMODE==="table")); }
 // Market index band: dummy "market low / average / high" for the lane, built from all carrier buys on it (stands in for Xeneta).
 const OFP=new Map();
+function ofFlat(M){ const out=[]; try{ if(marginRule()||MRG_MANUAL) return out; const rf=CARGO==="rf"; const z20=$("z-20"), want20=M.has20&&(!M.has40||(z20&&z20.getAttribute("aria-pressed")==="true"));   // the size of the request: the one the profit table shows
+    (M.list||[]).forEach(x=>{ [[true,rf?"rf20":"r20",M.has20&&want20],[false,rf?"rf40":"r40",M.has40&&!want20]].forEach(([is20,col,on])=>{ const buy=x.r[col]; if(!on||buy==null) return; const pk=rowKey(x.r)+"|"+(is20?20:40); if(!OFP.has(pk)&&/^no higher carrier/.test(gapInfo(+buy,is20).why)) out.push({label:x.label,car:x.r.car,size:is20?"20'":"40'",pk}); }); }); }catch(e){} return out; }
 function ofProfit(r,is20,buy){ const k=rowKey(r)+"|"+(is20?20:40); return OFP.has(k)?OFP.get(k):marginFor(is20,buy); }
 function mktBand(col){ const V=OPT_ROWS.filter(r=>r.ok!==false&&r[col]!=null).map(r=>+r[col]); if(V.length<1) return null; const mn=Math.min(...V), mx=Math.max(...V), av=V.reduce((a,b)=>a+b,0)/V.length;
   const r5=v=>Math.round(v/5)*5; return {lo:r5(mn*0.96),avg:r5(av*1.06),hi:r5(Math.max(mx*1.14,mn*1.3))}; }
@@ -1187,7 +1189,7 @@ function renderMkt(M){ const k=$("of-mkt"); if(!k) return; try{ const MA=offerMo
   k.hidden=false; k.innerHTML=`<div class="pch"><b>Price check</b><span class="chip2">buy · profit · sell</span><span class="note">per ${sz[1]} · pricing only, not in the email</span></div>
    <table class="pct"><thead><tr><th>Option</th><th class="n">Buy</th><th class="n">Profit</th><th class="n">Sell</th><th class="n">Transit</th><th class="n">Valid to</th></tr></thead><tbody>`+
    R.map(o=>`<tr><td><b>${esc(o.x.label)}</b>${showCarSafe()?`<br><small>${esc(o.x.r.car)}</small>`:""}<div class="pcx">${termTxt(o.x.r)?esc(termTxt(o.x.r))+" · ":""}${o.x.r.ts?esc(tsTxt(o.x.r.ts)):"routing not stated"} · ${o.x.r.ft?"free time "+esc(ftTxt(o.x.r.ft)):"free time not stated"}</div></td><td class="n mono">${money(o.buy)}</td>
-     <td class="n"><input type="number" min="0" step="5" class="ofp" data-ofp="${esc(o.pk)}" value="${o.m}" aria-label="Profit for ${esc(o.x.label)}, USD">${o.own?`<br><button type="button" class="mini" data-ofpr="${esc(o.pk)}">Rule</button>`:""}</td>
+     <td class="n"><input type="number" min="0" step="5" class="ofp" data-ofp="${esc(o.pk)}" value="${o.m}" aria-label="Profit for ${esc(o.x.label)}, USD">${o.own?`<br><button type="button" class="mini" data-ofpr="${esc(o.pk)}">Rule</button>`:""}${!o.own&&!marginRule()&&!MRG_MANUAL&&/^no higher carrier/.test(o.g.why)?`<br><small class="bad-t" style="display:block;max-width:150px;white-space:normal;text-align:right">No dearer carrier to compare with: USD ${o.m} is a placeholder. Type the profit.</small>`:""}</td>
      <td class="n mono"><b>${money(o.sell)}</b></td><td class="n">${o.x.r.tt!=null?(o.x.r.ttEst?"~":"")+o.x.r.tt+" d":"—"}</td><td class="n">${esc(shortDate(o.x.r.valid))}</td></tr>`).join("")+`</tbody></table><p class="note mkleg"><span><i style="background:#1f5bc4"></i> our buy</span><span><i style="background:var(--ink,#14203a);width:5px"></i> our sell</span><span><i style="background:#8592a6;width:2px"></i> market average</span><span>· market = all carrier rates on this lane (dummy index)</span></p>`+
    R.map(o=>{ const where=o.sell<=B.avg?"below the market average":o.sell<=B.hi?"between average and high":"above the market high";
      return `<div class="mkr"><div class="mkt"><span><b>${esc(nm(o))}</b> ${sz[1]}: buy ${money(o.buy)} + profit ${money(o.m)} = sell ${money(o.sell)}</span><span class="note">${where}</span></div>
@@ -2394,7 +2396,9 @@ async function ibxLogFromReq(e,who,M){ const r=ibxReq(e), x=M.list[0]; if(!x) re
   const old=ibxAns(e); if(old) await qWrite("update",old.id,rec); else await qWrite("add",null,rec); }
 async function ibxSendSales(){ const e=IBX.req, b=$("of-gm"), msg=$("of-msg"); if(!e) return;
   let M=offerModel(); if(!M.list.length){ try{ suggestOffer(); }catch(x){} M=offerModel(); }
-  if(!M.list.length){ msg.textContent="No valid rate on this lane for this equipment."; return; } M=ofView(M);
+  if(!M.list.length){ msg.textContent="No valid rate on this lane for this equipment."; return; }
+  { const fl=ofFlat(M); if(fl.length){ msg.textContent="Not sent. "+fl.length+" price"+(fl.length>1?"s have":" has")+" only the USD 100 placeholder as profit ("+fl.map(x=>x.label+" "+x.size).join(", ")+"): there is no dearer carrier on the lane to compare with. Go to step 2 and type the profit for "+(fl.length>1?"them":"it")+"."; return; } }
+  M=ofView(M);
   renderOffer(); const {html,text,who}=ibxSalesHtml(e,M); const subj="Re: "+String(e.subject||"").replace(/^DEMO\s*\|\s*/i,"");
   b.disabled=true; b.textContent="Sending…"; let sent=false, code="";
   if(IBX.src==="gmail"){ let mcp=null; try{ mcp=window.claude&&await claude.use("mcp"); }catch(x){}
