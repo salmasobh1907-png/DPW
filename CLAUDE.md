@@ -59,6 +59,7 @@ Worked example (China lane, 40'): buy USD 1,800 + profit 50 = sell USD 1,850. TH
 
 - The app is one file: `app/DP_World_Platform_DEMO.html` (HTML + CSS + plain JavaScript, no build step). Open it in Chrome or Edge to test.
 - All starting data is ONE line in the page: `const DATA = {...};`. To edit data: `python3 scripts/extract_data.py app/DP_World_Platform_DEMO.html data/demo_data.json`, edit the JSON, then `python3 scripts/inject_data.py app/DP_World_Platform_DEMO.html data/demo_data.json`.
+- The Rate Bank is the tool's own table since 29 Nov 2026 (Rate Bank › Rate Data Base: add / edit / remove, kept in the browser as `rbState_v1`). `const DATA` is only the first load: after changing the data file, use "Start again from the sample rows" in the Rate Bank to see it.
 - Dummy Rate Bank → page data: `scripts/ratebank_to_data.py` (needs `openpyxl`). New dummy Excel: `scripts/make_dummy_ratebank.py`.
 - External libraries only from cdnjs with fixed versions (pdf.js 3.11.174, SheetJS 0.18.5, jsPDF 2.5.1 + autotable 3.8.2).
 - After a change: open the page, click through the changed screen, check the browser console has no errors.
