@@ -80,10 +80,30 @@ One point for management, because the objective is that sales serve themselves: 
 
 ## 6. Rate Bank integration requirements
 
-- **The Rate Bank is the tool's own table.** One table behind an API (list, add, update, delete). Export and Import books.
+**The Rate Bank is built inside the tool.** It is one table of rates that the tool owns. It is filled in two stages.
+
+**Stage 1, once: the starting rates.** Pricing enters the rates that are valid today, as the reference the tool starts from. After that nobody retypes rates.
+
+**Stage 2, every day: rates come from the carriers' emails.** When a carrier sends an offer (email text, Excel or PDF), the tool reads the rows and puts them in the same table, under these conditions:
+
+| # | Condition | What the tool does |
+|---|---|---|
+| 1 | The row has a carrier, a POL, a POD and at least one rate | Otherwise it is not loaded |
+| 2 | One side is an Egyptian port (POL for export, POD for import) | Otherwise it is not loaded |
+| 3 | The carrier already has a row for the same POL, POD and contract type | That row is updated; no second row |
+| 4 | It is a new lane for that carrier | A new row is added |
+| 5 | A cell is empty in the offer | The filled cell in the table is kept |
+| 6 | The offer has no validity date | Valid to the end of its month |
+| 7 | The carrier calls the rate spot | Valid for that sailing only |
+| 8 | Rate, validity, transit time, free time or THC is missing | A draft goes back to the carrier; the answer completes the same row |
+| 9 | A person confirms | Nothing is saved before pricing presses "Add to Rate Bank" |
+| 10 | Every load | Logged: who, when, which email, what changed |
+
+Other requirements:
+
 - **Fields.** Export: carrier, POL, POD, 20' and 40' rate, reefer rates, currency, valid until, transit days, transhipment port, THC 20' and 40', free time, contract type, comment. Import: carrier, POL, POD, rates, currency, valid until, free time, comment.
-- **Writing.** Pricing group only. Every add, edit and removal has a reason and goes to the audit trail.
-- **Loading.** A carrier offer updates the row for the same carrier, POL, POD and contract type, or adds a row. An empty cell in an offer never wipes a filled cell.
+- **Writing.** Pricing group only. A rate can also be added, edited or removed by hand, with a reason.
+- **For IT.** One database table behind an API (list, add, update, delete), with the audit trail.
 - **History.** A read-only copy of the rows at each month end, to show how each rate moved.
 - **NPM.** NPM can fill the same table, or receive the monthly buy rates from it. The screens do not change with the source. To learn from the NPM team: which Egypt rates NPM holds today, and whether it has an API.
 - **The Excel Rate Bank files** are not read and not written by the tool.
