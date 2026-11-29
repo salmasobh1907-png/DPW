@@ -56,17 +56,17 @@ The rule behind each screen is in `README.md`, section 6 (rules 1 to 51).
 How a rate is chosen and how the selling rate is built. These are rules, written so that software can apply them.
 
 1. **Lowest rate = standard dry rates only.** A row with a contract type (special, spot, reefer, DG, named customer, volume) is not used for the lowest rate.
-2. **Validity.** A rate with no date is valid to the end of its month. A spot rate is valid for that sailing only. A rate that ends before the vessel sails needs the carrier's confirmation.
-3. **Suspended carriers** on a lane are never shown as an option there.
+2. **Validity.** A rate with no validity is kept in the Rate Bank as TBA, highlighted, and the tool warns before it is quoted: the carrier is asked to confirm the validity, or to say the rate is for this request only. A spot rate is valid for that sailing only. A rate that ends before the vessel sails needs the carrier's confirmation.
+3. **Suspended carriers** on a lane are not shown as an option there, until the carrier sends an update or announcement that the service works again.
 4. **Terminal.** Where a port has two terminals, the rate shows the terminal and the DP World terminal comes first.
-5. **Profit.** A fixed amount per container on the China dry export lanes. On every other lane the profit comes from the gap to the other carriers and to the market level; no flat number.
+5. **Profit.** No lane has a fixed number. The profit comes from the gap to the other carriers and from the market level: low where the rates are low, higher where the gap is wide.
 6. **Profit is on ocean freight only.** THC, B/L, telex and local charges pass at cost.
 7. **Every quote shows buy, profit and sell** to pricing; sales see sell only.
 8. **Other things compared:** transit time, free time, transhipment, and the carrier's record (scorecard).
 
 ## 5. Approval process
 
-**There is no fixed minimum profit.** The profit depends on the lane: on the level of the carriers' rates and on the market. Where rates are low, the profit is low (the China lanes carry a small fixed amount per container); where the gap between carriers is wide, the profit is higher. The pricing person who handles the request sets it, from the rates in front of them. The tool shows the gap to the other carriers so the number is not a guess.
+**There is no fixed minimum profit.** The profit depends on the lane: on the level of the carriers' rates and on the market. Where rates are low, the profit is low (the China lanes are an example); where the gap between carriers is wide, the profit is higher. The pricing person who handles the request sets it, from the rates in front of them. The tool shows the gap to the other carriers so the number is not a guess.
 
 The controls that exist:
 
@@ -76,7 +76,7 @@ The controls that exist:
 - A handover is not sent without a booking number and an E-Quotation number; ops accept it or send it back.
 - A rate is changed or removed only with a reason, and the change is logged.
 
-One point for management, because the objective is that sales serve themselves: on a lane where the Rate Bank already has a valid standard rate, may sales send the selling rate without asking pricing first?
+**Sales self-service.** On a lane where the Rate Bank has a rate that is valid and correct, sales send the selling rate to the customer without going back to pricing. Sales come to pricing when there is no valid rate, when the rate is special or spot, or when the customer asks for a lower price.
 
 ## 6. Rate Bank integration requirements
 
@@ -93,9 +93,9 @@ One point for management, because the objective is that sales serve themselves: 
 | 3 | The carrier already has a row for the same POL, POD and contract type | That row is updated; no second row |
 | 4 | It is a new lane for that carrier | A new row is added |
 | 5 | A cell is empty in the offer | The filled cell in the table is kept |
-| 6 | The offer has no validity date | Valid to the end of its month |
+| 6 | The offer has no validity date | The row is loaded with validity TBA, highlighted. Pricing is warned before quoting it; sales do not see it. A ready draft asks the carrier for the validity, or to confirm the rate is for this request only |
 | 7 | The carrier calls the rate spot | Valid for that sailing only |
-| 8 | Rate, validity, transit time, free time or THC is missing | A draft goes back to the carrier; the answer completes the same row |
+| 8 | Transit time, free time or THC is missing | Same as the validity: the cell shows TBA, the rate is highlighted, the tool warns before it is quoted, a draft goes back to the carrier, and the answer completes the same row |
 | 9 | A person confirms | Nothing is saved before pricing presses "Add to Rate Bank" |
 | 10 | Every load | Logged: who, when, which email, what changed |
 

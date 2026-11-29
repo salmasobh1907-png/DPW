@@ -28,20 +28,19 @@ The next step with IT is in `docs/IT_Needs_Map.html`.
 ## 3. Rate rules (the tool must apply these)
 
 - **Lowest rate = standard dry rates only.** Skip any row whose Contract Type is filled (special, spot, reefer, DG, Alfalfa, named customer, volume, "subject to shipper/consignee").
-- A rate **with no validity date is valid to the end of its month**.
+- A rate **with no validity date goes into the Rate Bank as TBA** (highlighted); **picking it for a quotation shows a warning** that the carrier has not confirmed the validity, it is never the lowest rate, and sales do not see it, until the carrier confirms the validity, or says the rate is for this request only (then it is a spot/special row). Anything else missing (transit, THC, free time) is handled the same way: TBA, highlighted, a warning when it is picked, a ready draft to the carrier; the carrier's answer completes the same row.
 - A **spot** rate (only if the carrier says "spot") is valid **for that sailing only**, not to month end.
-- **Jebel Ali: Sea Glory, LATT and Cordelia are suspended.** Never show them as an option there until Salma says otherwise.
+- **Jebel Ali: Sea Glory, LATT and Cordelia are suspended.** A suspended carrier is not shown as an option on that lane until the carrier sends an update or announcement that the service works again.
 - **Sokhna has two terminals** (DP World's and another one). Rates must show the terminal; **DP World terminal rates come first**; flag a rate from the other terminal so sales do not quote it by mistake.
 - Ocean rates are per container and exclude local charges. Truck rates are per truck (~25 t), subject to daily border passes.
 
 ### Profit (margin)
 
-- Fixed margin **USD 25 per 20' and USD 50 per 40'** applies **only to China dry export ports**.
-- All other lanes: no fixed number. Set the profit from the **gap to the other carriers' rates and to the market level** on that lane. Never use a flat guess.
+- **No lane has a fixed margin** (the old China USD 25 / 50 was only an example). Low rates mean low profit. Set the profit from the **gap to the other carriers' rates and to the market level** on that lane. Never use a flat guess.
 - Profit goes on **ocean freight only**. THC, B/L, telex and local charges pass at cost.
 - Always show **buy, profit added, sell** for every quoted rate.
 
-Worked example (China lane, 40'): buy USD 1,800 + profit 50 = sell USD 1,850. THC stays at cost.
+Worked example (40'): buy USD 1,800, the next carrier is at 1,900, so profit 50 = sell USD 1,850, still under the next carrier. THC stays at cost.
 
 ### Route time (Route Globe method)
 

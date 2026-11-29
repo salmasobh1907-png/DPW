@@ -283,7 +283,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
       <p>The Rate Bank is the tool's own table. Pricing adds, edits and removes rates in it, carrier offers load into it, and the tool finds the lowest standard 40' per lane and shows validity. It never reads or writes the Excel Rate Bank files.</p>
       <p class="ar">الـ Rate Bank جدول جوه الأداة نفسها. الأداة مش بتقرا ولا بتكتب في ملفات الـ Excel.</p></header>
     <div class="chips" data-chips></div>
-    <div class="flow"><div class="st">Pricing adds, edits or removes a rate<small>in the tool, with a reason</small></div><div class="st">A carrier offer is loaded<small>email, Excel or PDF; it updates the same row</small></div><div class="st">One database table behind an API<small>write access: Pricing group only (D1)</small></div><div class="st">Every change is logged<small>who, when, what, why</small></div><div class="st">Every screen reads the same rows<small>standard rows only for the lowest rate; no validity = end of month</small></div></div>
+    <div class="flow"><div class="st">Pricing adds, edits or removes a rate<small>in the tool, with a reason</small></div><div class="st">A carrier offer is loaded<small>email, Excel or PDF; it updates the same row</small></div><div class="st">One database table behind an API<small>write access: Pricing group only (D1)</small></div><div class="st">Every change is logged<small>who, when, what, why</small></div><div class="st">Every screen reads the same rows<small>standard rows only for the lowest rate; a rate with no validity is kept as TBA, with a warning before it is quoted</small></div></div>
     <div class="two"><div><span class="lbl">Today</span><p>The prototype uses a dummy Rate Bank. No real file is connected.</p></div><div><span class="lbl">Rule that must stay</span><p>The tool never reads or writes the Excel Rate Bank files. Sheets with passwords are never opened. Later the same table can be filled from NPM.</p></div></div>
   </article>
 
@@ -298,7 +298,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
 
   <article class="task" id="t-quote" data-blocks="ID1 ID2 H1 D1 M3 S1">
     <header><span class="tn">Task 4</span><h3>Quotation email (buy + profit = sell)</h3>
-      <p>Pricing picks a rate, the tool adds profit on ocean freight only (fixed 25/50 only for China dry export ports, otherwise set from the market gap), and writes the quote email.</p>
+      <p>Pricing picks a rate, the tool adds profit on ocean freight only (no fixed number: set from the gap to the other carriers and the market), and writes the quote email.</p>
       <p class="ar">الأداة بتكتب الإيميل كـ draft، وإنتي اللي بتدوسي Send بنفسك.</p></header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Choose lane and rate<small>buy rate from Rate Bank</small></div><div class="st">Tool adds profit<small>shows buy, profit and sell</small></div><div class="st">Draft is created in Outlook<small>draft only, never auto-send (M3)</small></div><div class="st">Person checks and presses Send<small>from pricing@ or own box</small></div><div class="st">Quote saved to the log<small>Reference Sheet replacement (D1)</small></div></div>
