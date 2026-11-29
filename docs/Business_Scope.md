@@ -66,20 +66,17 @@ How a rate is chosen and how the selling rate is built. These are rules, written
 
 ## 5. Approval process
 
-What the prototype has today:
+**There is no fixed minimum profit.** The profit depends on the lane: on the level of the carriers' rates and on the market. Where rates are low, the profit is low (the China lanes carry a small fixed amount per container); where the gap between carriers is wide, the profit is higher. The pricing person who handles the request sets it, from the rates in front of them. The tool shows the gap to the other carriers so the number is not a guess.
+
+The controls that exist:
 
 - Pricing sets the profit and sends the offer to sales. An offer with no profit typed is not sent.
+- Sales see the selling rate only, and send the offer to the customer.
+- A special or spot rate is labelled as such on the offer.
 - A handover is not sent without a booking number and an E-Quotation number; ops accept it or send it back.
 - A rate is changed or removed only with a reason, and the change is logged.
 
-To be decided by management, then built:
-
-| Question | Why it matters |
-|---|---|
-| Is there a minimum profit per lane or trade? | So the tool can stop an offer below it |
-| Who approves an offer below the minimum? | The tool needs the approver's role and a time limit |
-| May sales send a rate on their own up to a limit? | This is the self-service the objective asks for |
-| Who approves a special or spot rate before it is quoted? | Today it is agreed by email |
+One point for management, because the objective is that sales serve themselves: on a lane where the Rate Bank already has a valid standard rate, may sales send the selling rate without asking pricing first?
 
 ## 6. Rate Bank integration requirements
 
