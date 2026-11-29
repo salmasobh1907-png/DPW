@@ -3,7 +3,7 @@
 Prepared by the Pricing team for IT, as action item 1 of the kickoff discussion.
 Author: Salma Ismail (Sobh), Ocean Freight Pricing, DP World Egypt. Prototype and every example in this pack use dummy data.
 
-IT asked for five things: the current workflow, the business requirements, the pricing evaluation criteria, the approval process, and the Rate Bank integration requirements. They are sections 2 to 6. Each one points to where the detail already is in this pack.
+IT asked for five things: the current workflow, the business requirements, the pricing evaluation criteria, the approval process, and the Rates Hub integration requirements. They are sections 2 to 6. Each one points to where the detail already is in this pack.
 
 ## 1. Objective
 
@@ -11,7 +11,7 @@ Sales read and use the available rates themselves, so routine requests no longer
 
 What "done" looks like:
 
-- A carrier offer that arrives by email becomes Rate Bank rows without retyping.
+- A carrier offer that arrives by email becomes Rates Hub rows without retyping.
 - A sales person finds a valid selling rate for a lane in under a minute, and never sees a buying rate.
 - Every request and every quote has one reference number, an owner and a time.
 
@@ -26,7 +26,7 @@ The full workflow is in the prototype: Help › Task guide (15 tasks, 76 steps, 
 | 3 | Check the rates we have | Pricing | Excel sheets and old emails | Rates & offer |
 | 4 | Ask the lines, follow up | Pricing | Emails | Ask carriers; waiting list |
 | 5 | Carrier answers | Line | Email, Excel or PDF | Carrier offers: rows read by rules |
-| 6 | Put the rate in the Rate Bank | Pricing | Typed by hand | Same row updated, or a new row |
+| 6 | Put the rate in the Rates Hub | Pricing | Typed by hand | Same row updated, or a new row |
 | 7 | Offer: buy + profit = sell | Pricing | Typed by hand | Rates & offer, step 2 and 3 |
 | 8 | Won or lost | Sales | Email | Offers & quotes, with the reason |
 | 9 | Booking and handover to ops | Pricing, Ops | Email table | Handover to ops |
@@ -41,7 +41,7 @@ Screens and their data: `TAB_MAP.csv`. Every data source and who owns it: `docs/
 | R1 | One web application inside DP World | Company sign-in; no data outside DP World |
 | R2 | Roles | Pricing, Sales, Leads, Ops, Network. Sales never see buying rates |
 | R3 | Read the pricing mailboxes | Read only, named shared mailboxes. The tool never sends an email: it opens a draft and a person sends |
-| R4 | Carrier offer to Rate Bank rows | From email text, Excel and PDF |
+| R4 | Carrier offer to Rates Hub rows | From email text, Excel and PDF |
 | R5 | One reference number | Per request and per quote, kept from the first email to the booking |
 | R6 | Working-time clock | Sunday to Thursday, Egypt time; response time per request and per person |
 | R7 | Audit trail | Who changed what and when: rates, quotes, handovers |
@@ -56,7 +56,7 @@ The rule behind each screen is in `README.md`, section 6 (rules 1 to 51).
 How a rate is chosen and how the selling rate is built. These are rules, written so that software can apply them.
 
 1. **Lowest rate = standard dry rates only.** A row with a contract type (special, spot, reefer, DG, named customer, volume) is not used for the lowest rate.
-2. **Validity.** A rate with no validity is kept in the Rate Bank as TBA, highlighted, and the tool warns before it is quoted: the carrier is asked to confirm the validity, or to say the rate is for this request only. A spot rate is valid for that sailing only. A rate that ends before the vessel sails needs the carrier's confirmation.
+2. **Validity.** A rate with no validity is kept in the Rates Hub as TBA, highlighted, and the tool warns before it is quoted: the carrier is asked to confirm the validity, or to say the rate is for this request only. A spot rate is valid for that sailing only. A rate that ends before the vessel sails needs the carrier's confirmation.
 3. **Suspended carriers** on a lane are not shown as an option there, until the carrier sends an update or announcement that the service works again.
 4. **Terminal.** Where a port has two terminals, the rate shows the terminal and the DP World terminal comes first.
 5. **Profit.** No lane has a fixed number. The profit comes from the gap to the other carriers and from the market level: low where the rates are low, higher where the gap is wide.
@@ -76,11 +76,11 @@ The controls that exist:
 - A handover is not sent without a booking number and an E-Quotation number; ops accept it or send it back.
 - A rate is changed or removed only with a reason, and the change is logged.
 
-**Sales self-service.** On a lane where the Rate Bank has a rate that is valid and correct, sales send the selling rate to the customer without going back to pricing. Sales come to pricing when there is no valid rate, when the rate is special or spot, or when the customer asks for a lower price.
+**Sales self-service.** On a lane where the Rates Hub has a rate that is valid and correct, sales send the selling rate to the customer without going back to pricing. Sales come to pricing when there is no valid rate, when the rate is special or spot, or when the customer asks for a lower price.
 
-## 6. Rate Bank integration requirements
+## 6. Rates Hub integration requirements
 
-**The Rate Bank is built inside the tool.** It is one table of rates that the tool owns. It is filled in two stages.
+**The Rates Hub is built inside the tool.** It is one table of rates that the tool owns. It is filled in two stages.
 
 **Stage 1, once: the starting rates.** Pricing enters the rates that are valid today, as the reference the tool starts from. After that nobody retypes rates.
 
@@ -96,7 +96,7 @@ The controls that exist:
 | 6 | The offer has no validity date | The row is loaded with validity TBA, highlighted. Pricing is warned before quoting it; sales do not see it. A ready draft asks the carrier for the validity, or to confirm the rate is for this request only |
 | 7 | The carrier calls the rate spot | Valid for that sailing only |
 | 8 | Transit time, free time or THC is missing | Same as the validity: the cell shows TBA, the rate is highlighted, the tool warns before it is quoted, a draft goes back to the carrier, and the answer completes the same row |
-| 9 | A person confirms | Nothing is saved before pricing presses "Add to Rate Bank" |
+| 9 | A person confirms | Nothing is saved before pricing presses "Add to Rates Hub" |
 | 10 | Every load | Logged: who, when, which email, what changed |
 
 Other requirements:
@@ -106,7 +106,7 @@ Other requirements:
 - **For IT.** One database table behind an API (list, add, update, delete), with the audit trail.
 - **History.** A read-only copy of the rows at each month end, to show how each rate moved.
 - **NPM.** NPM can fill the same table, or receive the monthly buy rates from it. The screens do not change with the source. To learn from the NPM team: which Egypt rates NPM holds today, and whether it has an API.
-- **The Excel Rate Bank files** are not read and not written by the tool.
+- **The Excel Rate Bank files** are never opened by the tool. It cannot read, change or delete anything in them.
 
 ## 7. Points for IT to decide
 

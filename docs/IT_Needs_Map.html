@@ -136,7 +136,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <div class="meta"><span><b>Contact</b> Salma Ismail, Ocean Freight Pricing</span><span><b>Status</b> proposal, nothing built in DP World systems yet</span></div>
   <div class="note key">
     <b>The short version for IT</b>
-    <span>1. Put the page behind DP World login, with roles from Entra ID groups. 2. Give the app a safe place to store team data. 3. Let the app read the pricing shared mailboxes and the Rate Bank, read-only and limited to named items. 4. Run the jobs on a company account, not on any one person's computer. 5. Decide with HR and Legal whether "My shift" time tracking is allowed.</span>
+    <span>1. Put the page behind DP World login, with roles from Entra ID groups. 2. Give the app a safe place to store team data. 3. Let the app read the pricing shared mailboxes and the Rates Hub, read-only and limited to named items. 4. Run the jobs on a company account, not on any one person's computer. 5. Decide with HR and Legal whether "My shift" time tracking is allowed.</span>
   </div>
   <div class="note key" id="update-28-nov">
     <b>Update, 28 Nov 2026: what the prototype added, and what it asks from IT on top</b>
@@ -145,8 +145,8 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
     <span><b>M1 / M2 · the ops shared mailbox too, read only.</b> So the tool sees the carrier's draft B/L, final B/L, invoice, arrival notice and delivery order arrive, and stops reminding. Same limits as the pricing boxes: named mailboxes only.</span>
     <span><b>M4 (new) · automatic reply outside working hours.</b> On the shared mailboxes, to every sender except carriers with rate offers. Exchange automatic reply, or a Power Automate flow if the reply should carry the request number. The page itself never sends email. Management approves the text.</span>
     <span><b>D1 · more to store, with the audit log.</b> Handovers, carrier contacts by department with escalation levels, document requests and reminders, parts of a request, key-account profiles, status and annual leave plans.</span>
-    <span><b>A1 · one more step in the Rate Bank job.</b> Keep a read-only copy of the rate rows at each month end, so the tool can show how each rate moved.</span>
-    <span><b>A1 / D1 · the Rate Bank is the tool's own table.</b> Rates are added, edited and removed in the tool, with a reason and an audit log, and carrier offers (email, Excel, PDF) load into the same rows. For IT this replaces the scheduled read of the Excel file by one database table behind an API (list, add, update, delete), write access for the Pricing group only. The Excel files are not read and not written by the tool.</span>
+    <span><b>A1 · one more step in the Rates Hub job.</b> Keep a read-only copy of the rate rows at each month end, so the tool can show how each rate moved.</span>
+    <span><b>A1 / D1 · the Rates Hub is the tool's own table.</b> Rates are added, edited and removed in the tool, with a reason and an audit log, and carrier offers (email, Excel, PDF) load into the same rows. For IT this replaces the scheduled read of the Excel file by one database table behind an API (list, add, update, delete), write access for the Pricing group only. The Excel files are not read and not written by the tool.</span>
     <span><b>H1 · host three libraries inside DP World.</b> pdf.js, SheetJS and jsPDF load from a public site (cdnjs) today. Without internet access to it, the offer PDF, the Excel download and reading a carrier's Excel or PDF offer do not work.</span>
     <span><b>P1 · HR.</b> "My shift" (automatic activity tracking) is switched off in the page. "My status" is different: each person presses a button (available, lunch break, break, mission, coaching, training, Q meeting) and types their leave dates; leave is read only by the person, the leads and the buddy. It still needs a staff notice and HR agreement before real use.</span>
     <span><b>Names changed.</b> "Shared inbox cases" (Task 1 below) is now part of one "Inbox". Every email gets one request number (Q-…) that stays the same in the Inbox, the offer, the quotes log and the handover.</span>
@@ -279,9 +279,9 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   </article>
 
   <article class="task" id="t-rates" data-blocks="ID1 H1 D2 A1 S1">
-    <header><span class="tn">Task 2</span><h3>Rate Bank inside the tool (export and import rates)</h3>
-      <p>The Rate Bank is the tool's own table. Pricing adds, edits and removes rates in it, carrier offers load into it, and the tool finds the lowest standard 40' per lane and shows validity. It never reads or writes the Excel Rate Bank files.</p>
-      <p class="ar">الـ Rate Bank جدول جوه الأداة نفسها. الأداة مش بتقرا ولا بتكتب في ملفات الـ Excel.</p></header>
+    <header><span class="tn">Task 2</span><h3>Rates Hub inside the tool (export and import rates)</h3>
+      <p>The Rates Hub is the tool's own table. Pricing adds, edits and removes rates in it, carrier offers load into it, and the tool finds the lowest standard 40' per lane and shows validity. It never reads or writes the Excel Rate Bank files.</p>
+      <p class="ar">الـ Rates Hub جدول جوه الأداة نفسها. الأداة مش بتقرا ولا بتكتب في ملفات الـ Excel.</p></header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Pricing adds, edits or removes a rate<small>in the tool, with a reason</small></div><div class="st">A carrier offer is loaded<small>email, Excel or PDF; it updates the same row</small></div><div class="st">One database table behind an API<small>write access: Pricing group only (D1)</small></div><div class="st">Every change is logged<small>who, when, what, why</small></div><div class="st">Every screen reads the same rows<small>standard rows only for the lowest rate; a rate with no validity is kept as TBA, with a warning before it is quoted</small></div></div>
     <div class="two"><div><span class="lbl">Today</span><p>The prototype uses a dummy Rate Bank. No real file is connected.</p></div><div><span class="lbl">Rule that must stay</span><p>The tool never reads or writes the Excel Rate Bank files. Sheets with passwords are never opened. Later the same table can be filled from NPM.</p></div></div>
@@ -301,7 +301,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
       <p>Pricing picks a rate, the tool adds profit on ocean freight only (no fixed number: set from the gap to the other carriers and the market), and writes the quote email.</p>
       <p class="ar">الأداة بتكتب الإيميل كـ draft، وإنتي اللي بتدوسي Send بنفسك.</p></header>
     <div class="chips" data-chips></div>
-    <div class="flow"><div class="st">Choose lane and rate<small>buy rate from Rate Bank</small></div><div class="st">Tool adds profit<small>shows buy, profit and sell</small></div><div class="st">Draft is created in Outlook<small>draft only, never auto-send (M3)</small></div><div class="st">Person checks and presses Send<small>from pricing@ or own box</small></div><div class="st">Quote saved to the log<small>Reference Sheet replacement (D1)</small></div></div>
+    <div class="flow"><div class="st">Choose lane and rate<small>buy rate from Rates Hub</small></div><div class="st">Tool adds profit<small>shows buy, profit and sell</small></div><div class="st">Draft is created in Outlook<small>draft only, never auto-send (M3)</small></div><div class="st">Person checks and presses Send<small>from pricing@ or own box</small></div><div class="st">Quote saved to the log<small>Reference Sheet replacement (D1)</small></div></div>
   </article>
 
   <article class="task" id="t-ref" data-blocks="ID1 H1 D1 A1">
@@ -326,8 +326,8 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
       <p>Sokhna has two terminals. Every Sokhna rate must show its terminal, DP World terminal rates come first, and the tool warns before a sales quote uses another terminal's rate.</p>
       <p class="ar">ده rule جوه الأداة، مش محتاج حاجة كبيرة من IT. المهم إن اسم الـ terminal يبقى موجود في الداتا.</p></header>
     <div class="chips" data-chips></div>
-    <div class="flow"><div class="st">Rate row has a "Terminal" value<small>new column in Rate Bank, or a field from NPM</small></div><div class="st">Tool sorts DP World terminal first<small>rule inside the page</small></div><div class="st">Warning on other terminal<small>"Not DP World terminal, confirm"</small></div></div>
-    <div class="note"><span>No new IT block. Only a data question: can the Rate Bank owner add a Terminal column, and does NPM store the terminal on each contract?</span></div>
+    <div class="flow"><div class="st">Rate row has a "Terminal" value<small>new column in Rates Hub, or a field from NPM</small></div><div class="st">Tool sorts DP World terminal first<small>rule inside the page</small></div><div class="st">Warning on other terminal<small>"Not DP World terminal, confirm"</small></div></div>
+    <div class="note"><span>No new IT block. Only a data question: can the Rates Hub owner add a Terminal column, and does NPM store the terminal on each contract?</span></div>
   </article>
 
   <article class="task" id="t-market" data-blocks="H1 D1 A1 W1">
@@ -348,7 +348,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
 
   <article class="task" id="t-npm" data-blocks="I1 I2 S1 AI1">
     <header><span class="tn">Task 10 · later</span><h3>NPM and CARGOES link</h3>
-      <p>NPM (Network Pricing Manager) becomes the rate source instead of the Rate Bank. A won quote turns into a booking in CARGOES. Our tool stays the Egypt pricing layer in between.</p>
+      <p>NPM (Network Pricing Manager) becomes the rate source instead of the Rates Hub. A won quote turns into a booking in CARGOES. Our tool stays the Egypt pricing layer in between.</p>
       <p class="ar">ده آخر مرحلة: الأسعار من NPM، والحجز يروح CARGOES.</p></header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">NPM Rate Search API<small>read access for Egypt lanes (I1)</small></div><div class="st">Tool applies Egypt rules<small>standard only, profit, Sokhna terminal</small></div><div class="st">Quote won<small>sales feedback</small></div><div class="st">Booking created in CARGOES<small>through its API (I2)</small></div></div>
@@ -361,7 +361,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <h2>Order of work</h2>
   <div class="path">
     <div><b>A · Host safely</b><span>Page on SharePoint or Power Apps behind DP World login. Entra groups for roles. Team data store.</span><span class="code fam-host">ID1 ID2 H1 D1</span></div>
-    <div><b>B · Connect data</b><span>Rate Bank read-only job and pricing shared mailboxes on a service account. Shared inbox cases go live without My shift.</span><span class="code fam-host">D2 M1 M2 M3 A1</span></div>
+    <div><b>B · Connect data</b><span>Rates Hub read-only job and pricing shared mailboxes on a service account. Shared inbox cases go live without My shift.</span><span class="code fam-host">D2 M1 M2 M3 A1</span></div>
     <div><b>C · Company systems</b><span>NPM for rates, CARGOES for bookings, Power BI for reports.</span><span class="code fam-host">I1 I2 BI</span></div>
     <div><b>D · Policies</b><span>HR and Legal decide on My shift. IT and Legal decide on any AI.</span><span class="code fam-host">P1 AI1 S1</span></div>
   </div>
@@ -375,7 +375,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
     <li>Can you create Entra ID groups for Pricing, Sales, Network and Leads, so the tool shows each person only what their group allows?<span class="ar">ممكن تعملوا جروبات علشان كل واحد يشوف اللي يخصه بس؟</span></li>
     <li>Which pricing shared mailboxes exist? Can the app get read access to only those boxes, and can sent replies be copied into the shared box?<span class="ar">إيه الـ shared mailboxes الموجودة، وينفع الأداة تقرا منها هي بس؟</span></li>
     <li>For emails sent to one person directly: do you prefer an Outlook rule that copies them to pricing@, or each person giving consent?<span class="ar">الإيميلات اللي بتيجي لحد بالاسم: نعمل rule ولا كل واحد يوافق؟</span></li>
-    <li>Can a service account read the Rate Bank files read-only (Sites.Selected), so nothing runs on a personal computer?<span class="ar">ينفع حساب للشركة يقرا الـ Rate Bank بدل أي جهاز شخصي؟</span></li>
+    <li>Can a service account read the Rate Bank files read-only (Sites.Selected), so nothing runs on a personal computer?<span class="ar">ينفع حساب للشركة يقرا الـ Rates Hub بدل أي جهاز شخصي؟</span></li>
     <li>Where should team data live: SharePoint Lists, Dataverse, or Azure SQL? We need an audit log.<span class="ar">الداتا تتحفظ فين، ويكون فيه سجل مين غيّر إيه؟</span></li>
     <li>Who must approve "My shift" activity tracking: HR, Legal, or both? Until then it stays off.<span class="ar">مين يوافق على متابعة الوقت؟ لحد ما يوافقوا هتفضل مقفولة.</span></li>
     <li>Can we get read access to the NPM Rate Search API for Egypt lanes later?<span class="ar">ينفع ناخد أسعار من NPM بالـ API بعدين؟</span></li>
@@ -395,11 +395,11 @@ const P=[
  ["ID2","Roles from Entra ID groups","Security groups: Pricing, Sales, Network, Leads","Decides who sees buy rates, which mailboxes, and team KPIs."],
  ["H1","Hosting behind DP World login","SharePoint, Power Apps or Azure web app + small server part","Moves the prototype page into DP World systems."],
  ["D1","Team data store with audit log","SharePoint Lists, Dataverse or Azure SQL","Holds cases, quotes, feedback, SLA settings, trucking offers. Logs who changed what."],
- ["D2","Read-only access to the Rate Bank","Microsoft Graph Sites.Selected (read) on 2 files","Lets a job read the Rate Bank files with no personal login and no write rights."],
+ ["D2","Read-only access to the Rates Hub","Microsoft Graph Sites.Selected (read) on 2 files","Lets a job read the Rate Bank files with no personal login and no write rights."],
  ["M1","Shared mailbox setup","pricing@, network@ ... Full Access + Send As by group, sent-copy on","One mailbox per queue, each with its own SLA. Replies saved in the shared box."],
  ["M2","Mail read for the app, limited","Graph Mail.Read scoped by Exchange RBAC for Applications","The app can read only the named pricing boxes, never the whole company."],
  ["M3","Create drafts, never auto-send","Graph Mail.ReadWrite (delegated) for drafts","Tool writes the quote or reply as a draft. A person presses Send."],
- ["A1","Jobs on a company account","Power Automate or Azure Functions, service account","Hourly Rate Bank read, new-email trigger, daily news. Not on any person's computer."],
+ ["A1","Jobs on a company account","Power Automate or Azure Functions, service account","Hourly Rates Hub read, new-email trigger, daily news. Not on any person's computer."],
  ["P1","HR and Legal approval for My shift","Policy, staff notice, who may see the data","Required before any active/away time tracking is switched on."],
  ["S1","Security and data review","Data classification, logging, DLP check","Confirms buy rates and customer emails stay inside DP World."],
  ["AI1","AI approval (only if added later)","IT + Legal company AI plan","The tool runs no AI today. Any future AI step needs this first."],
@@ -425,7 +425,7 @@ tasks.forEach(t=>{
 
 // matrix
 const mx=document.getElementById("mx");
-const short={"t-cases":"1 Shared inbox cases","t-rates":"2 Rate Bank reading","t-hub":"3 Pricing Hub and roles","t-quote":"4 Quotation email","t-ref":"5 Quotes log","t-globe":"6 Route Globe","t-sokhna":"7 Sokhna terminal","t-market":"8 Market watch","t-report":"9 Monthly report","t-npm":"10 NPM and CARGOES"};
+const short={"t-cases":"1 Shared inbox cases","t-rates":"2 Rates Hub reading","t-hub":"3 Pricing Hub and roles","t-quote":"4 Quotation email","t-ref":"5 Quotes log","t-globe":"6 Route Globe","t-sokhna":"7 Sokhna terminal","t-market":"8 Market watch","t-report":"9 Monthly report","t-npm":"10 NPM and CARGOES"};
 mx.innerHTML=`<thead><tr><th class="task" style="color:var(--muted)">Task</th>${P.map(p=>`<th class="fam-${famOf(p[0])}" title="${p[1]}" data-col="${p[0]}">${p[0]}</th>`).join("")}</tr></thead><tbody>${tasks.map(t=>{const b=t.dataset.blocks.split(" "),l=LATER[t.id]||[];return `<tr data-task="${t.id}"><th class="task"><a href="#${t.id}">${short[t.id]}</a></th>${P.map(p=>`<td class="fam-${famOf(p[0])}" data-col="${p[0]}">${b.includes(p[0])?(l.includes(p[0])?'<span class="ring" title="later or optional"></span>':'<span class="dot" title="needed"></span>'):""}</td>`).join("")}</tr>`}).join("")}</tbody>`;
 
 // filter

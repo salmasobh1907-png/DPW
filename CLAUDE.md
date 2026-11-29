@@ -18,7 +18,7 @@ The next step with IT is in `docs/IT_Needs_Map.html`.
 
 ## 2. Data and security rules (hard rules, never break)
 
-- **Dummy data only in this folder.** Never add real rates, real customer names, real emails, real carrier contracts or real Rate Bank rows. If Salma pastes real data, warn her and ask to use dummy data instead.
+- **Dummy data only in this folder.** Never add real rates, real customer names, real emails, real carrier contracts or real Rates Hub rows. If Salma pastes real data, warn her and ask to use dummy data instead.
 - **Never read, write or touch Youssef Sakr's Rate Bank files** (Rate Bank Export.xlsx, Rate Bank Import.xlsx, Reference Sheet) or any copy of them. They are view-only for everyone and this tool must not write to them, not even "a small fix".
 - **Never open the "Carrier Credentials" sheet.** Never read, copy, store or type passwords, keys or tokens. Salma logs in herself. The app already skips any sheet named like credential/password; keep that.
 - Pages that show **buy rates** are shared **inside DP World only**, never "Anyone with the link".
@@ -28,7 +28,7 @@ The next step with IT is in `docs/IT_Needs_Map.html`.
 ## 3. Rate rules (the tool must apply these)
 
 - **Lowest rate = standard dry rates only.** Skip any row whose Contract Type is filled (special, spot, reefer, DG, Alfalfa, named customer, volume, "subject to shipper/consignee").
-- A rate **with no validity date goes into the Rate Bank as TBA** (highlighted); **picking it for a quotation shows a warning** that the carrier has not confirmed the validity, it is never the lowest rate, and sales do not see it, until the carrier confirms the validity, or says the rate is for this request only (then it is a spot/special row). Anything else missing (transit, THC, free time) is handled the same way: TBA, highlighted, a warning when it is picked, a ready draft to the carrier; the carrier's answer completes the same row.
+- A rate **with no validity date goes into the Rates Hub as TBA** (highlighted); **picking it for a quotation shows a warning** that the carrier has not confirmed the validity, it is never the lowest rate, and sales do not see it, until the carrier confirms the validity, or says the rate is for this request only (then it is a spot/special row). Anything else missing (transit, THC, free time) is handled the same way: TBA, highlighted, a warning when it is picked, a ready draft to the carrier; the carrier's answer completes the same row.
 - A **spot** rate (only if the carrier says "spot") is valid **for that sailing only**, not to month end.
 - **Jebel Ali: Sea Glory, LATT and Cordelia are suspended.** A suspended carrier is not shown as an option on that lane until the carrier sends an update or announcement that the service works again.
 - **Sokhna has two terminals** (DP World's and another one). Rates must show the terminal; **DP World terminal rates come first**; flag a rate from the other terminal so sales do not quote it by mistake.
@@ -50,7 +50,7 @@ Worked example (40'): buy USD 1,800, the next carrier is at 1,900, so profit 50 
 ## 4. Where the tool is going (IT context, Nov 2026)
 
 - IT meeting 24 Nov 2026 was positive. IT wants **one web app**, hosted inside DP World, Entra ID sign-in, Pricing vs Sales roles (Sales never see buy rates).
-- **The only master for rates is the tool's own Rate Bank table** (Salma's decision). Write docs and app text that way: do not mention pending approvals or dates for this. Youssef's Excel files stay untouched (section 2 still holds).
+- **The only master for rates is the tool's own Rates Hub table** (Salma's decision). Write docs and app text that way: do not mention pending approvals or dates for this. Youssef's Excel files stay untouched (section 2 still holds).
 - Later source: **NPM (Network Pricing Manager)**, DP World's global pricing platform. Design data loading so the source can be swapped without changing screens.
 - Mail: M365 shared mailboxes via Microsoft Graph, read only. Every rate/request must keep a reference number (IT asked how it is built: keep it documented).
 - Next: meeting with the BTI team to collect data sources. Keep `README.md` and `TAB_MAP.csv` up to date when screens or data change, because IT builds from them.
@@ -59,7 +59,7 @@ Worked example (40'): buy USD 1,800, the next carrier is at 1,900, so profit 50 
 
 - The app is one file: `app/DP_World_Platform_DEMO.html` (HTML + CSS + plain JavaScript, no build step). Open it in Chrome or Edge to test.
 - All starting data is ONE line in the page: `const DATA = {...};`. To edit data: `python3 scripts/extract_data.py app/DP_World_Platform_DEMO.html data/demo_data.json`, edit the JSON, then `python3 scripts/inject_data.py app/DP_World_Platform_DEMO.html data/demo_data.json`.
-- The Rate Bank is the tool's own table (Rate Bank › Rate Data Base: add / edit / remove, kept in the browser as `rbState_v1`). `const DATA` is only the first load: after changing the data file, use "Start again from the sample rows" in the Rate Bank to see it.
+- The Rates Hub is the tool's own table (Rates Hub › Rate Data Base: add / edit / remove, kept in the browser as `rbState_v1`). `const DATA` is only the first load: after changing the data file, use "Start again from the sample rows" in the Rates Hub to see it.
 - Dummy Rate Bank → page data: `scripts/ratebank_to_data.py` (needs `openpyxl`). New dummy Excel: `scripts/make_dummy_ratebank.py`.
 - External libraries only from cdnjs with fixed versions (pdf.js 3.11.174, SheetJS 0.18.5, jsPDF 2.5.1 + autotable 3.8.2).
 - After a change: open the page, click through the changed screen, check the browser console has no errors.
