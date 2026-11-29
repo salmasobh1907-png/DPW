@@ -45,7 +45,7 @@ Two views: **Pricing** (sees buy rates and profit) and **Sales** (sell rates onl
 ```
  Prototype (today)                                   Production (proposal for IT)
  ─────────────────                                   ────────────────────────────
- Dummy Rate Bank Excel ─► scripts ─► page data        Rate Bank on SharePoint (read only) or NPM ─► scheduled job (service account) ─► API
+ Rate Bank table kept in the page (dummy rows)        Rate Bank table in the DP World database ─► API (list, add, update, delete); later NPM
  Test mailbox (dummy emails) ─► mail connector        M365 shared mailboxes (pricing@ …) ─► Microsoft Graph (read only, named boxes)
  Prototype host storage (small shared store)          DP World database with audit log (SharePoint Lists / Azure SQL)
  Prototype host "who is viewing"                      Entra ID single sign-on + security groups (Pricing, Sales, Leads, Network)
@@ -147,7 +147,7 @@ In production the cases must move to the database (see section 9).
 37. Change log (Help & settings › Change log, pricing view). One list, newest first, of who did what and when: request history, quotes logged and closed, handover steps, carrier document requests, reminders and escalations, and corrected Q meeting times. It reads the histories the screens already keep; nothing is typed. A person's status (break, lunch, leave) is not listed. Filter by kind or by a word; each row opens its screen. In production this is the audit log of the database.
 38. Guided tour (Help). Ten numbered steps with a button each, from the Inbox to the weekly report, for a first look or to train a colleague. A sales user sees the five steps that apply to sales.
 39. The Rate Bank is built into the tool (Rate Bank › Rate Data Base). Two books, Export and Import, each one table of rows with an id (R-1001…, I-1001…). A pricing user adds a rate, edits a row in place, or removes it. Checks: carrier, POL and POD are needed; the Egyptian port must be an Egyptian port; at least one rate; a second valid row for the same carrier, lane and contract type asks first. An edit needs a reason and a removal needs a reason; every change goes to the log with who, when, what and why, and to the Change log. Every other screen reads the same rows, so a change shows at once in Rates & offer, the lowest rate, the search and the scorecard. The page keeps the rows in the browser (`rbState_v1`); the sample rows from `const DATA` are only the first load. This page never reads or writes the team's Excel Rate Bank files. In production the two books are one database table behind an API with list, add, update and delete, and the log is its audit trail.
-40. One master for rates: the tool's own Rate Bank table (decision of the tool owner, 29 Nov 2026; still to be agreed with the Rate Bank owner, management and IT). The Excel Rate Bank files stay view-only and untouched; the tool never reads or writes them. Their owner fills the table once, then the table is kept in the tool.
+40. One master for rates: the tool's own Rate Bank table. Rates are added, edited and removed in the tool only. The Excel Rate Bank files stay view-only and untouched; the tool never reads or writes them.
 41. Carrier offers go into the Rate Bank as normal rows (Rate Bank › Carrier offers › Add to Rate Bank; also "Load a carrier file or email" in the Rate Bank). The offer can be an email, pasted text, Excel, PDF, .msg or .eml. Same carrier + POL + POD + contract type = the same row: it is updated with what the offer says; a new lane is a new row; a row with no rate and no matching row is not loaded. An empty cell in an offer never wipes a filled cell, and a validity the tool assumed (end of month) never shortens a validity the carrier stated. When rate, validity, transit time, free time or THC is missing, "Reply: ask for what is missing" opens a draft to the carrier; reading the carrier's answer completes the same row. Every load is in the change log as "From carrier offer: <email subject or file>". Works for the Export and the Import book.
 10. Spot rates only when the carrier says spot; valid for that sailing only.
 11. Sales never see buy rates, profit or the market band.
@@ -189,7 +189,7 @@ If these services are missing, the page still opens, shows the sample emails and
 4. Read-only access to the pricing shared mailboxes and the Rate Bank files, limited to named items (Exchange RBAC for Applications, Graph Sites.Selected).
 5. Shared mailboxes: "Send As" for the team and a copy of sent mail saved in the shared box, so the SLA clock can stop.
 6. Emails sent to one person directly: an Outlook rule that copies pricing requests to pricing@ (no reading of personal mailboxes).
-7. Scheduled jobs (Rate Bank refresh, mail listener) on a company service account.
+7. Scheduled jobs (mail listener, month-end copy of the rate rows) on a company service account.
    Also: the automatic reply outside working hours on the pricing shared mailboxes (Exchange automatic reply, or a Power Automate flow so the reply can carry the request number).
 8. Security review before any real data; HR and Legal decision on "My shift".
 9. Later: rates from NPM (Network Pricing Manager), bookings to CARGOES, a market index feed.

@@ -51,8 +51,8 @@ Worked example (China lane, 40'): buy USD 1,800 + profit 50 = sell USD 1,850. TH
 ## 4. Where the tool is going (IT context, Nov 2026)
 
 - IT meeting 24 Nov 2026 was positive. IT wants **one web app**, hosted inside DP World, Entra ID sign-in, Pricing vs Sales roles (Sales never see buy rates).
-- Salma's decision, 29 Nov 2026: the **only master for rates is the tool's own Rate Bank table** (not yet agreed with the Rate Bank owner, management or IT). Youssef's Excel files stay untouched (section 2 still holds).
-- IT's plan on 24 Nov was: the **Rate Bank on SharePoint (read only)** and later **NPM (Network Pricing Manager)**, DP World's global pricing platform. Design data loading so the source can be swapped (Excel → NPM) without changing screens.
+- **The only master for rates is the tool's own Rate Bank table** (Salma's decision). Write docs and app text that way: do not mention pending approvals or dates for this. Youssef's Excel files stay untouched (section 2 still holds).
+- Later source: **NPM (Network Pricing Manager)**, DP World's global pricing platform. Design data loading so the source can be swapped without changing screens.
 - Mail: M365 shared mailboxes via Microsoft Graph, read only. Every rate/request must keep a reference number (IT asked how it is built: keep it documented).
 - Next: meeting with the BTI team to collect data sources. Keep `README.md` and `TAB_MAP.csv` up to date when screens or data change, because IT builds from them.
 
@@ -60,7 +60,7 @@ Worked example (China lane, 40'): buy USD 1,800 + profit 50 = sell USD 1,850. TH
 
 - The app is one file: `app/DP_World_Platform_DEMO.html` (HTML + CSS + plain JavaScript, no build step). Open it in Chrome or Edge to test.
 - All starting data is ONE line in the page: `const DATA = {...};`. To edit data: `python3 scripts/extract_data.py app/DP_World_Platform_DEMO.html data/demo_data.json`, edit the JSON, then `python3 scripts/inject_data.py app/DP_World_Platform_DEMO.html data/demo_data.json`.
-- The Rate Bank is the tool's own table since 29 Nov 2026 (Rate Bank › Rate Data Base: add / edit / remove, kept in the browser as `rbState_v1`). `const DATA` is only the first load: after changing the data file, use "Start again from the sample rows" in the Rate Bank to see it.
+- The Rate Bank is the tool's own table (Rate Bank › Rate Data Base: add / edit / remove, kept in the browser as `rbState_v1`). `const DATA` is only the first load: after changing the data file, use "Start again from the sample rows" in the Rate Bank to see it.
 - Dummy Rate Bank → page data: `scripts/ratebank_to_data.py` (needs `openpyxl`). New dummy Excel: `scripts/make_dummy_ratebank.py`.
 - External libraries only from cdnjs with fixed versions (pdf.js 3.11.174, SheetJS 0.18.5, jsPDF 2.5.1 + autotable 3.8.2).
 - After a change: open the page, click through the changed screen, check the browser console has no errors.
