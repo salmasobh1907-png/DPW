@@ -188,6 +188,7 @@ textarea.ta,.ta{font-size:13px;line-height:1.45;resize:vertical}
 .rh{display:block;font:600 10.5px var(--f-body);color:var(--muted);white-space:nowrap;margin-top:1px}.rh.up{color:var(--bad)}.rh.dn{color:var(--good,#0a7a3e)}.rh.new{color:var(--accent)}
 .csParts{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}.csParts.one{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;border-style:dashed}.csParts .csSh{gap:8px}.csPAdd{margin-left:auto}.csPAdd select,.csPart select{width:auto;max-width:230px;padding:4px 8px;font-size:12.5px}.csPart{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px}.csPSt{color:var(--muted)}.csPAns{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0 2px}
 .cdBk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}.cdBk .csSh{gap:8px;margin-bottom:6px}.cdAct{white-space:nowrap}.cdAct .mini{margin:2px 0 2px 4px}.cdRes{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px}.hoCo{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:12.5px;border:1px solid var(--line)}.hoCoG{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 14px;margin-top:6px}.hoCoR{display:flex;flex-direction:column;gap:4px}.hoCoR.late input[type=date]{border-color:var(--bad)}.hoCoR.done{opacity:.75}
+.gdList{margin-top:10px;display:flex;flex-direction:column;gap:4px}.gdT{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.gdT summary{cursor:pointer;font-size:13px}.gdT ol{margin:8px 0 4px;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:13px}.gdW{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:10px;border:1px solid var(--line);margin-right:4px;color:var(--muted)}
 .nmB{margin:0 0 10px;padding:8px 12px;border-radius:8px;font-size:12.5px;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.nmB.none{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
 .hoVal{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:12.5px;border:1px solid var(--line)}.hoVal.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}.ccOv{position:fixed;inset:0;z-index:90;background:rgba(10,20,40,.45);display:grid;place-items:start center;padding:6vh 16px;overflow:auto}.ccOv[hidden]{display:none}.ccBox{width:min(880px,100%);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.ccKs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.ccK{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.ccK b{display:block;font-size:20px}.ccK span{font-size:12px;color:var(--muted)}.ccK small{display:block;font-size:11.5px;color:var(--muted)}.csTplR{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 6px}.csTplR select{width:auto;display:inline-block;max-width:240px}.csTplR .seg button{padding:4px 10px;font-size:12.5px}.wrH{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 @media print{ body.printWr{overflow:visible!important;background:#fff!important} body.printWr *{visibility:hidden!important} body.printWr #wrPage,body.printWr #wrPage *{visibility:visible!important} body.printWr #wrPage{position:absolute;left:0;top:0;width:100%;box-shadow:none!important;border:0!important;background:#fff!important;color:#000!important} body.printWr .wrNo{display:none!important} }
@@ -727,6 +728,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
         <li class="pr-only"><b>The lines and the week.</b> The carrier scorecard compares the lines; the weekly report is one page for management. <button class="mini" data-md="tab:sc">Carrier scorecard</button> <button class="mini" data-md="tab:wr">Weekly report</button></li>
         <li><b>Words and safety.</b> The glossary below explains the words of the job. Save a backup file before you close the browser for long.</li>
         </ol></div>
+      <div class="card" id="guideCard"></div>
       <div class="card" id="glCard"></div>
       <div class="card" id="bkCard"><h4>Backup <span class="note">· your work is saved in this browser only</span></h4>
         <p class="note" style="margin:0 0 10px">Requests, quotes, handovers, carrier contacts, status and leave plans live in this browser on this computer. Clearing the browser or changing computer loses them. Save a backup file from time to time, and load it on the new browser.</p>
@@ -2986,7 +2988,106 @@ function bkWire(){ const o=$("bkOut"), i=$("bkIn"), m=$("bkMsg"); if(!o||o._w) r
 // ---------- Glossary: the words of the job, in plain English and Arabic ----------
 const GLOSS=[["FCL", "Full container load: you book the whole container.", "حاوية كاملة لعميل واحد."], ["LCL", "Less than a container load: your cargo shares a container. Priced per W/M.", "شحنة أصغر من حاوية، تتشارك الحاوية مع شحنات أخرى، وتتسعّر بالـ W/M."], ["W/M", "Weight or measure: the larger of the volume in cbm and the weight in tons (1,000 kg). LCL is charged on it.", "الأكبر بين الحجم بالمتر المكعب والوزن بالطن. عليه يتحسب سعر الـ LCL."], ["TEU", "Twenty-foot equivalent unit. A 20' is 1 TEU, a 40' is 2 TEU.", "وحدة قياس: الحاوية 20 قدم = 1، والـ 40 قدم = 2."], ["DC / HC / RF", "Container types: dry, high cube (taller), reefer (refrigerated).", "أنواع الحاويات: عادية، عالية، مبردة."], ["DG", "Dangerous goods. Needs the carrier's approval and often a surcharge.", "بضائع خطرة، تحتاج موافقة الخط وغالبًا رسوم إضافية."], ["POL / POD", "Port of loading / port of discharge.", "ميناء الشحن / ميناء التفريغ."], ["Shipper / Cnee", "Shipper sends the cargo; consignee (Cnee) receives it.", "الشاحن هو المرسل، والـ Cnee هو المستلم."], ["Carrier / line", "The shipping line that owns or operates the ships.", "الخط الملاحي صاحب أو مشغّل السفن."], ["NVOCC", "A company that sells space and issues its own B/L without operating ships. LCL comes from NVOCCs.", "شركة تبيع مساحات وتصدر بوالص بدون تشغيل سفن. أسعار الـ LCL تأتي منها."], ["Transhipment (T/S)", "The container changes ship at a hub port on the way.", "تغيير السفينة في ميناء وسيط خلال الرحلة."], ["Transit time (TT)", "Days from sailing to arrival, as the line states them.", "عدد الأيام من الإبحار إلى الوصول كما يعلنها الخط."], ["ETD / ETA", "Estimated time of departure / arrival.", "الموعد المتوقع للإبحار / للوصول."], ["Cut-off", "Last time to deliver the container, the documents (SI) or the weight (VGM) for a sailing.", "آخر موعد لتسليم الحاوية أو المستندات أو الوزن للرحلة."], ["SI", "Shipping instructions: the details the line needs to draft the B/L.", "تعليمات الشحن: البيانات التي يحتاجها الخط لإصدار مسودة البوليصة."], ["VGM", "Verified gross mass: the confirmed weight of the packed container.", "الوزن الإجمالي المعتمد للحاوية بعد التعبئة."], ["BKG# / BC", "Booking number / booking confirmation from the line. No number yet = PEN.", "رقم الحجز / تأكيد الحجز من الخط. بدون رقم يكون الحجز PEN."], ["PEN", "Pending: the booking has no real number yet, so there is no handover.", "معلّق: لا يوجد رقم حجز بعد، فلا يتم عمل handover."], ["B/L", "Bill of lading: the transport document. The line sends a draft to check, then the final.", "بوليصة الشحن. الخط يرسل مسودة للمراجعة ثم النسخة النهائية."], ["Telex release", "The line releases the cargo at destination without the paper original B/L.", "الإفراج عن البضاعة في ميناء الوصول بدون أصل البوليصة الورقي."], ["UCR", "Unique consignment reference: a customs reference number for the shipment.", "رقم مرجعي جمركي للشحنة."], ["Incoterms", "Trade terms that say who pays and who carries the risk: EXW, FOB, CFR, CIF, DAP and others.", "شروط التسليم: تحدد من يدفع ومن يتحمل المخاطر."], ["EXW", "Ex works: the buyer collects at the seller's door. We add pickup trucking.", "التسليم من باب المصنع. نضيف نقل بري من المصنع إلى الميناء."], ["FOB", "Free on board: the seller delivers to the ship at the port of loading.", "التسليم على ظهر السفينة في ميناء الشحن."], ["Prepaid / Collect", "Freight paid at origin (prepaid) or at destination (collect).", "النولون مدفوع في بلد الشحن (Prepaid) أو في بلد الوصول (Collect)."], ["O/F (OFR)", "Ocean freight: the sea price per container, without local charges.", "النولون البحري للحاوية بدون المصاريف المحلية."], ["THC / DTHC", "Terminal handling charge at origin / at destination.", "مصاريف مناولة الميناء في الشحن / في الوصول."], ["Local charges", "Charges at the port besides the freight: THC, B/L fee, telex and others. They pass at cost.", "مصاريف الميناء غير النولون. تُحمّل بالتكلفة بدون ربح."], ["Free time", "Days the container can be used with no extra charge.", "الأيام المجانية لاستخدام الحاوية."], ["Demurrage / Detention", "Charges per day after free time: demurrage inside the port, detention outside it. DND = both combined.", "غرامات يومية بعد الأيام المجانية: داخل الميناء (Demurrage) وخارجه (Detention)."], ["GRI", "General rate increase announced by a line from a date.", "زيادة عامة في الأسعار يعلنها الخط من تاريخ محدد."], ["Spot rate", "A rate for one sailing only. Not valid to the end of the month.", "سعر لرحلة واحدة فقط، لا يمتد لآخر الشهر."], ["Validity", "The last date a rate can be used. No date = end of its month.", "آخر تاريخ لصلاحية السعر. بدون تاريخ = آخر الشهر."], ["Buy / Profit / Sell", "Buy is the line's net rate; sell is what the customer pays; profit is the difference, on ocean freight only.", "Buy سعر الخط، Sell سعر العميل، والفرق هو الربح على النولون فقط."], ["Hit ratio", "Won quotes divided by closed quotes.", "نسبة العروض المكسوبة من العروض المغلقة."], ["SLA", "The agreed time to answer a request, in working hours.", "الوقت المتفق عليه للرد على الطلب بساعات العمل."]];
 const GLV={q:""};
-function renderGloss(){ const box=$("glCard"); if(!box) return; const q=GLV.q.trim().toLowerCase(), L=GLOSS.filter(g=>!q||(g[0]+" "+g[1]+" "+g[2]).toLowerCase().includes(q));
+// Task guide: every task of the job, step by step. Who = the role, never a person. A step with a screen opens it; the others are done outside the tool.
+const GUIDE=[
+ ["Rate request","From the request to the offer",[
+  ["Sales / network office / customer","The request arrives. The Inbox gives it one number (Q-…), an owner and a clock. Keep the requester's reference in the subject.","tab:cases","Inbox"],
+  ["Pricing","Acknowledge the same day, reply all, same subject. Outside working hours the automatic reply does it.","tab:cmbx","Mailboxes & SLA"],
+  ["Pricing","Check the rates we already have. Skip expired rows, spot rates, and special rates made for another customer.","tab:lane","Rates & offer"],
+  ["Pricing","Ask the lines: one email, same subject, lines in BCC. Give POL, POD, commodity, equipment and quantity, weight, sailing date. If the customer gave a target, ask the lines for less than the target.","tab:req","Ask carriers"],
+  ["Pricing","Check spot rates on the big carriers' own websites."],
+  ["Inland team / air team / destination office","Extras in parallel: EXW, trucking and clearance from the inland team; air from the air team; destination charges from the DP World office at destination. Each one is a part of the request.","tab:cases","Inbox"],
+  ["Pricing","Follow up a line that did not answer, on the same email.","tab:cases","Waiting for carriers"],
+  ["Pricing","Negotiate: ask the other lines to match the best rate; ask if a special rate covers all our shipments on the lane."],
+  ["Pricing","Put the new rate in the Rate Bank: line, validity, free time, spot or special.","tab:off","Carrier offers"],
+  ["Pricing","Send the offer: buy + profit = sell, validity, free time, terms. Say when a rate is spot or special.","tab:lane","Rates & offer"],
+  ["Tool","The offer is logged with its number, buy and sell.","tab:q","Offers & quotes"],
+  ["Requester","Confirmed = won, go to Booking. Not confirmed = lost, with the reason and the competitor price.","tab:q","Offers & quotes"]]],
+ ["Booking","From the confirmation to the booking number",[
+  ["Customer","Confirms the offer in the email thread."],
+  ["Sales","Issue the E-Quotation in the system. The shipment cannot be created without it."],
+  ["Pricing or Ops","Booking request to the line: vessel or sailing date, equipment and quantity, commodity, shipper, UCR. Pricing books for its accounts; ops book directly for accounts they hold on a fixed contract rate."],
+  ["Pricing","Chase the space. No space: ask for the next vessel and tell the requester."],
+  ["Line","Sends the booking confirmation (BC). Only a booking number is a booking; before it the booking is PEN.","tab:ho","Handover to ops"],
+  ["Pricing","One email to the shipper: BC, cut-offs (empty pick-up, final SI + VGM, customs certificate) and the request for the SD.","tab:ho","Handover to ops"]]],
+ ["Handover to ops","Pricing passes the booking to the ops owner of the account",[
+  ["Pricing","Handover email when the booking number exists: BC, SD, customer thread, buying and selling, scope, E-Quotation number, cut-offs.","tab:ho","Handover to ops"],
+  ["Tool","The booking becomes a row in the bookings and carrier volumes.","tab:sc","Carrier scorecard"],
+  ["Ops","Accept the booking or send it back with what is missing, then run the shipment.","tab:ho","Handover to ops"]]],
+ ["Shipment creation","The shipment in the company system",[
+  ["Sales","E-Quotation issued; check the sales agent and its validity."],
+  ["Ops","Email the shared-services team with the booking details and the E-Quotation."],
+  ["Shared services","Create the shipment and give the job number. A network shipment is transferred to the destination branch, which accepts it."],
+  ["Shared services","Ask ops for the draft and final B/L and the actual departure date to upload."],
+  ["Ops","Tick “Shipment created” on the handover. With no E-Quotation the revenue is not captured.","tab:ho","Handover to ops"]]],
+ ["New customer in the system","A customer who is not registered yet",[
+  ["Sales or Documentation","Whoever brought the customer fills the customer creation sheet with the documents: address, tax ID, commercial register, billing party."],
+  ["Sales or Documentation","Email it to the master data team, with the manager, pricing and ops in copy."],
+  ["Master data team","Open a ticket, create the customer and send the customer code back."],
+  ["Documentation","Check the data in the system is right; chase if it was not updated."]]],
+ ["New vendor in the system","A line, trucker or broker we pay for the first time",[
+  ["Requester","Supplier creation form with the documents, as a ticket to the master data team."],
+  ["Master data team","Review. When something is missing the ticket waits for the requester: answer on the ticket."],
+  ["Manager / Finance","Approval, then the bank details are confirmed by finance."],
+  ["Master data team","Close the ticket and send the vendor code."]]],
+ ["Ops: from the BC to sailing","What ops do after the handover",[
+  ["Ops + shipper's trucker","Release and pick up the empty containers before the cut-off.","tab:ho","Cut-offs"],
+  ["Inland team","Trucking, when it is in the scope."],
+  ["Shipper → Ops → line","Final SI and VGM to the line before the cut-off.","tab:ho","Cut-offs"],
+  ["Inland team / customer's broker","Customs certificate and removal of the customs hold.","tab:ho","Cut-offs"],
+  ["Ops","Gate-in, loading, sailing; follow the vessel."],
+  ["Ops / Pricing","A missed cut-off rolls the booking to the next vessel: tell the shipper and the requester.","tab:cd","Carrier documents"]]],
+ ["Documents: B/L and telex release","From the draft B/L to the release",[
+  ["Line","Sends the draft B/L (by email or on its portal).","tab:cd","Carrier documents"],
+  ["Documentation","Check it against the SI and the customer's data; approve it or ask for a change on the line's portal."],
+  ["Customer → Ops → line","A change the customer wants goes through ops to the line."],
+  ["Ops","Letters the line needs: the shipper prints, signs and stamps them."],
+  ["Line → Ops","After sailing: scanned B/L and the freight and THC invoices.","tab:cd","Carrier documents"],
+  ["Ops / Finance","Pay the line and send the payment proof with the B/L number.","tab:cd","Carrier documents"],
+  ["Ops","Ask for the telex release only after the payment proof; send a copy to the customer.","tab:cd","Carrier documents"]]],
+ ["Import shipment","Rates and documents for an import",[
+  ["Pricing","Import rate request: the same steps as a rate request, with the import terms.","tab:lane","Rates & offer"],
+  ["Origin office → Documentation","Pre-alert with the draft master and house B/L, for checking."],
+  ["Documentation","Pre-alert to the customer's broker, with the ACID number."],
+  ["Ops","Final B/L, surrendered house B/L and the invoices on arrival."],
+  ["Line / agent","Arrival notice, then the delivery order against the charges at destination.","tab:cd","Carrier documents"]]],
+ ["Extras inside a rate request","EXW, air, destination charges, LCL",[
+  ["Inland team","EXW, origin trucking and clearance: send the pickup point, cargo and quantity. If the answer is late, quote the ocean part and say EXW is pending.","tab:cases","Inbox"],
+  ["Air team","Air rate: add the air team on the reply; the offer carries every mode asked."],
+  ["Destination office","DDP and destination charges: ask the DP World office at destination."],
+  ["Pricing","LCL: only from the NVOCCs that do LCL, per W/M.","tab:lane","Rates & offer"]]],
+ ["When the line has no rate","No rate, or the rate does not match the target",[
+  ["Pricing","Ask the line for a current special rate that matches the target or comes close.","tab:req","Ask carriers"],
+  ["Pricing","Tell the requester: most lines have not published next month yet; share the current rate if there is one.","tab:lane","Rates & offer"],
+  ["Pricing","Check the lines' emails again around the 28th. The reminder shows in My day.","tab:cases","Inbox"],
+  ["Pricing","A better rate from one line: ask it to cover all our shipments on the lane, and ask the others to match."]]],
+ ["Booking changes","After the booking is confirmed",[
+  ["Pricing","No space: ask for the next vessel and update the requester for each vessel."],
+  ["Pricing / Ops","Rolled or omitted: tell the shipper and the requester, with the new sailing date.","tab:cd","Carrier documents"],
+  ["Ops","Amendment or cancellation by the line: tell the shipper and update the BC.","tab:cd","Carrier documents"],
+  ["Ops","No equipment at the depot: raise it with the line."]]],
+ ["Escalation or complaint","When a customer or a manager chases",[
+  ["Pricing","It is the first priority."],
+  ["Pricing","Answer with facts and a timeline. The history of the request has every step with its time.","tab:cases","Inbox"],
+  ["Pricing","Send the agreed process points to the manager."]]],
+ ["Hand open requests to a colleague","Leave, or a change of accounts",[
+  ["Manager","Decides who takes the requests."],
+  ["Pricing","Set the status and the buddy, or reassign each open request.","tab:cases","Inbox"],
+  ["Pricing","Give the list of open requests with their status: the Inbox list is that list.","tab:cases","Inbox"]]],
+ ["Recurring tasks","Every day, week and month",[
+  ["Pricing","Every day: new line rates from the emails go into the Rate Bank.","tab:off","Carrier offers"],
+  ["Pricing","Around the 28th: the lines publish next month's rates; recheck and update the Rate Bank.","tab:sheet","Rate Bank"],
+  ["Pricing","Every month: the buy rates for the network pricing sheets. The Rate Bank downloads as an Excel sheet.","tab:sheet","Rate Bank"],
+  ["Pricing","Every week: pricing meeting. The weekly report is one page.","tab:wr","Weekly report"],
+  ["Ops","Every day: loading plans for an account with daily shipments; the shipper confirms the booking of each load."],
+  ["Documentation","Every month: file closure in the system."]]]];
+const GDV={q:""};
+function renderGuide(){ const box=$("guideCard"); if(!box) return; const q=GDV.q.trim().toLowerCase(), pr=isPricing(), okAct=a=>pr||/^tab:(lane|q)$/.test(a||"");
+  const L=GUIDE.map(g=>[g,g[2].filter(st=>!q||(g[0]+" "+g[1]+" "+st[0]+" "+st[1]).toLowerCase().includes(q))]).filter(x=>x[1].length);
+  box.innerHTML=`<h4>Task guide <span class="note">· ${GUIDE.length} tasks, step by step: who does it, and the screen that does it</span></h4><input type="search" id="gdQ" placeholder="Type a word, for example telex, handover or EXW" value="${esc(GDV.q)}" style="max-width:360px">
+   <div class="gdList">${L.length?L.map(([g,S],i)=>`<details class="gdT"${q?" open":""}><summary><b>${i+1}. ${esc(g[0])}</b> <span class="note">· ${esc(g[1])} · ${S.length} step${S.length>1?"s":""}</span></summary><ol>${S.map(st=>`<li><span class="gdW">${esc(st[0])}</span> ${esc(st[1])} ${st[2]&&okAct(st[2])?`<button class="mini" data-md="${esc(st[2])}">${esc(st[3]||"Open")}</button>`:st[2]?"":`<span class="note">outside the tool</span>`}</li>`).join("")}</ol></details>`).join(""):'<p class="note">No step matches.</p>'}</div>`;
+  const i=$("gdQ"); if(i) i.oninput=()=>{ GDV.q=i.value; renderGuide(); const n=$("gdQ"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } }; }
+function renderGloss(){ try{ renderGuide(); }catch(e){} const box=$("glCard"); if(!box) return; const q=GLV.q.trim().toLowerCase(), L=GLOSS.filter(g=>!q||(g[0]+" "+g[1]+" "+g[2]).toLowerCase().includes(q));
   box.innerHTML=`<h4>Glossary <span class="note">· ${GLOSS.length} words of the job, in English and Arabic</span></h4><input type="search" id="glQ" placeholder="Type a word, for example THC or free time" value="${esc(GLV.q)}" style="max-width:360px">
    <div class="glList">${L.length?L.map(g=>`<div class="glRow" id="gl-${esc(g[0].replace(/[^A-Za-z]/g,""))}"><b>${esc(g[0])}</b><span>${esc(g[1])}</span><span dir="rtl" lang="ar">${esc(g[2])}</span></div>`).join(""):'<p class="note">No word matches. Ask a colleague, then tell the tool owner so the word is added.</p>'}</div>`;
   const i=$("glQ"); if(i) i.oninput=()=>{ GLV.q=i.value; renderGloss(); const n=$("glQ"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } }; }
