@@ -1,0 +1,108 @@
+# Business scope: pricing automation (DP World Platform)
+
+Prepared by the Pricing team for IT, as action item 1 of the kickoff discussion.
+Author: Salma Ismail (Sobh), Ocean Freight Pricing, DP World Egypt. Prototype and every example in this pack use dummy data.
+
+IT asked for five things: the current workflow, the business requirements, the pricing evaluation criteria, the approval process, and the Rate Bank integration requirements. They are sections 2 to 6. Each one points to where the detail already is in this pack.
+
+## 1. Objective
+
+Sales read and use the available rates themselves, so routine requests no longer wait for the Pricing team. Pricing keeps the rates, the profit and the exceptions.
+
+What "done" looks like:
+
+- A carrier offer that arrives by email becomes Rate Bank rows without retyping.
+- A sales person finds a valid selling rate for a lane in under a minute, and never sees a buying rate.
+- Every request and every quote has one reference number, an owner and a time.
+
+## 2. Current workflow
+
+The full workflow is in the prototype: Help › Task guide (15 tasks, 76 steps, each with the role that does it). The main flow:
+
+| # | Step | Who | Today | In the tool |
+|---|---|---|---|---|
+| 1 | Request arrives | Sales, network office, customer | Email to the pricing mailbox | Inbox: number, owner, clock |
+| 2 | Acknowledge | Pricing | Typed by hand | Automatic reply outside working hours |
+| 3 | Check the rates we have | Pricing | Excel sheets and old emails | Rates & offer |
+| 4 | Ask the lines, follow up | Pricing | Emails | Ask carriers; waiting list |
+| 5 | Carrier answers | Line | Email, Excel or PDF | Carrier offers: rows read by rules |
+| 6 | Put the rate in the Rate Bank | Pricing | Typed by hand | Same row updated, or a new row |
+| 7 | Offer: buy + profit = sell | Pricing | Typed by hand | Rates & offer, step 2 and 3 |
+| 8 | Won or lost | Sales | Email | Offers & quotes, with the reason |
+| 9 | Booking and handover to ops | Pricing, Ops | Email table | Handover to ops |
+| 10 | Documents from the line | Ops | Emails and reminders | Carrier documents |
+
+Screens and their data: `TAB_MAP.csv`. Every data source and who owns it: `docs/DATA_SOURCES.csv`.
+
+## 3. Business requirements
+
+| # | Requirement | Detail |
+|---|---|---|
+| R1 | One web application inside DP World | Company sign-in; no data outside DP World |
+| R2 | Roles | Pricing, Sales, Leads, Ops, Network. Sales never see buying rates |
+| R3 | Read the pricing mailboxes | Read only, named shared mailboxes. The tool never sends an email: it opens a draft and a person sends |
+| R4 | Carrier offer to Rate Bank rows | From email text, Excel and PDF |
+| R5 | One reference number | Per request and per quote, kept from the first email to the booking |
+| R6 | Working-time clock | Sunday to Thursday, Egypt time; response time per request and per person |
+| R7 | Audit trail | Who changed what and when: rates, quotes, handovers |
+| R8 | Sales self-service | Find a rate, send the offer, mark won or lost with the reason |
+| R9 | Handover to ops and carrier documents | Booking number, E-Quotation number, cut-offs, documents and escalation |
+| R10 | Reports | Carrier scorecard, weekly report, hit ratio, lost reasons |
+
+The rule behind each screen is in `README.md`, section 6 (rules 1 to 51).
+
+## 4. Pricing evaluation criteria
+
+How a rate is chosen and how the selling rate is built. These are rules, written so that software can apply them.
+
+1. **Lowest rate = standard dry rates only.** A row with a contract type (special, spot, reefer, DG, named customer, volume) is not used for the lowest rate.
+2. **Validity.** A rate with no date is valid to the end of its month. A spot rate is valid for that sailing only. A rate that ends before the vessel sails needs the carrier's confirmation.
+3. **Suspended carriers** on a lane are never shown as an option there.
+4. **Terminal.** Where a port has two terminals, the rate shows the terminal and the DP World terminal comes first.
+5. **Profit.** A fixed amount per container on the China dry export lanes. On every other lane the profit comes from the gap to the other carriers and to the market level; no flat number.
+6. **Profit is on ocean freight only.** THC, B/L, telex and local charges pass at cost.
+7. **Every quote shows buy, profit and sell** to pricing; sales see sell only.
+8. **Other things compared:** transit time, free time, transhipment, and the carrier's record (scorecard).
+
+## 5. Approval process
+
+What the prototype has today:
+
+- Pricing sets the profit and sends the offer to sales. An offer with no profit typed is not sent.
+- A handover is not sent without a booking number and an E-Quotation number; ops accept it or send it back.
+- A rate is changed or removed only with a reason, and the change is logged.
+
+To be decided by management, then built:
+
+| Question | Why it matters |
+|---|---|
+| Is there a minimum profit per lane or trade? | So the tool can stop an offer below it |
+| Who approves an offer below the minimum? | The tool needs the approver's role and a time limit |
+| May sales send a rate on their own up to a limit? | This is the self-service the objective asks for |
+| Who approves a special or spot rate before it is quoted? | Today it is agreed by email |
+
+## 6. Rate Bank integration requirements
+
+- **The Rate Bank is the tool's own table.** One table behind an API (list, add, update, delete). Export and Import books.
+- **Fields.** Export: carrier, POL, POD, 20' and 40' rate, reefer rates, currency, valid until, transit days, transhipment port, THC 20' and 40', free time, contract type, comment. Import: carrier, POL, POD, rates, currency, valid until, free time, comment.
+- **Writing.** Pricing group only. Every add, edit and removal has a reason and goes to the audit trail.
+- **Loading.** A carrier offer updates the row for the same carrier, POL, POD and contract type, or adds a row. An empty cell in an offer never wipes a filled cell.
+- **History.** A read-only copy of the rows at each month end, to show how each rate moved.
+- **NPM.** NPM can fill the same table, or receive the monthly buy rates from it. The screens do not change with the source. To learn from the NPM team: which Egypt rates NPM holds today, and whether it has an API.
+- **The Excel Rate Bank files** are not read and not written by the tool.
+
+## 7. Points for IT to decide
+
+1. **Reading emails: rules or an LLM.** The prototype reads carrier emails with plain rules (keywords and table layouts), with no model call. The kickoff asks to explore an LLM. If one is used: which model, hosted where, what data may be sent to it, and a person still confirms the rows before they are saved.
+2. **Hosting, sign-in and data store**: `docs/IT_Needs_Map.html`.
+3. **Three libraries** (pdf.js, SheetJS, jsPDF) to be hosted inside DP World.
+
+## 8. What IT receives with this document
+
+| File | What it is |
+|---|---|
+| `app/DP_World_Platform_DEMO.html` | The working prototype, one file, dummy data |
+| `README.md` | Architecture, data model, the 51 business rules |
+| `TAB_MAP.csv` | Every screen: source, effect, storage, production need |
+| `docs/DATA_SOURCES.csv` | Data sources register |
+| `docs/IT_Needs_Map.html` | What each task needs from IT |
