@@ -279,8 +279,8 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   </article>
 
   <article class="task" id="t-rates" data-blocks="ID1 H1 D2 A1 S1">
-    <header><span class="tn">Task 2</span><h3>Rate Bank reading (export and import rates)</h3>
-      <p>The tool reads the team's Rate Bank Export and Import files, finds the lowest standard 40' per lane and shows validity. It only reads. It never writes to them.</p>
+    <header><span class="tn">Task 2</span><h3>Rate Bank inside the tool (export and import rates)</h3>
+      <p>The Rate Bank is the tool's own table. Pricing adds, edits and removes rates in it, carrier offers load into it, and the tool finds the lowest standard 40' per lane and shows validity. It never reads or writes the Excel Rate Bank files.</p>
       <p class="ar">الـ Rate Bank جدول جوه الأداة نفسها. الأداة مش بتقرا ولا بتكتب في ملفات الـ Excel.</p></header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Pricing adds, edits or removes a rate<small>in the tool, with a reason</small></div><div class="st">A carrier offer is loaded<small>email, Excel or PDF; it updates the same row</small></div><div class="st">One database table behind an API<small>write access: Pricing group only (D1)</small></div><div class="st">Every change is logged<small>who, when, what, why</small></div><div class="st">Every screen reads the same rows<small>standard rows only for the lowest rate; no validity = end of month</small></div></div>
