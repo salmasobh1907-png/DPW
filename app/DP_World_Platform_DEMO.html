@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DP World Platform Demo</title>
+<meta name="author" content="Salma Ismail (Sobh)">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -710,7 +711,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
     <section class="pane" id="p-cmbx" hidden></section>
 
     <section class="pane info" id="p-info" hidden>
-      <div class="card" id="tourCard"><h4>A 10-minute tour <span class="note">· follow the numbers; each button opens the screen</span></h4>
+      <p class="note" id="authorLine" style="margin:0 0 10px">Concept, process design and prototype: <b>Salma Ismail (Sobh)</b>, 2026.</p><div class="card" id="tourCard"><h4>A 10-minute tour <span class="note">· follow the numbers; each button opens the screen</span></h4>
         <ol class="tour">
         <li class="pr-only"><b>The Inbox.</b> Every email is a request with one number, an owner and a clock. “My day” at the top lists what needs you now. <button class="mini" data-md="tab:cases">Open the Inbox</button></li>
         <li class="pr-only"><b>One request.</b> Open Q-1002: see who asked, the lane, the containers and the parts of the request. Press <i>Price it</i>. <button class="mini" data-md="case:Q-1002">Open Q-1002</button></li>
@@ -2078,10 +2079,30 @@ async function xrAdd(rows,car){ try{ SHEET.hl=new Set(); SHEET.f="all"; }catch(e
     try{ SHEET.hl.add(xrKey(d)); }catch(e){} if(XR.items.some(x=>xrKey(x)===xrKey(d))) continue;
     if(QT.shared&&QT.db){ try{ await QT.db.collection("extraRates").add(d); n++; }catch(e){ $("o-msg").textContent="Could not save the offer for the team. Try again."; return n; } } else { XR.items.push({id:"x"+Date.now().toString(36)+n,...d}); n++; } }
   if(!(QT.shared&&QT.db)) xrApply(); return n; }
+// Carrier offer rows go into the tool's own Rate Bank. Same carrier + POL + POD + contract type = the same row:
+// it is updated with what the offer says (an empty cell in the offer never wipes a filled one). Otherwise a new row.
+function rbFromOffer(book,rows,car,src){ const R={add:0,upd:0,same:0,skip:0,ids:[]}, B=rbLoad(), imp=book==="imp", why="From carrier offer"+(src?": "+src:"")+", "+todayISO();
+  rows.forEach(o=>{ const eg=egyPort(imp?o.pod:o.pol); if(!eg||!o.pod||!o.pol){ R.skip++; return; }
+    const n={car,pol:imp?o.pol:eg,pod:imp?eg:o.pod,r20:o.r20||null,r40:o.r40||null,cur:o.cur||null,valid:o.valid||null,ft:o.ft||null,cmt:String(o.cmt||"").slice(0,300)||null};
+    if(!imp) Object.assign(n,{rf20:o.rf20||null,rf40:o.rf40||null,tt:o.tt==null?null:o.tt,ts:(Array.isArray(o.ts)?o.ts.join(" + "):o.ts)||null,thc20:o.thc20==null?null:o.thc20,thc40:o.thc40==null?null:o.thc40,type:o.ctype||null});
+    const hasRate=[n.r20,n.r40,n.rf20,n.rf40].some(v=>v>0), ty=lc(n.type||"");
+    const old=B[book].find(r=>lc(r.car)===lc(car)&&lc(r.pol)===lc(n.pol)&&lc(r.pod)===lc(n.pod)&&lc(r.type||"")===ty);
+    if(old){ const m=Object.assign({},old); let ch=0; Object.keys(n).forEach(k=>{ if(k==="cmt"||k==="car"||k==="pol"||k==="pod") return; if(n[k]==null||n[k]==="") return; if(k==="valid"&&o.validAssumed&&old.valid&&old.valid>=n.valid) return; if(String(old[k]==null?"":old[k])!==String(n[k])){ m[k]=n[k]; ch++; } });
+      if(!ch){ R.same++; return; } rbEdit(book,old.id,m,why); R.upd++; R.ids.push(old.id); return; }
+    if(!hasRate){ R.skip++; return; } const row={}; Object.keys(n).forEach(k=>{ if(n[k]!=null&&n[k]!=="") row[k]=n[k]; }); if(!row.cur) row.cur="USD"; if(!imp&&(row.thc20!=null||row.thc40!=null)) row.thccur=o.thccur||"USD";
+    const a=rbAdd(book,row,why); R.add++; R.ids.push(a.id); });
+  return R; }
 async function xrDel(id){ if(QT.shared&&QT.db){ try{ await QT.db.doc("extraRates/"+id).delete(); }catch(e){} } else { XR.items=XR.items.filter(x=>x.id!==id); xrApply(); } }
 function xrConnect(){ if(!(QT.shared&&QT.db)||XR.on) return; XR.on=true; QT.db.collection("extraRates").limit(300).onSnapshot(s=>{ XR.items=s.docs.map(d=>({id:d.id,...d.data()})); xrApply(); },()=>{}); }
 function xrState(){ const t=todayISO(), have=new Set((XR.base||[]).map(xrKey)); const W=[],B=[],E=[]; XR.items.forEach(x=>{ if(x.valid&&x.valid<t) E.push(x); else B.push(x); }); return {W,B,E}; }
-function renderXr(){ const ob=$("o-xr"); if(ob) ob.innerHTML=""; const box=$("xrCard"); if(!box) return; const {W,B,E}=xrState();
+function renderXr(){ const ob=$("o-xr"); if(ob) ob.innerHTML=""; const box=$("xrCard"); if(!box) return;
+  if(!(QT.shared&&QT.db)){ const L=(rbLoad().log||[]).filter(x=>/^From carrier offer/.test(x.why||"")).slice().reverse(), a=L.filter(x=>x.act==="added").length, u=L.filter(x=>x.act==="changed").length;
+    box.innerHTML=`<h3>Loaded into the Rate Bank from carrier offers</h3>
+     <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">${kpi("New rows",a,"added from offers","good")}${kpi("Rows updated",u,"same carrier, POL, POD and contract type",u?"good":"")}</div>
+     <p class="note" style="margin:10px 0 0">An offer for a lane the carrier already has in the Rate Bank updates that row. A new lane becomes a new row. When something is missing, send “Reply: ask for what is missing”; when the carrier answers, read the answer here and the same row is completed. <button class="mini" id="xrOpenSheet">Open the Rate Bank</button></p>
+     ${L.length?`<div class="list" style="margin-top:10px">${L.slice(0,20).map(x=>`<div class="qal fu"><span><i class="sev"></i><b>${esc(x.id)}</b> ${x.act==="added"?"added":"updated"} · ${esc(x.what)}<br><small>${esc(x.why)} · by ${esc(x.by||"")}</small></span><span></span></div>`).join("")}</div>${L.length>20?`<p class="note">Showing the last 20 of ${L.length}. The full list is in the Rate Bank change log.</p>`:""}`:`<div class="empty" style="margin-top:10px">No carrier offer loaded yet. Read an offer below and press “Add to Rate Bank”.</div>`}`;
+    const os=$("xrOpenSheet"); if(os) os.onclick=()=>openTab("sheet"); return; }
+  const {W,B,E}=xrState();
   const line=(x,st)=>`<div class="qal ${st==="e"?"exp":st==="w"?"":"fu"}"><span><i class="sev"></i><b>${esc(x.car)}</b> · ${esc(x.pol)} → ${esc(x.pod)} · <span class="mono">${x.r20?"20' "+x.r20:""}${x.r20&&x.r40?" / ":""}${x.r40?"40' "+x.r40:""}</span>${x.ct?` <span class="tago">${esc(x.ct)}</span>`:""}<br><small>${st==="b"?"In the Rate Bank sheet · usable in quotes now":st==="e"?"Ended "+fmtDate(x.valid)+" before it was written":"Valid till "+(x.valid?fmtDate(x.valid):"end of month")+" · usable in quotes now"}${x.created?" · added "+fmtDate(String(x.created).slice(0,10)):""}</small></span><span>${isPricing()?`<button class="mini" data-xr="${esc(x.id)}">Remove</button>`:""}</span></div>`;
   box.innerHTML=`<h3>Added to the Rate Bank sheet (demo)</h3>
    <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi("Waiting",W.length,W.length?"waiting for the Rate Bank owner":"nothing waiting",W.length?"warn":"good")}${kpi("Written",B.length,"now rows in Rate Data Base","good")}${kpi("Ended",E.length,"never written, validity passed",E.length?"bad":"")}</div>
@@ -2212,8 +2233,11 @@ function renderOff(){
         return `<td class="${typeof v[i]==="number"?"n":""}${isMiss?" miss":""}" ${k==="Comment"?`title="${esc(v[i])}"`:""}>${esc(k==="Comment"&&String(v[i]).length>40?String(v[i]).slice(0,40)+"…":v[i])}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>
     ${OFF.rows.length>200?`<p class="note">Showing 200 of ${OFF.rows.length}; Copy and CSV include all.</p>`:""}
     <div class="qact"><button class="svc btn primary pr-only" id="o-use">Add to Rate Bank</button><button class="mini" id="o-copy">Copy rows</button><button class="mini" id="o-csv">Download CSV</button><a class="mini" id="o-reply" href="#">Reply: ask for what is missing</a></div>
-    <p class="note xp">Paste in <b>Rate Bank ${imp?"Import › Import Rate Dashboard":"Export › Rate Data Base"}</b> at the first empty row (same column order). Yellow cells = missing or assumed: check them first. <b>Add to Rate Bank</b> makes these rates usable in Rates &amp; offer for the whole team at once, marked as an email offer, and puts them at the bottom of the Rate Bank sheet at once (demo). Copy rows is for pasting by hand.</p></div>`;
-  $("o-use").onclick=async()=>{ if(!car){ $("o-msg").textContent="Type the carrier name first"; $("o-car").focus(); return; } const n=await xrAdd(OFF.rows,car); $("o-msg").textContent=n?`${n} rate${n>1?"s":""} sent to the Rate Bank and added to the Rate Bank sheet and usable in quotes now.`:"Already sent, or no Egyptian port of loading in these rows."; };
+    <p class="note xp"><b>Add to Rate Bank</b> writes these rows into the tool's own Rate Bank (${imp?"Import":"Export"} book): a row for the same carrier, POL, POD and contract type is updated, a new lane is added, and every change is in the change log. Yellow cells = missing or assumed: press <b>Reply: ask for what is missing</b>, and when the carrier answers, read the answer here and the same row is completed. An empty cell in an offer never wipes a filled cell.</p></div>`;
+  $("o-use").onclick=async()=>{ if(!car){ $("o-msg").textContent="Type the carrier name first"; $("o-car").focus(); return; }
+    if(!(QT.shared&&QT.db)){ const R=rbFromOffer(imp?"imp":"exp",OFF.rows,car,OFF.subject||(OFF.files||[]).join(", ")||((typeof IBX!=="undefined"&&IBX.cur)?IBX.cur:"")); const P=[]; if(R.add) P.push(R.add+" new row"+(R.add>1?"s":"")+" added"); if(R.upd) P.push(R.upd+" row"+(R.upd>1?"s":"")+" updated"); if(R.same) P.push(R.same+" already the same"); if(R.skip) P.push(R.skip+" not loaded (no rate, or no Egyptian port)");
+      $("o-msg").textContent="Rate Bank ("+(imp?"Import":"Export")+"): "+(P.join(" · ")||"nothing to load")+"."+(R.ids.length?" Rows "+R.ids.slice(0,6).join(", ")+(R.ids.length>6?"…":"")+". Usable in quotes now.":""); try{ renderXr(); }catch(e){} return; }
+    const n=await xrAdd(OFF.rows,car); $("o-msg").textContent=n?`${n} rate${n>1?"s":""} sent to the Rate Bank and added to the Rate Bank sheet and usable in quotes now.`:"Already sent, or no Egyptian port of loading in these rows."; };
   const tsv=()=>[...OFF.rows.map(o=>rbRow(o,imp,car||"").join("\t"))].join("\n");
   $("o-copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(tsv()); $("o-msg").textContent=`Copied ${OFF.rows.length} rows Paste in Excel (Ctrl+V)`; }catch(e){ $("o-msg").textContent="Copy is blocked here: use Download CSV"; } };
   $("o-csv").onclick=async()=>{ const csv="﻿"+[H.map(csvCell).join(",")].concat(OFF.rows.map(o=>rbRow(o,imp,car).map(csvCell).join(","))).join("\r\n"); const fn=`RateBank_${imp?"Import":"Export"}_${(car||"carrier").replace(/[^A-Za-z0-9]+/g,"_")}_${todayISO()}.csv`;
@@ -3500,7 +3524,7 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
    <p class="note" style="margin:0 0 10px">This is the tool's own rate table. Add, change or remove a row here and every screen follows at once: Rates &amp; offer, the lowest rate, search, the scorecard. Each change is kept in the log below with who, when and why. <b>Dummy data.</b> The team's Excel Rate Bank files are never read or written by this page.</p>
    <div class="csBar2"><div class="seg" role="group" aria-label="Rate book"><button type="button" data-rbb="exp" aria-pressed="${book==="exp"}">Export · ${B.exp.length}</button><button type="button" data-rbb="imp" aria-pressed="${book==="imp"}">Import · ${B.imp.length}</button></div>
      <input type="search" id="rbQ" placeholder="Filter: carrier, port, ID" value="${esc(RBV.q)}" style="max-width:240px"><label class="csCk"><input type="checkbox" id="rbV"${RBV.valid?" checked":""}> valid today only</label>
-     <span class="note" style="margin-right:auto">${L.length} of ${ALL.length} rows · ${nv} valid today</span><button class="mini ok" id="rbAddB">${RBV.add?"Close":"Add a rate"}</button></div>
+     <span class="note" style="margin-right:auto">${L.length} of ${ALL.length} rows · ${nv} valid today</span><button class="mini" id="rbFile" title="Excel, PDF or email from a carrier: the tool reads the rows and loads them into this book">Load a carrier file or email</button><button class="mini ok" id="rbAddB">${RBV.add?"Close":"Add a rate"}</button></div>
    <datalist id="rbCars">${[...new Set(B.exp.concat(B.imp).map(r=>r.car))].sort().map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
    ${RBV.add?`<div class="rbForm" id="rbNew"><b>New ${book==="exp"?"export":"import"} rate</b><div class="rbGrid">${F.map(([k,l,ty])=>`<label class="f">${l}${ty==="eg"?`<select data-rb="${k}">${EG.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:ty==="d"?`<input type="date" data-rb="${k}">`:ty==="n"?`<input type="number" min="0" step="5" data-rb="${k}">`:`<input type="text" data-rb="${k}"${k==="car"?' list="rbCars"':k==="cur"?' value="USD"':""}>`}</label>`).join("")}</div>
      <div class="qact" style="margin-top:8px"><input type="text" id="rbWhyN" placeholder="Where it came from, e.g. carrier email of 28 Nov" style="max-width:320px"><button class="btn primary" id="rbSaveN">Add to the Rate Bank</button><span class="note">No validity date = valid to the end of its month. Contract type empty = a standard rate.</span></div></div>`:""}
@@ -3513,7 +3537,8 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
   RBV.msg=""; const again=()=>renderRb(), after=m=>{ RBV.msg=m; again(); try{ renderSheetView(); }catch(e){} }, refuse=m=>{ const x=$("rbMsgBox"); if(x){ x.hidden=false; x.className="rbMsg bad"; x.textContent=m; x.scrollIntoView({block:"nearest"}); } };
   box.querySelectorAll("[data-rbb]").forEach(b=>b.onclick=()=>{ RBV.book=b.dataset.rbb; RBV.edit=null; RBV.add=false; RBV.all=false; again(); });
   const qi=$("rbQ"); qi.oninput=()=>{ RBV.q=qi.value; again(); const n=$("rbQ"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } };
-  $("rbV").onchange=()=>{ RBV.valid=$("rbV").checked; again(); }; $("rbAddB").onclick=()=>{ RBV.add=!RBV.add; RBV.edit=null; again(); };
+  $("rbV").onchange=()=>{ RBV.valid=$("rbV").checked; again(); }; { const lf=$("rbFile"); if(lf) lf.onclick=()=>{ openTab("off"); try{ $("o-dir").value=RBV.book==="imp"?"imp":"exp"; $("o-dir").dispatchEvent(new Event("change")); }catch(e){} }; }
+  $("rbAddB").onclick=()=>{ RBV.add=!RBV.add; RBV.edit=null; again(); };
   const rs=$("rbReset"); if(rs) rs.onclick=()=>{ if(!confirm("Drop every change to the Rate Bank made in this browser and start again from the sample rows?")) return; try{ localStorage.removeItem(RB_K); }catch(e){} location.reload(); };
   const al=$("rbAll"); if(al) al.onclick=()=>{ RBV.all=true; again(); }; const ld=$("rbLogD"); if(ld) ld.ontoggle=()=>{ RBV.log=ld.open; };
   const sn=$("rbSaveN"); if(sn) sn.onclick=()=>{ const {o,E}=rbRead(book,$("rbNew")); if(E.length){ refuse("Not added. "+E.join(" ")); return; } const dup=B[book].find(r=>r.car===o.car&&r.pol===o.pol&&r.pod===o.pod&&(r.type||"")===(o.type||"")&&(!r.valid||r.valid>=t));

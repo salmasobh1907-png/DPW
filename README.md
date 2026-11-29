@@ -2,6 +2,8 @@
 
 Business area: Ocean Freight Pricing, DP World Egypt · Contact: Salma Ismail (Pricing) · Date: 24 Nov 2026
 
+Concept, process design and prototype: **Salma Ismail (Sobh)**, Ocean Freight System & Documentation Executive, 2026. The dated history of the work is in the repository commit log.
+
 **This pack holds dummy data only.** Every carrier, customer, rate, trucking price, person and email in it is invented.
 It holds no passwords, keys, tokens or personal data. It is safe to open, test and read. Share inside DP World only.
 
@@ -145,6 +147,8 @@ In production the cases must move to the database (see section 9).
 37. Change log (Help & settings › Change log, pricing view). One list, newest first, of who did what and when: request history, quotes logged and closed, handover steps, carrier document requests, reminders and escalations, and corrected Q meeting times. It reads the histories the screens already keep; nothing is typed. A person's status (break, lunch, leave) is not listed. Filter by kind or by a word; each row opens its screen. In production this is the audit log of the database.
 38. Guided tour (Help). Ten numbered steps with a button each, from the Inbox to the weekly report, for a first look or to train a colleague. A sales user sees the five steps that apply to sales.
 39. The Rate Bank is built into the tool (Rate Bank › Rate Data Base). Two books, Export and Import, each one table of rows with an id (R-1001…, I-1001…). A pricing user adds a rate, edits a row in place, or removes it. Checks: carrier, POL and POD are needed; the Egyptian port must be an Egyptian port; at least one rate; a second valid row for the same carrier, lane and contract type asks first. An edit needs a reason and a removal needs a reason; every change goes to the log with who, when, what and why, and to the Change log. Every other screen reads the same rows, so a change shows at once in Rates & offer, the lowest rate, the search and the scorecard. The page keeps the rows in the browser (`rbState_v1`); the sample rows from `const DATA` are only the first load. This page never reads or writes the team's Excel Rate Bank files. In production the two books are one database table behind an API with list, add, update and delete, and the log is its audit trail.
+40. One master for rates: the tool's own Rate Bank table (decision of the tool owner, 29 Nov 2026; still to be agreed with the Rate Bank owner, management and IT). The Excel Rate Bank files stay view-only and untouched; the tool never reads or writes them. Their owner fills the table once, then the table is kept in the tool.
+41. Carrier offers go into the Rate Bank as normal rows (Rate Bank › Carrier offers › Add to Rate Bank; also "Load a carrier file or email" in the Rate Bank). The offer can be an email, pasted text, Excel, PDF, .msg or .eml. Same carrier + POL + POD + contract type = the same row: it is updated with what the offer says; a new lane is a new row; a row with no rate and no matching row is not loaded. An empty cell in an offer never wipes a filled cell, and a validity the tool assumed (end of month) never shortens a validity the carrier stated. When rate, validity, transit time, free time or THC is missing, "Reply: ask for what is missing" opens a draft to the carrier; reading the carrier's answer completes the same row. Every load is in the change log as "From carrier offer: <email subject or file>". Works for the Export and the Import book.
 10. Spot rates only when the carrier says spot; valid for that sailing only.
 11. Sales never see buy rates, profit or the market band.
 
@@ -168,7 +172,7 @@ If these services are missing, the page still opens, shows the sample emails and
 
 - Dummy data only. No real rates, customers, contracts, staff data or mailboxes in the pack.
 - No passwords, keys or tokens in the code or data.
-- The tool only reads the Rate Bank. It never writes to it.
+- The tool never reads or writes the team's Excel Rate Bank files. Rates live in the tool's own table (rule 40).
 - No automatic email: every send needs a person's click.
 - The page runs no AI model and sends no data to an AI service at run time.
 - In production: buy rates must stay on the server and reach Pricing users only; role switch in the page is not protection.

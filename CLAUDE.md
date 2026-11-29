@@ -51,7 +51,8 @@ Worked example (China lane, 40'): buy USD 1,800 + profit 50 = sell USD 1,850. TH
 ## 4. Where the tool is going (IT context, Nov 2026)
 
 - IT meeting 24 Nov 2026 was positive. IT wants **one web app**, hosted inside DP World, Entra ID sign-in, Pricing vs Sales roles (Sales never see buy rates).
-- Future data source: the **Rate Bank on SharePoint (read only)** and later **NPM (Network Pricing Manager)**, DP World's global pricing platform. Design data loading so the source can be swapped (Excel → NPM) without changing screens.
+- Salma's decision, 29 Nov 2026: the **only master for rates is the tool's own Rate Bank table** (not yet agreed with the Rate Bank owner, management or IT). Youssef's Excel files stay untouched (section 2 still holds).
+- IT's plan on 24 Nov was: the **Rate Bank on SharePoint (read only)** and later **NPM (Network Pricing Manager)**, DP World's global pricing platform. Design data loading so the source can be swapped (Excel → NPM) without changing screens.
 - Mail: M365 shared mailboxes via Microsoft Graph, read only. Every rate/request must keep a reference number (IT asked how it is built: keep it documented).
 - Next: meeting with the BTI team to collect data sources. Keep `README.md` and `TAB_MAP.csv` up to date when screens or data change, because IT builds from them.
 
