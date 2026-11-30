@@ -190,7 +190,14 @@ At the kickoff the prototype read carrier offers, compared rates and built an of
 
 **Help**
 
-- Task guide: 15 tasks of the job step by step, with the role and the screen for each step.
+- Task guide: 17 tasks of the job step by step, with the role and the screen for each step.
+- Ask the guide: a question in English, Arabic or Franco is matched by its words to the task guide and the glossary. Plain word matching, no AI. When nothing is found the user opens a ticket; the leads answer it in the tool.
+
+**Request flow**
+
+- A request with mandatory fields missing stays pending and its clock stops until the requester completes the same request.
+- Sales see the status of each request they sent: received, being priced, waiting for the carrier, offer sent.
+- When the Rates Hub holds a valid rate, one press prepares the offer. With a target rate the tool shows the room to the target, or says the target cannot be met and by how much.
 - Glossary in English and Arabic, a guided tour, and a backup file of everything the browser holds.
 
 ## 9. What IT receives with this document
