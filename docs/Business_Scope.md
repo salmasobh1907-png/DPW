@@ -99,6 +99,17 @@ The controls that exist:
 | 9 | A person confirms | Nothing is saved before pricing presses "Add to Rates Hub" |
 | 10 | Every load | Logged: who, when, which email, what changed |
 
+**Checks before and after a load.**
+
+- Before saving, the tool shows what the offer changes: new lanes, and each price change with the old number, the new number, the difference and the percentage. A change of more than 20% is marked and asks for a confirmation, because it is often a reading or typing mistake.
+- One button undoes the last load: every row it changed goes back and the rows it added are removed.
+
+**Stage 1 in practice.** The starting rates are pasted in as one table copied from Excel (columns found by their header). The tool shows how many rows are new, how many change a price, and each row it will not load with the reason, before anything is saved.
+
+**What needs a person, at a glance.** The top of the Rates Hub counts, live: rows with missing information (TBA), rows that end within 7 days, expired rows, destinations with no rate for next month yet, and suspended carriers. Each number opens its rows.
+
+**Renewing a month.** One email per carrier, not one per lane: each carrier's request lists every lane of that carrier whose rate has ended or ends soon. The carrier's answer is read back and updates all those rows together.
+
 Other requirements:
 
 - **Fields.** Export: carrier, POL, POD, 20' and 40' rate, reefer rates, currency, valid until, transit days, transhipment port, THC 20' and 40', free time, contract type, comment. Import: carrier, POL, POD, rates, currency, valid until, free time, comment.
