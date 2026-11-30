@@ -92,7 +92,7 @@ The controls that exist:
 | 1 | The row has a carrier, a POL, a POD and at least one rate | Otherwise it is not loaded |
 | 2 | One side is an Egyptian port (POL for export, POD for import) | Otherwise it is not loaded |
 | 3 | The carrier already has a row for the same POL, POD and contract type | That row is updated; no second row |
-| 4 | It is a new lane for that carrier | A new row is added |
+| 4 | It is a new lane for that carrier, or a rate for another month | A new row is added. Rates for next month are filed under next month and are used from its first day; this month's rows are not touched |
 | 5 | A cell is empty in the offer | The filled cell in the table is kept |
 | 6 | The offer has no validity date | The row is loaded with validity TBA, highlighted. Pricing is warned before quoting it; sales do not see it. A ready draft asks the carrier for the validity, or to confirm the rate is for this request only |
 | 7 | The carrier calls the rate spot | Valid for that sailing only |
@@ -104,6 +104,8 @@ The controls that exist:
 
 - Before saving, the tool shows what the offer changes: new lanes, and each price change with the old number, the new number, the difference and the percentage. A change of more than 20% is marked and asks for a confirmation, because it is often a reading or typing mistake.
 - One button undoes the last load: every row it changed goes back and the rows it added are removed.
+
+**Destination local charges.** For some destinations the requester asks what the consignee pays on arrival. The carrier sends these as its own sheet, and it is passed on unchanged: the tool will keep the carrier's sheet per carrier and port and attach it to the offer as it is. Not built yet; the sheets come when the official work starts.
 
 **Dictionary.** Carriers write the same thing in different words ("40HQ", "Dest", "Jedda", "Ain Sokhna"). The tool keeps a dictionary of column names, port names and carrier names. A word it does not know is asked once and kept, so reading gets better with use. It is a look-up table, not a model.
 
