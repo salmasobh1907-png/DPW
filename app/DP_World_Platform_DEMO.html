@@ -699,7 +699,6 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
     <!-- Carrier volumes -->
     <section class="pane" id="p-vol" hidden></section>
     <section class="pane" id="p-trk" hidden></section>
-    <section class="pane" id="p-hl" hidden></section>
     <section class="pane" id="p-gw" hidden></section>
 
     <!-- Services -->
@@ -713,7 +712,6 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
     <section class="pane" id="p-src" hidden></section>
     <section class="pane" id="p-ibx" hidden></section>
     <section class="pane" id="p-sheet" hidden></section>
-    <section class="pane" id="p-plog" hidden></section>
     <section class="pane" id="p-ho" hidden></section>
     <section class="pane" id="p-cd" hidden></section>
     <section class="pane" id="p-sc" hidden></section>
@@ -1946,7 +1944,7 @@ async function qConnect(){
   QT.loading=false; QT.user=user;
   if(user){ try{ const me=await user.me(); QT.meId=me.id; QT.canEdit=!!me.isOwner; QT.isOwner=!!me.isOwner; QT.meName=me.name||""; /* team view + settings: page owner (pricing) only */ if(me.name&&!$("q-me").value) $("q-me").value=me.name; buildQuote(); const w=await user.can("data.write"); if(w===false) QT.canWrite=false; }catch(e){} }
   if(!db||!QT.meId){ renderQ(); applyRole(); return; }
-  QT.db=db; QT.shared=true; QT.items=[]; QT.stale=true; try{ xrConnect(); decConnect(); trkConnect(); gwConnect(); srcConnect(); plConnect(); }catch(e){} applyRole(); renderQ();
+  QT.db=db; QT.shared=true; QT.items=[]; QT.stale=true; try{ xrConnect(); decConnect(); trkConnect(); gwConnect(); srcConnect(); }catch(e){} applyRole(); renderQ();
   const timer=setTimeout(()=>{ if(QT.stale) renderQ(); },10000);
   db.collection("quotes").orderBy("created","desc").limit(1000).onSnapshot(snap=>{
     QT.items=snap.docs.map(d=>({id:d.id,...d.data()})); if(!snap.metadata.fromCache){ QT.stale=false; clearTimeout(timer); } renderQ();
@@ -4147,7 +4145,6 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
     L=ALL.filter(r=>(!RBV.mon||rbMon(r)===RBV.mon)&&(!RBV.valid||usable(r))&&(!RBV.miss||rbMiss(book,r).length)&&(RBV.need!=="soon"||soonR(r))&&(RBV.need!=="exp"||expR(r))&&q.every(w=>(r.id+" "+r.car+" "+r.pol+" "+r.pod+" "+(r.type||"")+" "+(r.cmt||"")).toLowerCase().includes(w))), show=RBV.all||q.length||RBV.miss||RBV.need||RBV.mon?L:L.slice(0,40), nv=ALL.filter(usable).length;
   box.innerHTML=`<h3>Rates Hub <span class="note">· built into the tool · ${B.exp.length} export rows · ${B.imp.length} import rows</span></h3>
    <p class="note" style="margin:0 0 10px">This is the tool's own rate table. Add, change or remove a row here and every screen follows at once: Rates &amp; offer, the lowest rate, search, the scorecard. Each change is kept in the log below with who, when and why. <b>Dummy data.</b> The team's Excel Rate Bank files are never read or written by this page.</p>
-   ${(()=>{ const T=smTodo(); return T.length?`<details class="csLog" id="smTodoD" open style="margin:0 0 10px"><summary>Smart to-do · ${T.length} <span class="note">· what to do next in the hub, most urgent first · rules, no AI</span></summary><div class="list" style="margin-top:6px">${T.map(x=>`<div class="qal ${x.p===1?"warn":"fu"}"><span><i class="sev"></i>${esc(x.t)}</span></div>`).join("")}</div></details>`:""; })()}
     <div class="rbNeed"><b>Needs you</b>
      <button type="button" class="rbN${nMiss?" warn":""}${RBV.miss?" on":""}" data-rbn="miss"><b>${nMiss}</b> missing info (TBA)<small>ask the carrier</small></button>
      <button type="button" class="rbN${nSoon?" warn":""}${RBV.need==="soon"?" on":""}" data-rbn="soon"><b>${nSoon}</b> end within 7 days<small>ask for a renewal</small></button>
@@ -4155,6 +4152,7 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
      <button type="button" class="rbN${nNext?" warn":""}" data-rbn="next"><b>${nNext}</b> destination${nNext===1?"":"s"} with no ${nmI?esc(nmI.name):"next month"} rate yet<small>ask carriers</small></button>
      ${book==="exp"?`<button type="button" class="rbN${susp.length?" warn":""}" data-rbn="susp"><b>${susp.length}</b> suspended carrier${susp.length===1?"":"s"}<small>back when the carrier says so</small></button>`:""}
      ${RBV.miss||RBV.need?`<button type="button" class="mini" data-rbn="all">Show all rows</button>`:""}</div>
+    ${(()=>{ const T=smTodo().filter(x=>x.p>1); return T.length?`<div class="list" id="smTodoD" style="margin:-4px 0 12px">${T.map(x=>`<div class="qal ${x.p===2?"warn":"fu"}"><span><i class="sev"></i>${esc(x.t)}</span></div>`).join("")}</div>`:""; })()}
    <div class="csBar2"><div class="seg" role="group" aria-label="Rate book"><button type="button" data-rbb="exp" aria-pressed="${book==="exp"}">Export · ${B.exp.length}</button><button type="button" data-rbb="imp" aria-pressed="${book==="imp"}">Import · ${B.imp.length}</button></div>
      <label class="note">Month <select id="rbMonF" style="width:auto"><option value="">All months</option>${months.map(m=>`<option value="${m}"${RBV.mon===m?" selected":""}>${esc(rbMonTxt(m))}${m>rbThisMon()?" · not started":""}</option>`).join("")}</select></label><input type="search" id="rbQ" placeholder="Filter: carrier, port, ID" value="${esc(RBV.q)}" style="max-width:240px"><label class="csCk"><input type="checkbox" id="rbV"${RBV.valid?" checked":""}> valid today only</label><label class="csCk"><input type="checkbox" id="rbM"${RBV.miss?" checked":""}> missing info (TBA) · ${nMiss}</label>
      <span class="note" style="margin-right:auto">${L.length} of ${ALL.length} rows · ${nv} valid today</span><button class="mini" id="rbFile" title="A carrier's email, Excel or PDF, or a table of many carriers copied from Excel">Load rates</button><button class="mini ok" id="rbAddB">${RBV.add?"Close":"Add a rate"}</button></div>
@@ -4231,8 +4229,6 @@ try{ rbUse(); DATA.rates=RB.exp.slice(); rbLanes(); }catch(e){}
 const CSV={box:"all",f:"open",open:null,cat:null,me:"me"};
 function csVisible(L){ const A=new Set(csAcc(CSV.me)); return L.filter(c=>A.has(c.mbx)||c.who===CSV.me); }
 function csKpis(L){ return mdPricing(L); }
-function csKpis0(L){ const now=Date.now(), open=L.filter(c=>!c.sub), br=open.filter(c=>csState(c,now).st==="breach"), soon=open.filter(c=>csState(c,now).st==="soon");
-  return `<div class="kpis">${kpi("Open cases",open.length,`${open.filter(c=>!c.who).length} not assigned`,open.length?"warn":"good")}${kpi("Breached now",br.length,"over the SLA, not submitted",br.length?"bad":"good")}${kpi("Due soon",soon.length,"less than a quarter of the time left",soon.length?"warn":"")}${kpi("Submitted today",L.filter(c=>c.sub&&csDay(c.sub)===csDay(now)).length,"clock stopped","good")}</div>`; }
 function csFilter(L){ return L.filter(c=>(CSV.box==="all"||c.mbx===CSV.box)&&(CSV.f==="all"||(CSV.f==="open"&&!c.sub)||(CSV.f==="mine"&&c.who===CSV.me&&!c.sub)||(CSV.f==="new"&&!c.who)||(CSV.f==="breach"&&!c.sub&&csState(c).st==="breach")||(CSV.f==="done"&&c.sub)||(CSV.f==="away"&&!c.sub&&c.who&&!avFree(c.who))))
   .sort((a,b)=>CSV.f==="done"?b.sub-a.sub:(csState(a).left-csState(b).left)); }
 function csListHtml(){ const D=csLoad(), L=csFilter(csVisible(D.cases));
@@ -4432,7 +4428,7 @@ function renderNav(){
   const cp=canPricing(); $("roleSw").hidden=!cp; document.body.classList.toggle("sales",!isPricing());
   $("r-pricing").setAttribute("aria-pressed",String(isPricing())); $("r-sales").setAttribute("aria-pressed",String(!isPricing()));
   $("footRole").textContent=isPricing()?"Pricing view":"Sales view";
-  updateBadges(); try{ plBadge(); }catch(e){}
+  updateBadges();
 }
 function setRole(r){ IBX.open=null; try{ $("q-me").value=r==="sales"?DEMO_SP:(QT.meName||"Pricing team"); }catch(e){} ROLE=r; lsSet("rg-role",r); MRG_MANUAL=false; renderNav(); if(!allowed(CUR_TAB)) openTab(CUR_TAB==="ibx"||navKey(CUR_TAB)==="cases"?"ibx":"lane"); else openTab(CUR_TAB,true); if(CUR_TAB!=="lane"){ updateLane(false); } renderOffer(); renderQ(); renderFbLane(); renderFbAll(); renderFbSend(); if(CUR_TAB==="ibx") renderIbx(); }
 let _roleWas=null;
@@ -4467,10 +4463,10 @@ function openTab(t,quiet){
   if(t==="sheet") renderSheet(); if(t==="off"){ try{ renderBulk(); }catch(e){} }
   if(t==="vol") renderVol();
   if(t==="trk") renderTrk();
-  if(t==="hl") renderHlth();
+
   if(t==="gw") renderGw();
   if(t==="src") renderSrc();
-  if(t==="plog") renderPlog();
+
   if(t==="cases") renderCases(); if(t==="ckpi") renderCkpi(); if(t==="cmbx") renderCmbx(); if(t==="ho") renderHo(); if(t==="cd") renderCd(); if(t==="sc") renderSc(); if(t==="wr") renderWr(); if(t==="info"){ renderGloss(); bkWire(); } if(t==="aud") renderAud();
   lsSet("rg-tab",t);
 }
@@ -4702,113 +4698,6 @@ function renderSrc(){
   edNames(E.map(e=>e.by)).then(ch=>{ if(ch&&CUR_TAB==="src") renderSrc(); });
 }
 
-// ---------- Pricing log (what pricing asked, from whom, when, reminders) ----------
-const PL={items:[],on:false,msg:"",edit:null};
-const PL_T={tgt:"Missing target rate",info:"Missing details",fb:"No feedback after quote",late:"Late feedback",rsent:"Rate sent to sales",rcar:"Rate asked from carrier",upd:"Update / follow-up",bk:"Booking",lead:"Lead",esc:"Escalation / call / meeting",oth:"Other"};
-const PL_WAIT=new Set(["tgt","info","fb","late","rcar","upd","bk","lead","oth","esc"]);
-const PL_SRC={sales:"Sales (Egypt)",net:"Network (abroad)",cust:"Customer",car:"Carrier",oth:"Other"};
-function plConnect(){ if(!(QT.shared&&QT.db)||PL.on) return; PL.on=true;
-  QT.db.collection("plog").limit(1000).onSnapshot(s=>{ PL.items=s.docs.map(d=>({id:d.id,...d.data()})); plBadge(); if(CUR_TAB==="plog") renderPlog(); },()=>{}); }
-function dDiff(a,b){ if(!a) return null; const x=new Date(a+"T00:00:00"), y=new Date((b||todayISO())+"T00:00:00"); return Math.max(0,Math.round((y-x)/864e5)); }
-function plLastTouch(e){ const r=(e.rem||[]).slice().sort(); return r.length?r[r.length-1]:e.asked; }
-function plDue(e){ return !e.answered&&PL_WAIT.has(e.type)&&dDiff(plLastTouch(e))>=((QT.settings&&+QT.settings.fu)||2); }
-function plBadge(){ const n=PL.items.filter(plDue).length; document.querySelectorAll('[data-cnt="plog"]').forEach(el=>{ el.hidden=!n; el.textContent=n; }); }
-async function plWrite(op,id,d){
-  if(QT.shared&&QT.db){ try{ if(op==="add") await QT.db.collection("plog").add(d); else if(op==="del") await QT.db.doc("plog/"+id).delete(); else await QT.db.doc("plog/"+id).update(d); return true; }catch(e){ PL.msg="Could not save. Try again."; renderPlog(); return false; } }
-  if(op==="add") PL.items.push({id:"l"+Date.now().toString(36),...d}); else if(op==="del") PL.items=PL.items.filter(x=>x.id!==id); else Object.assign(PL.items.find(x=>x.id===id)||{},d);
-  plBadge(); renderPlog(); return true; }
-function plReq(q){ q=lc(q).replace(/^q?\s*/,"q"); return REQ.find(r=>lc(r.q)===q)||null; }
-function plRows(){
-  const f=id=>($(id)||{}).value||"";
-  const ty=f("plfT")||"all", sr=f("plfS")||"all", pe=f("plfP")||"all", st=f("plfSt")||"open", mo=f("plfM")||"all", q=lc(f("plfQ"));
-  return PL.items.filter(e=>(ty==="all"||e.type===ty)&&(sr==="all"||e.src===sr)&&(pe==="all"||lc(e.who)===pe)&&(st==="all"||(st==="open"?!e.answered:!!e.answered))&&(mo==="all"||String(e.asked).slice(0,7)===mo)&&(!q||[e.q,e.cust,e.lane,e.who,e.note].some(v=>lc(v).includes(q))))
-    .sort((a,b)=>(!!a.answered-!!b.answered)||String(a.asked).localeCompare(String(b.asked))); }
-function plStats(L){ const by=new Map(); L.forEach(e=>{ const k=e.who?e.who.trim():"(no name)"; if(!by.has(lc(k))) by.set(lc(k),{who:k,src:e.src,n:0,open:0,rem:0,days:[],types:{}}); const g=by.get(lc(k)); g.n++; if(!e.answered) g.open++; g.rem+=(e.rem||[]).length; if(PL_WAIT.has(e.type)){ const d=dDiff(e.asked,e.answered); if(d!=null) g.days.push(d); } g.types[e.type]=(g.types[e.type]||0)+1; });
-  return [...by.values()].map(g=>({...g,avg:g.days.length?Math.round(10*g.days.reduce((a,b)=>a+b,0)/g.days.length)/10:null})).sort((a,b)=>b.open-a.open||b.rem-a.rem||b.n-a.n); }
-function plLine(e){ const d=dDiff(e.asked,e.answered), rem=(e.rem||[]).slice().sort(), wait=PL_WAIT.has(e.type);
-  return `<div class="qrow"><div class="qtop"><span><b>${esc(PL_T[e.type]||e.type)}</b>${e.q?` <span class="note">· ${esc(e.q)}</span>`:""}${e.cust?` · ${esc(e.cust)}`:""}${e.lane?` <span class="note">· ${esc(e.lane)}</span>`:""}</span><span class="pill ${e.answered?"won":plDue(e)?"lost":"pending"}">${e.answered?(wait?"Answered":"Done"):plDue(e)?"Reminder due":"Waiting"}</span></div>
-   <div class="note">${e.who?`${wait?"Waiting on":"With"} <b>${esc(e.who)}</b>, ${esc(PL_SRC[e.src]||"—")} · `:""}asked ${esc(fmtDate(e.asked))}${e.answered?` · answered ${esc(fmtDate(e.answered))}`:""}${d!=null&&(wait||e.type==="rsent")?` · <b>${d} day${d===1?"":"s"}</b>${e.answered?" to answer":" waiting"}`:""}${rem.length?` · ${rem.length} reminder${rem.length>1?"s":""} (${rem.map(x=>esc(shortDate(x))).join(", ")})`:""}</div>
-   ${e.note?`<div class="note" style="color:var(--ink)">${esc(e.note)}</div>`:""}
-   <div class="qact">${!e.answered?`${wait?`<button class="mini" data-pl="rem" data-id="${esc(e.id)}">Reminder sent today</button>`:""}<button class="mini ok" data-pl="ans" data-id="${esc(e.id)}">${wait?"Answer received":"Mark done"}</button>`:`<button class="mini" data-pl="re" data-id="${esc(e.id)}">Reopen</button>`}<button class="mini" data-pl="ed" data-id="${esc(e.id)}">Edit</button><button class="mini bad" data-pl="del" data-id="${esc(e.id)}">Delete</button><span class="note">logged ${esc(fmtDate(String(e.created||"").slice(0,10)))} by ${esc(e.byName||edWho(e.by))}</span></div></div>`; }
-function plSummaryText(L,S){ const t=todayISO(), open=L.filter(e=>!e.answered&&PL_WAIT.has(e.type));
-  const lines=[`Pricing log summary, ${fmtDate(t)} (${L.length} items in this view)`,""];
-  lines.push(`Still waiting on others: ${open.length}`);
-  open.slice(0,30).forEach(e=>lines.push(`- ${PL_T[e.type]}${e.q?" "+e.q:""}${e.cust?" "+e.cust:""}${e.lane?" ("+e.lane+")":""}: asked ${fmtDate(e.asked)}, ${dDiff(e.asked)} days, ${(e.rem||[]).length} reminders, waiting on ${e.who||"—"}`));
-  lines.push("","By person:"); S.forEach(g=>lines.push(`- ${g.who} (${PL_SRC[g.src]||"—"}): ${g.n} items, ${g.open} open, ${g.rem} reminders${g.avg!=null?", "+g.avg+" days on average to answer":""}`));
-  const rs=L.filter(e=>e.type==="rsent"&&e.answered); if(rs.length){ const a=rs.map(e=>dDiff(e.asked,e.answered)); lines.push("",`Pricing answer time (rate sent to sales): ${rs.length} requests, ${Math.round(10*a.reduce((x,y)=>x+y,0)/a.length)/10} days on average.`); }
-  return lines.join("\n"); }
-async function plCsv(L){ const ps={}; const H=["Asked","Type","Q","Customer","Lane","Waiting on","From","Answered","Days","Reminders","Reminder dates","Note","Logged by"];
-  const rows=L.map(e=>[e.asked,PL_T[e.type]||e.type,e.q,e.cust,e.lane,e.who,PL_SRC[e.src]||"",e.answered||"",PL_WAIT.has(e.type)?dDiff(e.asked,e.answered):"",(e.rem||[]).length,(e.rem||[]).slice().sort().join(" "),e.note,edWho(e.by)]);
-  const csv="﻿"+[H].concat(rows).map(r=>r.map(csvCell).join(",")).join("\r\n"), fn="DP_World_Pricing_log_"+todayISO()+".csv";
-  let dl=null; try{ dl=window.claude&&await claude.use("downloads"); }catch(e){}
-  if(dl){ try{ await dl.save({filename:fn,data:new Blob([csv],{type:"text/csv"})}); return; }catch(e){ if(e&&e.code!=="unavailable") return; } }
-  try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); }catch(e){} }
-function renderPlog(){
-  const p=$("p-plog"); if(!p) return; const t=todayISO(), keep=id=>($(id)||{}).value;
-  const prev={T:keep("plfT"),S:keep("plfS"),P:keep("plfP"),St:keep("plfSt"),M:keep("plfM"),Q:keep("plfQ")};
-  const ed=PL.edit?PL.items.find(x=>x.id===PL.edit):null;
-  const mon=[...new Set(PL.items.map(e=>String(e.asked).slice(0,7)).filter(Boolean))].sort().reverse(), ppl=[...new Map(PL.items.filter(e=>e.who).map(e=>[lc(e.who),e.who.trim()])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
-  const cm=t.slice(0,7), open=PL.items.filter(e=>!e.answered&&PL_WAIT.has(e.type)), due=PL.items.filter(plDue), remM=PL.items.reduce((a,e)=>a+(e.rem||[]).filter(x=>String(x).slice(0,7)===cm).length,0);
-  const clo=PL.items.filter(e=>e.answered&&PL_WAIT.has(e.type)&&e.type!=="rcar"), avg=clo.length?Math.round(10*clo.reduce((a,e)=>a+dDiff(e.asked,e.answered),0)/clo.length)/10:null;
-  const rs=PL.items.filter(e=>e.type==="rsent"&&e.answered), ravg=rs.length?Math.round(10*rs.reduce((a,e)=>a+dDiff(e.asked,e.answered),0)/rs.length)/10:null;
-  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(l)}</option>`).join("")}</select>`;
-  const v=ed||{type:"tgt",src:"sales",asked:t};
-  p.innerHTML=`
-  <p class="lead">Everything pricing asked for and is waiting on, with dates and reminders. Use it to answer “why is this late?” in a call or a meeting.</p>
-  <div class="kpis">${kpi("Waiting on others",open.length,`${due.length} need a reminder`,due.length?"bad":open.length?"warn":"good")}${kpi("Reminders this month",remM,"sent by pricing")}${kpi("Days to get an answer",avg==null?"—":avg,"average, sales / network","")}${kpi("Pricing answer time",ravg==null?"—":ravg+" d",rs.length?`${rs.length} rates sent to sales`:"log “Rate sent to sales”","good")}</div>
-  <div class="card"><h3>${ed?"Edit item":"Log something"}</h3>
-    <div class="trkform">
-      <label class="f">What<select id="plT">${Object.entries(PL_T).map(([k,l])=>`<option value="${k}"${v.type===k?" selected":""}>${l}</option>`).join("")}</select></label>
-      <label class="f">Request Q (optional)<input type="text" id="plQ" value="${esc(v.q||"")}" placeholder="e.g. Q419"></label>
-      <label class="f">Customer<input type="text" id="plC" value="${esc(v.cust||"")}"></label>
-      <label class="f">Lane<input type="text" id="plL" value="${esc(v.lane||"")}" placeholder="e.g. Sokhna → Jeddah"></label>
-      <label class="f">Waiting on / with (name)<input type="text" id="plW" value="${esc(v.who||"")}" list="plPeople" placeholder="e.g. Karim Nabil"></label>
-      <label class="f">From${sel("plS",Object.entries(PL_SRC),v.src||"sales")}</label>
-      <label class="f">Asked on<input type="date" id="plA" value="${esc(v.asked||t)}"></label>
-      <label class="f">Answered on<input type="date" id="plD" value="${esc(v.answered||"")}"></label>
-    </div>
-    <label class="f" style="margin-top:10px">Note<input type="text" id="plN" value="${esc(v.note||"")}" placeholder="e.g. asked twice for target rate, no reply; customer chose another forwarder"></label>
-    <datalist id="plPeople">${ppl.map(([,n])=>`<option value="${esc(n)}">`).join("")}</datalist>
-    <div class="qact" style="margin-top:10px"><button class="mini ok" id="plSave">${ed?"Save changes":"Add to log"}</button>${ed?`<button class="mini" id="plCancel">Cancel</button>`:""}<span class="note" aria-live="polite">${esc(PL.msg)}</span></div>
-    <p class="note" style="margin:8px 0 0">Type the Q number and press Tab: customer, lane and sales person fill in from the list of requests.</p>
-  </div>
-  <div class="card"><h3>Log <span class="note" id="plCount"></span></h3>
-    <div class="toolbar">
-      <label class="f grow">Search<input type="search" id="plfQ" value="${esc(prev.Q||"")}" placeholder="Q, customer, lane, name"></label>
-      <label class="f">What${sel("plfT",[["all","Everything"],...Object.entries(PL_T)],prev.T||"all")}</label>
-      <label class="f">From${sel("plfS",[["all","Everyone"],...Object.entries(PL_SRC)],prev.S||"all")}</label>
-      <label class="f">Person${sel("plfP",[["all","Everyone"],...ppl],prev.P||"all")}</label>
-      <label class="f">Status${sel("plfSt",[["open","Open"],["closed","Answered / done"],["all","All"]],prev.St||"open")}</label>
-      <label class="f">Month${sel("plfM",[["all","All"],...mon.map(m=>[m,m])],prev.M||"all")}</label>
-    </div>
-    <div class="list" id="plList"></div>
-    <div class="qact" style="margin-top:12px"><button class="mini" id="plCopy">Copy summary for email / meeting</button><button class="mini" id="plCsvB">Download Excel (CSV)</button><span class="note" id="plMsg2" aria-live="polite"></span></div>
-  </div>
-  <div class="card"><h3>By person <span class="note">· this view</span></h3><div id="plPeopleTbl"></div></div>`;
-  const draw=()=>{ const L=plRows(), S=plStats(L);
-    $("plCount").textContent="· "+L.length; $("plList").innerHTML=L.length?L.map(plLine).join(""):`<div class="empty">${PL.items.length?"Nothing matches. Try Status “All”.":"Nothing logged yet. Start with requests waiting for a target rate or feedback."}</div>`;
-    $("plPeopleTbl").innerHTML=S.length?`<div class="tbl-wrap"><table class="opts"><thead><tr><th>Person</th><th>From</th><th style="text-align:right">Items</th><th style="text-align:right">Open</th><th style="text-align:right">Reminders</th><th style="text-align:right">Avg days</th></tr></thead><tbody>${S.map(g=>`<tr><td><b>${esc(g.who)}</b></td><td>${esc(PL_SRC[g.src]||"—")}</td><td class="n">${g.n}</td><td class="n">${g.open}</td><td class="n">${g.rem}</td><td class="n">${g.avg==null?"—":g.avg}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No one yet.</div>`;
-    $("plList").querySelectorAll("button[data-pl]").forEach(b=>b.onclick=()=>plAct(b.dataset.pl,b.dataset.id));
-    $("plCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(plSummaryText(L,S)); $("plMsg2").textContent="Copied. Paste it in Outlook or Teams."; }catch(e){ $("plMsg2").textContent="Copy is blocked here: use Download instead."; } };
-    $("plCsvB").onclick=()=>plCsv(L); };
-  ["plfQ","plfT","plfS","plfP","plfSt","plfM"].forEach(id=>$(id).addEventListener("input",draw));
-  draw();
-  $("plQ").addEventListener("change",()=>{ const r=plReq($("plQ").value); if(!r) return; $("plQ").value=r.q; if(!$("plC").value&&r.c&&r.c.length>1) $("plC").value=r.c; if(!$("plL").value) $("plL").value=r.dir==="imp"?`${reqName(r)} → ${r.eg||"Egypt"}`:`${r.eg||"Egypt"} → ${reqName(r)}`; if(!$("plW").value&&r.sales&&!/^(sales|network|customer)$/i.test(r.sales)) $("plW").value=r.sales; const s=reqSrc(r); if(s!=="unk") $("plS").value=s; });
-  $("plSave").onclick=async()=>{ const d={type:$("plT").value,q:$("plQ").value.trim(),cust:$("plC").value.trim(),lane:$("plL").value.trim(),who:$("plW").value.trim(),src:$("plS").value,asked:$("plA").value||t,answered:$("plD").value||"",note:$("plN").value.trim().slice(0,500)};
-    if(!d.q&&!d.cust&&!d.note){ PL.msg="Add a Q number, a customer or a note."; renderPlog(); return; }
-    if(d.answered&&d.answered<d.asked){ PL.msg="Answered date is before the asked date."; renderPlog(); return; }
-    let ok; if(ed) ok=await plWrite("upd",ed.id,d); else ok=await plWrite("add",null,{...d,rem:[],by:QT.meId||"",created:new Date().toISOString()});
-    if(ok){ PL.msg=ed?"Saved.":"Added."; PL.edit=null; if(QT.shared) renderPlog(); } };
-  if($("plCancel")) $("plCancel").onclick=()=>{ PL.edit=null; PL.msg=""; renderPlog(); };
-  edNames(PL.items.map(e=>e.by)).then(ch=>{ if(ch&&CUR_TAB==="plog") draw(); });
-}
-async function plAct(a,id){ const e=PL.items.find(x=>x.id===id); if(!e) return; const t=todayISO();
-  if(a==="rem"){ if((e.rem||[]).includes(t)){ PL.msg="Already logged a reminder today."; renderPlog(); return; } await plWrite("upd",id,{rem:(e.rem||[]).concat(t)}); }
-  else if(a==="ans") await plWrite("upd",id,{answered:t});
-  else if(a==="re") await plWrite("upd",id,{answered:""});
-  else if(a==="ed"){ PL.edit=id; PL.msg=""; renderPlog(); $("work").scrollTop=0; }
-  else if(a==="del"){ const b=document.querySelector(`button[data-pl="del"][data-id="${CSS.escape(id)}"]`); if(b&&!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Sure? Delete"; return; } await plWrite("del",id); } }
-
 function drawDemand(){
   scene.extra=[]; if(!$("showAll").checked) return;
   const G=(DEM_G.length?DEM_G:groupReq(REQ.filter(r=>r.rec>=monthsBack(2)))).filter(g=>g.dir==="exp"&&g.port&&PORTS[g.port]).slice(0,15); const mx=G.length?G[0].n:1;
@@ -4958,7 +4847,6 @@ function renderVol(){
 }
 
 // ---------- Rates Hub check, check before sending, customer and lane history ----------
-const HL={f:"all"};
 const HL_GROUP_MIN=4;
 function hlIssues(){ const H=DATA.health||{}; const t=todayISO(); const out=(H.issues||[]).map(i=>({...i}));
   // email offers saved with "Use in quotes now" that have ended or are now in the Rates Hub
@@ -4970,35 +4858,6 @@ function hlRows(list){ const by=new Map(), out=[];
   list.forEach(i=>{ const key=i.sev+"|"+i.k+"|"+i.car; if(!by.has(key)) by.set(key,[]); by.get(key).push(i); });
   for(const a of by.values()){ if(a.length>=HL_GROUP_MIN&&a[0].k!=="dup") out.push({...a[0],group:a}); else out.push(...a); }
   return out.sort((a,b)=>(a.sev===b.sev?0:a.sev==="fix"?-1:1)||(a.row||9e9)-(b.row||9e9)); }
-function hlRowTxt(i){ return i.group?`Rows ${i.group.map(g=>g.row).filter(Boolean).join(", ")}`:i.row?`Row ${i.row}`:"Carrier offers"; }
-function hlMsg(i){ if(!i.group) return i.msg; const n=i.group.length;
-  if(i.k==="20gt40") return `20' rate is higher than 40' on ${n} rows. Normal for this line, or a typo?`;
-  if(i.k==="noval") return `${n} rows have no validity date: each is read as valid to the end of its month`;
-  return `${n} rows: ${i.msg}`; }
-function hlLane(i){ return i.group?`${new Set(i.group.map(g=>g.pod)).size} destinations`:`${esc(i.pol||"?")} → ${esc(i.pod||"?")}`; }
-function hlRate(i){ if(i.group) return "—"; const a=i.r20!=null?money(i.r20):"—", b=i.r40!=null?money(i.r40):"—"; return `${a} / ${b}`; }
-function hlText(list){ const H=DATA.health||{}; const L=[`Rates Hub check, ${fmtDate(H.checked||todayISO())} (Rates Hub, live rows only)`,""];
-  ["fix","check"].forEach(s=>{ const a=list.filter(i=>i.sev===s); if(!a.length) return; L.push(s==="fix"?"TO FIX":"TO CHECK");
-    a.forEach(i=>L.push(`- ${hlRowTxt(i)} · ${i.car||"?"} · ${i.group?hlLane(i):`${i.pol||"?"} → ${i.pod||"?"}`}: ${hlMsg(i)}`)); L.push(""); });
-  return L.join("\n"); }
-function renderHlth(){
-  const p=$("p-hl"); if(!p) return; const H=DATA.health;
-  if(!H||!H.checked){ p.innerHTML=`<div class="card"><h3>Rates Hub check</h3><div class="empty">The check runs with the next Rates Hub refresh.</div></div>`; return; }
-  const all=hlRows(hlIssues()), nFix=all.filter(i=>i.sev==="fix").length, nChk=all.filter(i=>i.sev==="check").length;
-  const list=all.filter(i=>HL.f==="all"||i.sev===HL.f);
-  const F=Object.entries(H.fill||{}).sort((a,b)=>b[1].n-a[1].n), tot=F.reduce((a,[,f])=>a+f.n,0), pc=(k)=>tot?Math.round(100*F.reduce((a,[,f])=>a+f[k],0)/tot):0;
-  const cell=(v,n)=>{ const x=n?Math.round(100*v/n):0; return `<td class="n ${x<50?"bad-t":x<80?"warn-t":""}">${x}%</td>`; };
-  p.innerHTML=`<div class="kpis">${kpi("Rows checked",H.rows,"live rows in Rate Data Base")}${kpi("To fix",nFix,nFix?"wrong or never shown":"nothing wrong",nFix?"warn":"good")}${kpi("To check",nChk,"may be right, please look","")}${kpi("Transit time filled",pc("tt")+"%",`THC ${pc("thc")}% · free time ${pc("ft")}%`,pc("tt")<50?"warn":"")}</div>
-   <div class="card"><div class="toolbar" style="margin:0 0 10px"><h3 style="margin:0">What to fix in the Rates Hub</h3><div class="ctl"><div class="seg" role="group" aria-label="Show">${[["all","All"],["fix","To fix"],["check","To check"]].map(([k,x])=>`<button data-hf="${k}" aria-pressed="${HL.f===k}">${x}</button>`).join("")}</div></div></div>
-   ${list.length?`<div class="list">${list.map(i=>`<div class="qal ${i.sev==="fix"?"warn":"fu"}"><span><i class="sev"></i><b>${esc(i.car||"?")}</b> · ${hlLane(i)}${i.group?"":` <span class="note mono">· ${hlRate(i)}</span>`}<br><small>${esc(hlMsg(i))}</small></span><span class="note mono" style="text-align:right;max-width:150px">${esc(hlRowTxt(i).replace(/^Rows (([^,]*, ){3})(.*)$/,(m,a)=>"Rows "+a+"…"))}</span></div>`).join("")}</div>`:`<div class="empty">Nothing here. The Rates Hub looks clean.</div>`}
-   <div class="qact" style="margin-top:12px"><a class="svc btn primary" id="hl-mail" href="#">Email the list to the Rates Hub owner</a><button class="svc btn" id="hl-copy">Copy list</button><span class="note" id="hl-msg" aria-live="polite"></span></div>
-   <p class="note xp" style="margin:8px 0 0">Source: Rates Hub, rows valid today or later. Checked again on every hourly refresh. “Fix” = wrong, or the platform cannot use it. “Check” = may be right, please look.${H.more?` ${H.more} more rows not listed.`:""}</p></div>
-   <div class="card"><h3>How complete each line's rates are</h3><div class="tbl-wrap"><table class="opts"><thead><tr><th>Carrier</th><th style="text-align:right">Live rates</th><th style="text-align:right">Transit time</th><th style="text-align:right">THC</th><th style="text-align:right">Free time</th><th style="text-align:right">Transshipment</th></tr></thead><tbody>${F.map(([c,f])=>`<tr><td><b>${esc(c)}</b></td><td class="n">${f.n}</td>${cell(f.tt,f.n)}${cell(f.thc,f.n)}${cell(f.ft,f.n)}${cell(f.ts,f.n)}</tr>`).join("")}</tbody></table></div>
-   <p class="note xp" style="margin:8px 0 0">Share of each line's live standard rates where the column is filled. Empty transit time means the quote shows an estimate.</p></div>`;
-  p.querySelectorAll("[data-hf]").forEach(b=>b.onclick=()=>{ HL.f=b.dataset.hf; renderHlth(); });
-  const txt=hlText(all); $("hl-mail").href=`mailto:?subject=${encodeURIComponent("Rates Hub check "+fmtDate(H.checked))}&body=${encodeURIComponent("Hi,\n\nThe platform found these rows in the Rates Hub that need a look:\n\n"+txt+"\nThank you.")}`;
-  $("hl-copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); $("hl-msg").textContent="Copied"; }catch(e){ $("hl-msg").textContent="Copy did not work in this browser"; } setTimeout(()=>{ const m=$("hl-msg"); if(m) m.textContent=""; },2500); };
-}
 function hlCounts(){ const a=hlRows(hlIssues()); return {fix:a.filter(i=>i.sev==="fix").length,check:a.filter(i=>i.sev==="check").length}; }
 
 // ----- check before sending (Email B and Log this quote) -----
