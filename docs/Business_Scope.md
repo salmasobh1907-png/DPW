@@ -107,6 +107,8 @@ The controls that exist:
 
 **Destination local charges.** For some destinations the requester asks what the consignee pays on arrival. The carrier sends these as its own sheet, and it is passed on unchanged: the tool will keep the carrier's sheet per carrier and port and attach it to the offer as it is. Not built yet; the sheets come when the official work starts.
 
+**How each carrier sends its rates.** Carriers differ: a monthly Excel sheet with every lane, a PDF quotation with a quotation number whose price holds for hours, or rates typed in the email. The tool keeps this per carrier, shows it when an offer is read, treats an hours-only price as spot, and keeps the carrier's quotation number on the row.
+
 **Dictionary.** Carriers write the same thing in different words ("40HQ", "Dest", "Jedda", "Ain Sokhna"). The tool keeps a dictionary of column names, port names and carrier names. A word it does not know is asked once and kept, so reading gets better with use. It is a look-up table, not a model.
 
 **Stage 1 in practice.** The starting rates are pasted in as one table copied from Excel (columns found by their header). The tool shows how many rows are new, how many change a price, and each row it will not load with the reason, before anything is saved.
