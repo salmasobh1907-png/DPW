@@ -105,6 +105,8 @@ The controls that exist:
 - Before saving, the tool shows what the offer changes: new lanes, and each price change with the old number, the new number, the difference and the percentage. A change of more than 20% is marked and asks for a confirmation, because it is often a reading or typing mistake.
 - One button undoes the last load: every row it changed goes back and the rows it added are removed.
 
+**Dictionary.** Carriers write the same thing in different words ("40HQ", "Dest", "Jedda", "Ain Sokhna"). The tool keeps a dictionary of column names, port names and carrier names. A word it does not know is asked once and kept, so reading gets better with use. It is a look-up table, not a model.
+
 **Stage 1 in practice.** The starting rates are pasted in as one table copied from Excel (columns found by their header). The tool shows how many rows are new, how many change a price, and each row it will not load with the reason, before anything is saved.
 
 **What needs a person, at a glance.** The top of the Rates Hub counts, live: rows with missing information (TBA), rows that end within 7 days, expired rows, destinations with no rate for next month yet, and suspended carriers. Each number opens its rows.
