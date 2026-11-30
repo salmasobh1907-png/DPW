@@ -564,6 +564,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
           <label class="f grow">Sort by<select id="sort"><option value="rate">Lowest rate</option><option value="fast">Shortest transit time</option><option value="slow">Longest transit time</option></select></label>
         </div>
         <div class="subrow"><label class="tg"><input type="checkbox" id="showExp">Show expired</label><label class="tg" id="onlyPolWrap"><input type="checkbox" id="onlyPol"><span id="onlyPolTxt">Only from this port</span></label><label class="tg" id="dpwTermWrap" hidden><input type="checkbox" id="dpwTerm">DP World terminal only</label></div>
+        <div id="smartBox"></div>
         <div class="two" style="margin:10px 0 2px"><label class="f">Leave out carriers<input type="text" id="exCar" placeholder="e.g. MSC, CMA" autocomplete="off"></label><label class="f">Customer target rate, USD<input type="text" id="tgt" inputmode="decimal" placeholder="e.g. 400"></label></div>
         <div id="nmBox"></div>
 <div id="optBody"></div><div id="optDecl"></div>
@@ -1614,8 +1615,44 @@ function pickOption(r){
   $("q-msg").textContent="Rate added to the quote below"; setTimeout(()=>$("q-msg").textContent="",2500);
 }
 let lastOpt=null;
-function rerenderOptions(){ if(lastOpt) renderOptions(lastOpt.kind,lastOpt.rows,lastOpt.ctx); try{ decLane(); }catch(e){} }
-function showOptions(kind,rows,ctx){ lastOpt={kind,rows,ctx}; renderOptions(kind,rows,ctx); try{ decLane(); }catch(e){} }
+// ---------- Smart pick: which carrier suits this lane and this request best. Plain rules and a score out of 100; every point is explained. No AI.
+const SM_W={price:40,transit:15,free:10,complete:10,valid:5,track:20}, SM_LBL={price:"Price",transit:"Transit time",free:"Free time",complete:"Rate is complete",valid:"Validity left",track:"Track record"};
+function smFt(v){ const n=(String(v||"").match(/\d+/g)||[]).map(Number).filter(x=>x>0&&x<91); if(!n.length) return null; return /\+/.test(String(v))?n.reduce((a,b)=>a+b,0):Math.max(...n); }
+function smTrack(){ const C={}, g=c=>{ const k=String(c||"").trim(); return C[k]=C[k]||{asked:0,rep:0,docReq:0,docLate:0,won:0,lost:0,chg:0,lane:{}}; };
+  try{ chaseAll().forEach(c=>{ const x=g(c.car); x.asked++; if(chaseState(c).rep) x.rep++; }); }catch(e){}
+  try{ hoLoad().items.forEach(h=>{ const x=g(h.f&&h.f.car); if(h.chg&&/roll|cancel/i.test(String(h.chg.kind||""))) x.chg++; if(h.st==="sent"||h.st==="accepted") cdDocs(h).forEach(d=>{ const r=cdRec(h.id,d[0]); if(r.steps.length){ x.docReq++; if(cdNext(h,d).st==="over") x.docLate++; } }); }); }catch(e){}
+  try{ (QT.items||[]).forEach(q=>{ if(!q.car) return; const x=g(q.car), k=(q.pol||"")+"|"+(q.pod||""); if(q.status==="won"){ x.won++; x.lane[k]=(x.lane[k]||0)+1; } else if(q.status==="lost") x.lost++; }); }catch(e){}
+  return C; }
+function smNeeds(){ let r=null; try{ if(IBX.req) r=ibxReq(IBX.req); }catch(e){} const W=Object.assign({},SM_W), why=[]; try{ if(r){ const pd=lc(dictPort(r.pod||"")), ds=[quote.dest,quote.sea].filter(Boolean).map(lc); if(!pd||!ds.includes(pd)) r=null; } }catch(e){ r=null; } if(!r) return {W,why,r:null}; const all=((IBX.req.subject||"")+" "+(IBX.req.body||"")).toLowerCase(); let soon=false; try{ const d=Date.parse(r.ready); soon=isFinite(d)&&d-Date.now()<8*864e5; }catch(e){}
+  if(/\burgent\b|\basap\b|as soon as possible|first available|عاجل|مستعجل|mosta3gel/.test(all)||soon){ W.transit=30; W.price=30; W.track=15; why.push("the request is urgent: transit time counts more"); }
+  else if(r.target){ W.price=50; W.transit=10; W.track=15; why.push("the request has a target rate: price counts more"); }
+  if(r.need==="Reefer"){ W.transit+=5; W.free=Math.max(5,W.free-5); why.push("reefer cargo: a shorter transit counts more"); }
+  return {W,why,r}; }
+function smartRank(){ const V=(OPT_ROWS||[]).filter(r=>r.ok&&!r.tba&&!r.fut&&rateOf(r)!=null); if(V.length<1) return null; const N=smNeeds(), W=N.W, T=smTrack(), t=todayISO(), minP=Math.min(...V.map(rateOf)), tts=V.map(r=>+r.tt).filter(x=>x>0), minT=tts.length?Math.min(...tts):null, fts=V.map(r=>smFt(r.ft)).filter(x=>x!=null), maxF=fts.length?Math.max(...fts):null, dest=[quote.dest,quote.sea].filter(Boolean).map(lc);
+  const out=V.map(r=>{ const p=rateOf(r), S={}, good=[], bad=[];
+    S.price=Math.round(100*minP/p); if(p===minP) good.push("lowest rate"); else bad.push(Math.round(100*(p-minP)/minP)+"% above the lowest");
+    if(minT&&+r.tt>0){ S.transit=Math.round(100*minT/+r.tt); if(+r.tt===minT) good.push("fastest: "+r.tt+" days"); else bad.push((+r.tt-minT)+" day"+(+r.tt-minT===1?"":"s")+" slower"); } else { S.transit=40; bad.push("transit time not known"); }
+    const f=smFt(r.ft); if(f!=null&&maxF){ S.free=Math.round(100*f/maxF); if(f===maxF&&fts.some(x=>x<maxF)) good.push("most free time: "+f+" days"); } else S.free=40;
+    const ms=(r.miss||[]).filter(x=>x!=="validity"); S.complete=ms.length?40:100; if(ms.length) bad.push("still missing: "+ms.join(", "));
+    const left=r.valid?Math.round((Date.parse(r.valid)-Date.parse(t))/864e5):null; S.valid=left==null?40:left>=14?100:left>=5?70:35; if(left!=null&&left<5) bad.push("rate ends in "+left+" day"+(left===1?"":"s"));
+    const x=T[String(r.car).trim()]||null; let tr=60, hist=false;
+    if(x){ if(x.asked){ hist=true; tr+=Math.round((x.rep/x.asked-.5)*40); if(x.rep===x.asked) good.push("answered "+x.rep+" of "+x.asked+" rate requests"); else if(x.rep/x.asked<.5) bad.push("answered only "+x.rep+" of "+x.asked+" rate requests"); }
+      if(x.docReq){ hist=true; tr+=Math.round(((1-x.docLate/x.docReq)-.5)*20); if(x.docLate) bad.push("documents late on "+x.docLate+" of "+x.docReq+" bookings"); else good.push("documents on time on "+x.docReq+" booking"+(x.docReq===1?"":"s")); }
+      const lw=x.lane[(r.pol||"")+"|"+(r.pod||"")]||0; if(lw){ hist=true; tr+=Math.min(10,lw*5); good.push("won "+lw+" quote"+(lw===1?"":"s")+" on this lane"); }
+      if(x.chg){ hist=true; tr-=Math.min(16,x.chg*8); bad.push(x.chg+" booking"+(x.chg===1?"":"s")+" rolled or cancelled by the line"); } }
+    try{ if((DEC.items||[]).some(d=>lc(d.car||"")===lc(r.car)&&(d.pods||[]).some(q=>dest.includes(lc(q))))){ tr-=15; bad.push("declined this destination before"); hist=true; } }catch(e){}
+    S.track=Math.max(0,Math.min(100,tr)); if(!hist) S.noHist=true;
+    const score=Math.round(Object.keys(W).reduce((a,k)=>a+W[k]*(S[k]||0),0)/Object.keys(W).reduce((a,k)=>a+W[k],0)); return {r,score,S,good,bad}; }).sort((a,b)=>b.score-a.score||rateOf(a.r)-rateOf(b.r));
+  return {list:out,W,why:N.why,req:N.r}; }
+function smartRender(){ const box=$("smartBox"); if(!box) return; let R=null; try{ R=smartRank(); }catch(e){ R=null; } if(!R||!R.list.length){ box.innerHTML=""; return; } const top=R.list[0], sec=R.list[1], close=sec&&top.score-sec.score<=3, k=rowKey(top.r), on=OFFER.has(k);
+  box.innerHTML=`<div class="card" style="margin:10px 0;border-left:4px solid var(--accent)"><div class="toolbar" style="margin:0 0 6px"><h3 style="margin:0">Smart pick <span class="note">· rules and a score out of 100 · no AI</span></h3>${R.list.length>1?`<button class="mini${on?"":" ok"}" id="smTick">${on?"Suggested rate is ticked":"Tick the suggested rate"}</button>`:""}</div>
+    <p style="margin:0 0 6px">${close?`<b>Too close to call:</b> ${esc(top.r.car)} (${top.score}) and ${esc(sec.r.car)} (${sec.score}). ${esc(top.r.car)} has ${esc(top.good[0]||"the higher score")}; ${esc(sec.r.car)} has ${esc(sec.good[0]||"a close score")}. Choose by what matters to this customer.`:`<b>Suggested: ${esc(top.r.car)}</b> · score ${top.score} of 100${top.good.length?" · "+esc(top.good.slice(0,3).join(" · ")):""}${sec?`. Next: ${esc(sec.r.car)} (${sec.score})${sec.good.length?", "+esc(sec.good[0]):""}${sec.bad.length?", but "+esc(sec.bad[0]):""}.`:"."}`}</p>
+    ${R.why.length?`<p class="note" style="margin:0 0 6px">For this request: ${esc(R.why.join("; "))}.</p>`:""}
+    <details><summary class="note">Why · the score of each carrier</summary><div class="csTblW" style="margin-top:6px"><table class="csTbl"><thead><tr><th>Carrier</th><th class="n">Score</th>${Object.keys(R.W).map(w=>`<th class="n" title="weight ${R.W[w]}">${SM_LBL[w]} <span class="note">×${R.W[w]}</span></th>`).join("")}<th>For</th><th>Against</th></tr></thead><tbody>${R.list.slice(0,8).map((x,i)=>`<tr${i===0?' style="background:var(--accent-soft)"':""}><td><b>${esc(x.r.car)}</b>${termTag(x.r)}</td><td class="n"><b>${x.score}</b></td>${Object.keys(R.W).map(w=>`<td class="n">${x.S[w]==null?"—":x.S[w]}${w==="track"&&x.S.noHist?' <span class="note">no history</span>':""}</td>`).join("")}<td class="note">${esc(x.good.join(" · ")||"—")}</td><td class="note">${esc(x.bad.join(" · ")||"—")}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note" style="margin:6px 0 0">Each column is a mark out of 100; the score is their weighted average. Track record starts at 60 and moves with what the tool has recorded for the carrier: rate requests answered, documents on time, quotes won on this lane, bookings rolled or cancelled, destinations declined. A carrier with no record keeps 60. The suggestion never replaces the lowest-rate rule or the person: it is advice.</p></details></div>`;
+  const b=$("smTick"); if(b) b.onclick=()=>{ if(!OFFER.has(k)){ if(needAsk(top.r)&&!confirm(tbaMsg(top.r))) return; toggleOffer(top.r,true); } rerenderOptions(); }; }
+function rerenderOptions(){ if(lastOpt) renderOptions(lastOpt.kind,lastOpt.rows,lastOpt.ctx); try{ decLane(); }catch(e){} try{ smartRender(); }catch(e){} }
+function showOptions(kind,rows,ctx){ lastOpt={kind,rows,ctx}; renderOptions(kind,rows,ctx); try{ decLane(); }catch(e){} try{ smartRender(); }catch(e){} }
 ["sort","showExp","onlyPol","dpwTerm"].forEach(id=>$(id).addEventListener("change",rerenderOptions));
 ["exCar","tgt"].forEach(id=>$(id).addEventListener("input",()=>{ const k=OPT_PICK; rerenderOptions(); if(k&&!OPT_ROWS.some(r=>rowKey(r)===k)){ OPT_PICK=null; } renderAdvice(); }));
 $("q-eq").addEventListener("change",()=>{ const want=/RF/.test($("q-eq").value)?"rf":"dry"; if(want!==CARGO) setCargo(want); else { rerenderOptions(); if(quote.pick){ const rt=rateOf(quote.pick); if(rt!=null) $("q-buy").value=rt; fillExtras(quote.pick); buildQuote(); } } renderOffer(); });
