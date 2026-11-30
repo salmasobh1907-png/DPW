@@ -196,6 +196,7 @@ At the kickoff the prototype read carrier offers, compared rates and built an of
 **Request flow**
 
 - A request with mandatory fields missing stays pending and its clock stops until the requester completes the same request.
+- Reefer shipments: the handover asks whether a genset (G-set) is needed; when it is, the extra fee must be written.
 - Sales see the status of each request they sent: received, being priced, waiting for the carrier, offer sent.
 - When the Rates Hub holds a valid rate, one press prepares the offer. With a target rate the tool shows the room to the target, or says the target cannot be met and by how much.
 - Glossary in English and Arabic, a guided tour, and a backup file of everything the browser holds.
