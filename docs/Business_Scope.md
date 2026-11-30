@@ -47,7 +47,7 @@ Screens and their data: `TAB_MAP.csv`. Every data source and who owns it: `docs/
 | R7 | Audit trail | Who changed what and when: rates, quotes, handovers |
 | R8 | Sales self-service | Find a rate, send the offer, mark won or lost with the reason |
 | R9 | Handover to ops and carrier documents | Booking number, E-Quotation number, cut-offs, documents and escalation |
-| R11 | Request template | Sales, commercial and network offices send a rate request in fixed lines (customer, POL, POD, equipment, commodity, and the optional ones). The tool reads it by label; an incomplete request goes back to the requester with what is missing |
+| R11 | Request template | Sales, commercial and network offices send a rate request in fixed lines (customer, POL, POD, equipment, commodity, and the optional ones). Internal requests are made inside the tool, not in Outlook. An incomplete request goes back to the requester inside the tool, with what is missing |
 | R10 | Reports | Carrier scorecard, weekly report, hit ratio, lost reasons |
 
 The rule behind each screen is in `README.md`, section 6 (rules 1 to 51).
@@ -134,7 +134,7 @@ At the kickoff the prototype read carrier offers, compared rates and built an of
 
 - One Inbox for every email: each is a request with one number, an owner and a clock in working hours.
 - A request with several parts (FCL, LCL, EXW pickup, trucking, air) is answered part by part.
-- Request template for sales, commercial and network offices; an incomplete request goes back with what is missing.
+- Request form for sales and commercial, inside the tool; an incomplete request goes back inside the tool with what is missing.
 - Automatic reply outside working hours, with Egypt time and the weekend.
 - "My status" (available, break, mission, training, meeting, leave) and a buddy who gets the requests.
 - "My day": what needs each person now, from plain rules.
