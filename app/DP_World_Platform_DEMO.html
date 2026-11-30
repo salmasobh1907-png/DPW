@@ -1616,7 +1616,9 @@ function pickOption(r){
 }
 let lastOpt=null;
 // ---------- Smart pick: which carrier suits this lane and this request best. Plain rules and a score out of 100; every point is explained. No AI.
-const SM_W={price:40,transit:15,free:10,complete:10,valid:5,track:20}, SM_LBL={price:"Price",transit:"Transit time",free:"Free time",complete:"Rate is complete",valid:"Validity left",track:"Track record"};
+const SM_W={price:40,transit:15,free:10,complete:10,valid:5,service:10,track:20}, SM_LBL={price:"Price",transit:"Transit time",free:"Free time",complete:"Rate is complete",valid:"Validity left",service:"Service",track:"Track record"};
+// a service of the carrier, in the list of services, that calls both ports of the lane
+function smService(r){ try{ const car=lc(dictCar(r.car)), hit=n=>{ const a=lc(n), pl=lc(r.pol||""), pd=lc(r.pod||""); return [a.startsWith(pl)||pl.startsWith(a), a.startsWith(pd)||pd.startsWith(a)]; }; return DATA.services.find(sv=>String(sv.lines||"").split(/\s*,\s*/).some(x=>lc(dictCar(x.trim()))===car)&&(sv.all||sv.ports).some(p=>hit(p.name)[0])&&(sv.all||sv.ports).some(p=>hit(p.name)[1]))||null; }catch(e){ return null; } }
 function smFt(v){ const n=(String(v||"").match(/\d+/g)||[]).map(Number).filter(x=>x>0&&x<91); if(!n.length) return null; return /\+/.test(String(v))?n.reduce((a,b)=>a+b,0):Math.max(...n); }
 function smTrack(){ const C={}, g=c=>{ const k=String(c||"").trim(); return C[k]=C[k]||{asked:0,rep:0,docReq:0,docLate:0,won:0,lost:0,chg:0,lane:{}}; };
   try{ chaseAll().forEach(c=>{ const x=g(c.car); x.asked++; if(chaseState(c).rep) x.rep++; }); }catch(e){}
@@ -1635,6 +1637,7 @@ function smartRank(){ const V=(OPT_ROWS||[]).filter(r=>r.ok&&!r.tba&&!r.fut&&rat
     const f=smFt(r.ft); if(f!=null&&maxF){ S.free=Math.round(100*f/maxF); if(f===maxF&&fts.some(x=>x<maxF)) good.push("most free time: "+f+" days"); } else S.free=40;
     const ms=(r.miss||[]).filter(x=>x!=="validity"); S.complete=ms.length?40:100; if(ms.length) bad.push("still missing: "+ms.join(", "));
     const left=r.valid?Math.round((Date.parse(r.valid)-Date.parse(t))/864e5):null; S.valid=left==null?40:left>=14?100:left>=5?70:35; if(left!=null&&left<5) bad.push("rate ends in "+left+" day"+(left===1?"":"s"));
+    { const sv=smService(r), direct=!String(r.ts||"").trim(); S.service=sv&&direct?100:sv?80:direct?70:50; if(sv) good.push("its service "+sv.name+" calls both ports"); else if(!direct) bad.push("via "+r.ts); }
     const x=T[String(r.car).trim()]||null; let tr=60, hist=false;
     if(x){ if(x.asked){ hist=true; tr+=Math.round((x.rep/x.asked-.5)*40); if(x.rep===x.asked) good.push("answered "+x.rep+" of "+x.asked+" rate requests"); else if(x.rep/x.asked<.5) bad.push("answered only "+x.rep+" of "+x.asked+" rate requests"); }
       if(x.docReq){ hist=true; tr+=Math.round(((1-x.docLate/x.docReq)-.5)*20); if(x.docLate) bad.push("documents late on "+x.docLate+" of "+x.docReq+" bookings"); else good.push("documents on time on "+x.docReq+" booking"+(x.docReq===1?"":"s")); }
