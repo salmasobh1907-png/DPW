@@ -47,6 +47,7 @@ Screens and their data: `TAB_MAP.csv`. Every data source and who owns it: `docs/
 | R7 | Audit trail | Who changed what and when: rates, quotes, handovers |
 | R8 | Sales self-service | Find a rate, send the offer, mark won or lost with the reason |
 | R9 | Handover to ops and carrier documents | Booking number, E-Quotation number, cut-offs, documents and escalation |
+| R11 | Request template | Sales, commercial and network offices send a rate request in fixed lines (customer, POL, POD, equipment, commodity, and the optional ones). The tool reads it by label; an incomplete request goes back to the requester with what is missing |
 | R10 | Reports | Carrier scorecard, weekly report, hit ratio, lost reasons |
 
 The rule behind each screen is in `README.md`, section 6 (rules 1 to 51).
