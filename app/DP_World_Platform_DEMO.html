@@ -3889,13 +3889,23 @@ function csFilter(L){ return L.filter(c=>(CSV.box==="all"||c.mbx===CSV.box)&&(CS
 function csListHtml(){ const D=csLoad(), L=csFilter(csVisible(D.cases));
   return L.length?L.map(c=>`<button class="csRow${CSV.open===c.id?" on":""}" data-cs="${c.id}"><span class="csT"><b>${esc(c.subj)}</b><span class="note"><span class="qno">${esc(c.id)}</span> ${esc(c.from)}</span></span>
     <span class="csM"><span class="pill seen">${esc(csMbx(c.mbx).name)}</span>${c.direct?`<span class="pill new">Direct to ${esc(csName(c.direct))}</span>`:""}${csPill(c)}${csPartPill(c)}<span class="note">${esc(c.who?csName(c.who):"Not assigned")}${avTag(c.who,CSV.me)} · ${csWhen(c.recv)}</span></span></button>`).join(""):`<p class="note" style="padding:12px">No cases here.</p>`; }
+// Mailbox trail: who opened a request of the shared mailbox, who took it, who gave it back and why, with the SLA time left at that moment.
+// Shown only to the leads and the tool owner. Everyone else sees the normal case history.
+const CS_TRAIL={open:"opened it",took:"took it",ret:"returned it to the mailbox",ans:"answered it",asg:"was given it"};
+function csTrailSee(){ try{ return avLead(CSV.me)||CSV.me==="me"; }catch(e){ return false; } }
+function csTrail(c,type,why,who){ try{ c.seen=c.seen||[]; const now=Date.now(), w=who||CSV.me, last=c.seen[c.seen.length-1]; if(type==="open"&&last&&last.who===w&&last.type==="open"&&now-last.at<10*60*1000) return; const st=csState(c,now); c.seen.push({who:w,type,at:now,left:c.sub?null:Math.round(st.left),why:why||""}); }catch(e){} }
+function csTrailHtml(c){ if(!csTrailSee()) return ""; const T=c.seen||[]; if(!T.length) return `<details class="csLog"><summary>Mailbox trail <span class="note">· leads and the tool owner only</span></summary><p class="note">Nobody opened this request yet.</p></details>`;
+  const acted=w=>T.some(x=>x.who===w&&(x.type==="took"||x.type==="ans"||x.type==="asg")), left=[...new Set(T.filter(x=>x.type==="open"&&!acted(x.who)&&x.who!==c.who).map(x=>x.who))], ret=T.filter(x=>x.type==="ret");
+  return `<details class="csLog" open><summary>Mailbox trail · ${T.length} step${T.length>1?"s":""} <span class="note">· leads and the tool owner only</span></summary>
+    ${left.length||ret.length?`<p class="note" style="margin:6px 0"><b>${left.length?esc(left.map(csName).join(", "))+" opened it and did not take it.":""}</b> ${ret.length?"<b>Returned "+ret.length+" time"+(ret.length>1?"s":"")+".</b>":""}</p>`:""}
+    <ul>${T.map(x=>`<li><span class="note">${csWhen(x.at)}</span> <b>${esc(csName(x.who))}</b> ${CS_TRAIL[x.type]||x.type}${x.type==="open"&&!acted(x.who)&&x.who!==c.who?' <span class="pill open">did not take it</span>':""}${x.left!=null?` <span class="note">· SLA ${x.left<0?csDur(-x.left)+" over":csDur(x.left)+" left"}</span>`:""}${x.why?` · <i>${esc(x.why)}</i>`:""}</li>`).join("")}</ul></details>`; }
 function csDetHtml(c){ if(!c) return `<div class="card"><p class="note">Pick a case on the left to open it.</p></div>`;
   const s=csState(c), S=csSet(), mine=c.who===CSV.me, cat=CSV.cat||c.rt;
   const ppl=CS_PEOPLE.map(p=>`<option value="${p.id}"${c.who===p.id?" selected":""}>${esc(p.name)}</option>`).join("");
   return `<div class="card csDet"><div class="csSh"><h3>${esc(c.subj)}</h3>${csPill(c)}</div>
    <div class="csMeta"><span><b>Request no.</b> ${esc(c.id)}</span><span><b>Routed to</b> ${esc(csMbx(c.mbx).name)} <span class="note">· ${esc(c.why||"moved by hand")}</span></span>${c.direct?`<span><b>Came in</b> direct to ${esc(csMail(c.direct))} <span class="note">· pulled in and assigned to ${esc(csName(c.direct))}</span></span>`:""}<span><b>From</b> ${esc(c.from)}</span><span><b>Request type</b> ${esc(CS_CAT[c.rt])}</span>
    <span><b>Arrived</b> ${csWhen(c.recv)}${s.late?` <span class="pill open">after hours · clock starts ${String(S.start).padStart(2,"0")}:00</span>${c.ack?' <span class="pill seen">automatic reply sent</span>':""}`:""}</span><span><b>SLA</b> ${csSla(c.mbx)} working h · due ${csWhen(s.due)}</span>
-   ${c.ab?`<span><b>Assigned by</b> ${esc(c.ab)}</span>`:""}<span><b>Assigned to</b> <select id="csWho"><option value="">Not assigned</option>${ppl}</select>${!c.who?` <button class="mini ok" id="csTake">Take it</button>`:""}</span></div>
+   ${c.ab?`<span><b>Assigned by</b> ${esc(c.ab)}</span>`:""}<span><b>Assigned to</b> <select id="csWho"><option value="">Not assigned</option>${ppl}</select>${!c.who?` <button class="mini ok" id="csTake">Take it</button>`:""}${mine&&!c.sub?` <button class="mini" id="csRet" title="Give it back so someone else can take it. A reason is needed.">Return it to the mailbox</button>`:""}</span></div>
    ${csIbxBlock(c)}
    <div class="csMsgs">${c.msgs.map(m=>`<div class="csMsg ${m.dir}"><div class="note">${m.auto?"<b>Automatic reply</b> · outside working hours · demo: shown here, nothing is sent":m.dir==="in"?esc(m.by):"Sent by "+esc(csName(m.by))+" · to "+esc(CS_CAT[m.cat]||"")}${m.submit?" · <b>submitted</b>":""} · ${csWhen(m.at)}</div><div class="csTx">${esc(m.text).replace(/\n/g,"<br>")}</div></div>`).join("")}</div>
    ${c.sub?`<p class="note">Clock stopped at ${csWhen(c.sub)} when ${esc(csName(c.subBy))} sent the reply and pressed Submit. Time used: ${csDur(s.used)} of ${csSla(c.mbx)}h.</p>`:""}
@@ -3906,7 +3916,8 @@ function csDetHtml(c){ if(!c) return `<div class="card"><p class="note">Pick a c
    ${csPOpen(c).length?`<div class="csPAns"><span class="note">This email answers:</span>${csPOpen(c).map((p,i)=>`<label class="csCk"><input type="checkbox" data-pa="${p.k}"${i===0?" checked":""}> ${CS_PART[p.k]}</label>`).join("")}<span class="note bad-t" id="csPErr" aria-live="polite"></span></div>`:""}
    <div class="csBtns"><button class="mini" id="csSend">Send only</button>${c.sub?"":`<button class="btn primary" id="csSub">${csPOpen(c).length?"Send and mark answered":"Send and submit"}</button>`}${!mine&&c.who?`<span class="note">This case is ${esc(csName(c.who))}'s. Reassign it above, or your email counts for you and the case stays with them.</span>`:""}</div>
    <p class="note" style="margin:6px 0 0">Send only = asking the line or ops, the clock keeps running. Send and submit = the answer, the clock stops.</p></div>
-   <details class="csLog"><summary>Case history</summary><ul>${c.log.map(([t,w])=>`<li><span class="note">${csWhen(t)}</span> ${esc(w)}</li>`).join("")}</ul></details></div>`; }
+   <details class="csLog"><summary>Case history</summary><ul>${c.log.map(([t,w])=>`<li><span class="note">${csWhen(t)}</span> ${esc(w)}</li>`).join("")}</ul></details>
+   ${csTrailHtml(c)}</div>`; }
 function csSendMsg(c,submit){ let txt=($("csTxt")||{}).value||"", cat=($("csCat")||{}).value||c.rt, now=Date.now();
   const me=CSV.me, P=csP(c); let ans=[], rest=[];
   if(submit&&P&&P.some(p=>p.st==="open")){ const ch=[...document.querySelectorAll("#csDet [data-pa]:checked")].map(x=>x.dataset.pa); if(!ch.length){ const e=$("csPErr"); if(e) e.textContent="Tick the part this email answers."; return; }
@@ -3914,7 +3925,7 @@ function csSendMsg(c,submit){ let txt=($("csTxt")||{}).value||"", cat=($("csCat"
   if(!c.who){ c.who=me; c.status="assigned"; c.log.push([now,"Assigned to "+csName(me)]); }
   const stop=!!submit&&!rest.length;
   c.msgs.push({dir:"out",cat,by:me,at:now,text:txt||"(email sent)",submit:stop}); c.log.push([now,"Email to "+CS_CAT[cat]+" sent by "+csName(me)+(ans.length?" · answered: "+csPNames(ans):"")+(rest.length?" · still open: "+csPNames(rest)+" · clock keeps running":stop?" and submitted · clock stopped":"")]);
-  if(stop){ c.sub=now; c.subBy=me; c.status="submitted"; } CSV.cat=null; csStore(); csRender(); }
+  if(stop){ csTrail(c,"ans"); c.sub=now; c.subBy=me; c.status="submitted"; } CSV.cat=null; csStore(); csRender(); }
 function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIbx(); csAckAll(); const D=csLoad(), ALL=D.cases, L=csVisible(ALL), now=Date.now(), S=csSet(), acc=csAcc(CSV.me);
   if(CSV.box!=="all"&&!acc.includes(CSV.box)) CSV.box="all"; if(CSV.open&&!L.some(c=>c.id===CSV.open)) CSV.open=null;
   const boxes=[["all",acc.length>1?"All my mailboxes":"My mailbox",L.filter(c=>!c.sub).length],...CS_MBX.filter(m=>acc.includes(m.id)).map(m=>[m.id,m.name,L.filter(c=>c.mbx===m.id&&!c.sub).length])];
@@ -3957,9 +3968,11 @@ function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIb
   $("csGo").onclick=()=>ibxLoad(); $("csOffl").onclick=()=>ibxUse(IBX_OFFLINE,"offline"); csWireChase(p); avWire(p,renderCases);
   csWireDet(); }
 function csWireList(root){ root.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{ CSV.open=b.dataset.cs; CSV.cat=null; renderCases(); }); }
-function csWireDet(){ const c=csLoad().cases.find(x=>x.id===CSV.open); if(!c) return;
-  const w=$("csWho"); if(w) w.onchange=()=>{ const was=c.who; c.who=w.value||null; c.ab=c.who?"By hand ("+csName(CSV.me)+")":""; c.status=c.sub?"submitted":(c.who?"assigned":"new"); c.log.push([Date.now(),(c.who?(was?"Reassigned from "+csName(was)+" to ":"Assigned to ")+csName(c.who):"Unassigned")+" by "+csName(CSV.me)+(c.who?" · now counts in "+csName(c.who)+"'s KPIs":"")]); csStore(); renderCases(); };
-  if($("csTake")) $("csTake").onclick=()=>{ c.who=CSV.me; c.ab="Taken by "+csName(CSV.me); c.status="assigned"; c.log.push([Date.now(),"Taken by "+csName(CSV.me)]); csStore(); renderCases(); };
+function csWireDet(){ const c=csLoad().cases.find(x=>x.id===CSV.open); if(!c){ CSV.seenId=null; return; }
+  if(CSV.seenId!==c.id+"|"+CSV.me){ CSV.seenId=c.id+"|"+CSV.me; if(!c.sub){ csTrail(c,"open"); csStore(); } }
+  if($("csRet")) $("csRet").onclick=()=>{ const why=(window.prompt("Why do you return this request to the mailbox? The reason is kept.","")||"").trim(); if(!why) return; const st=csState(c,Date.now()), t0=Date.now(); csTrail(c,"ret",why); c.who=null; c.ab=""; c.status="new"; c.log.push([t0,"Returned to the mailbox by "+csName(CSV.me)+": "+why+" · SLA "+(st.left<0?csDur(-st.left)+" over":csDur(st.left)+" left")]); csStore(); renderCases(); };
+  const w=$("csWho"); if(w) w.onchange=()=>{ const was=c.who; c.who=w.value||null; if(c.who) csTrail(c,c.who===CSV.me?"took":"asg",c.who===CSV.me?"":"by "+csName(CSV.me),c.who); c.ab=c.who?"By hand ("+csName(CSV.me)+")":""; c.status=c.sub?"submitted":(c.who?"assigned":"new"); c.log.push([Date.now(),(c.who?(was?"Reassigned from "+csName(was)+" to ":"Assigned to ")+csName(c.who):"Unassigned")+" by "+csName(CSV.me)+(c.who?" · now counts in "+csName(c.who)+"'s KPIs":"")]); csStore(); renderCases(); };
+  if($("csTake")) $("csTake").onclick=()=>{ csTrail(c,"took"); c.who=CSV.me; c.ab="Taken by "+csName(CSV.me); c.status="assigned"; c.log.push([Date.now(),"Taken by "+csName(CSV.me)]); csStore(); renderCases(); };
   if($("csCat")) $("csCat").onchange=()=>{ CSV.cat=$("csCat").value; };
   { const tp=$("csTpl"), tx=$("csTxt"), put=()=>{ if(tp&&tp.value&&tx){ tx.value=csTplText(c,tp.value,CSV.tl==="ar"?"ar":"en"); tx.rows=9; } };
     if(tp) tp.onchange=put; document.querySelectorAll("#csDet [data-tl]").forEach(b=>b.onclick=()=>{ CSV.tl=b.dataset.tl; document.querySelectorAll("#csDet [data-tl]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); put(); }); }

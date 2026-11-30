@@ -141,6 +141,7 @@ At the kickoff the prototype read carrier offers, compared rates and built an of
 - "My status" (available, break, mission, training, meeting, leave) and a buddy who gets the requests.
 - "My day": what needs each person now, from plain rules.
 - One search box: requests, quotes, lanes, customers, glossary.
+- Mailbox trail, for the leads only: who opened a request, who took it, who returned it and why, with the SLA time left at each step.
 
 **Pricing and the offer**
 
