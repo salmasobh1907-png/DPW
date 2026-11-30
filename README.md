@@ -97,7 +97,6 @@ Full table, one row per sub-screen: `TAB_MAP.csv`. Summary:
 | `extraRates` | A carrier offer is added from email or file | `car, pol, pod, r20, r40, rf20, rf40, cur, valid, tt, ts, thc20, thc40, thccur, ft, ct, cmt` |
 | `feedback` | Sales report what the customer said | `dir, pol, pod, type, price, eq, customer, text, status, reply, created` |
 | `declines` | A carrier says it cannot serve a lane | `car, pods, reason, date, subject, by` |
-| `plog` | Pricing asks a carrier or colleague for something | `type, q, cust, lane, who, src, asked, answered, note` |
 | `truckRates` | A trucking rate is added | `from, port, vendor, r20, r40, cur, valid, by, created` |
 | `edits` | A rate or request is fixed in the tool, or a carrier suspended | `kind (rate / req / susp), act, key, orig, set, why, until, by, created` |
 | `config` | Source file settings | `export_path, import_path, status` |
