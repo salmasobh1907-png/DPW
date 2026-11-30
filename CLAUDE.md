@@ -31,7 +31,7 @@ The next step with IT is in `docs/IT_Needs_Map.html`.
 - A rate **with no validity date goes into the Rates Hub as TBA** (highlighted); **picking it for a quotation shows a warning** that the carrier has not confirmed the validity, it is never the lowest rate, and sales do not see it, until the carrier confirms the validity, or says the rate is for this request only (then it is a spot/special row). Anything else missing (transit, THC, free time) is handled the same way: TBA, highlighted, a warning when it is picked, a ready draft to the carrier; the carrier's answer completes the same row.
 - A **spot** rate (only if the carrier says "spot") is valid **for that sailing only**, not to month end.
 - **Jebel Ali: Sea Glory, LATT and Cordelia are suspended.** A suspended carrier is not shown as an option on that lane until the carrier sends an update or announcement that the service works again.
-- **Sokhna has two terminals** (DP World's and another one). Rates must show the terminal; **DP World terminal rates come first**; flag a rate from the other terminal so sales do not quote it by mistake.
+- **Sokhna has two terminals** (DP World Sokhna and RSCT). Rates must show the terminal. A rate that loads at RSCT carries a red "RSCT terminal" label **for information only** (Salma's decision, 30 Nov 2026): it is listed and quoted like any other rate, with no reordering and no warning. Both terminals are used.
 - Ocean rates are per container and exclude local charges. Truck rates are per truck (~25 t), subject to daily border passes.
 
 ### Profit (margin)

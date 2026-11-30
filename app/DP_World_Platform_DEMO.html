@@ -391,6 +391,7 @@ body:not(.notes-on) .xp{display:none!important}
 .adv{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;line-height:1.5}
 .adv>b{display:block;margin-bottom:4px}
 .adv>div+div{margin-top:5px}
+.tagr{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;margin-left:6px;vertical-align:1px;background:var(--bad-soft);color:var(--bad)}
 .tago{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;margin-left:6px;vertical-align:1px;background:var(--warn-soft);color:var(--warn)}
 .hint{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:400}
 .vbar{display:block;height:6px;border-radius:3px;background:var(--line-2);margin-top:5px;overflow:hidden}.vbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
@@ -1525,7 +1526,7 @@ function termOf(r){ if(!r||String(r.pol||"")!=="Sokhna") return ""; if(r.term) r
 function termName(r){ if(!r||!r.pol||String(r.pol)==="Sokhna") return ""; return tmOf(r.car,String(r.pol)); }
 function termTxt(r){ const t=termOf(r); if(!t){ const n=termName(r); return n?n+" terminal":""; } return t==="DP World"?"DP World terminal":"RSCT terminal"; }
 function polTxt(r){ const t=termTxt(r); return String(r.pol||"")+(t?" ("+t+")":""); }
-function termTag(r){ const t=termOf(r); if(!t){ const n=termName(r); return n?'<span class="pill seen">'+esc(n)+' terminal</span>':""; } return t==="DP World"?'<span class="tagt">DP World terminal</span>':'<span class="tago">RSCT terminal</span>'; }
+function termTag(r){ const t=termOf(r); if(!t){ const n=termName(r); return n?'<span class="pill seen">'+esc(n)+' terminal</span>':""; } return t==="DP World"?'<span class="tagt">DP World terminal</span>':'<span class="tagr" title="For information: this carrier loads at RSCT, the other terminal of Sokhna">RSCT terminal</span>'; }
 let OPT_ROWS=[], OPT_KIND="exp", OPT_PICK=null;
 function rowKey(r){ return [r.car,r.pol,r.pod,r.r20,r.r40,r.valid].join("|"); }
 // what a rate still needs from the carrier (same list as the Rates Hub marks TBA)
@@ -1546,7 +1547,7 @@ function renderOptions(kind,rows,ctx){
   const ALLR=rows.filter(flt); let R=ALLR; const polOnly=kind==="exp"&&$("onlyPol").checked; if(polOnly) R=R.filter(r=>r.pol===$("from").value); { const hasT=kind==="exp"&&rows.some(r=>termOf(r)); $("dpwTermWrap").hidden=!hasT; if(hasT&&$("dpwTerm").checked) R=R.filter(r=>termOf(r)!=="Other"); }
   const showExp=$("showExp").checked, nOk=R.filter(r=>r.ok).length;
   const tbaMsg=r=>r.tba?"This rate has no validity date. We are still waiting for the carrier to confirm the validity."+(r.miss&&r.miss.length>1?"\nAlso missing: "+r.miss.filter(x=>x!=="validity").join(", ")+".":"")+"\n\nUse it in the quotation anyway? Say in the offer that the validity is to be confirmed.":"This rate is still missing: "+(r.miss||[]).join(", ")+". We are waiting for the carrier.\n\nUse it in the quotation anyway? Say in the offer what is to be confirmed.", needAsk=r=>!!(r&&(r.tba||(r.ok&&r.miss&&r.miss.length)));
-  const S=sortRows(R).filter(r=>r.ok||(isPricing()&&r.tba)||showExp).map((r,i)=>[r,i]).sort((a,b)=>((termOf(a[0])==="Other")-(termOf(b[0])==="Other"))||a[1]-b[1]).map(x=>x[0]); OPT_ROWS=S; try{ nmRender(kind,ALLR); }catch(e){}
+  const S=sortRows(R).filter(r=>r.ok||(isPricing()&&r.tba)||showExp); OPT_ROWS=S; try{ nmRender(kind,ALLR); }catch(e){}
   if(!S.length){
     const oth=polOnly?ALLR.filter(r=>r.ok&&r.pol!==$("from").value):[];
     if(oth.length){ const byP=new Map(); oth.forEach(r=>{ const v=rateOf(r); const o=byP.get(r.pol)||{pol:r.pol,n:0,min:null,car:""}; o.n++; if(v!=null&&(o.min==null||v<o.min)){ o.min=v; o.car=r.car; } byP.set(r.pol,o); });
@@ -4026,7 +4027,7 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
       <div class="csTblW" style="margin-top:8px"><table class="csTbl"><thead><tr><th>Carrier</th><th>Sends</th><th>Reference</th><th>Price holds for</th><th>Usually missing</th><th>Note</th><th></th></tr></thead><tbody>${K.map(k=>`<tr><td><b>${esc(k)}</b></td><td>${esc(CP_FMT[P[k].fmt]||"")}</td><td>${esc(P[k].ref||"—")}</td><td>${esc(CP_VAL[P[k].val]||"")}</td><td>${esc(P[k].gaps||"—")}</td><td class="note">${esc(P[k].note||"")}</td><td><button class="mini bad" data-cpx="${esc(k)}">Remove</button></td></tr>`).join("")||'<tr><td colspan="7" class="note">No carrier yet.</td></tr>'}</tbody></table></div></details>`; })()}
    ${(()=>{ const M=tmLoad().map, ports=[...new Set(EG_TERM.map(x=>x[0]))];
      return `<details class="csLog" style="margin-top:12px"${RBV.tm?" open":""} id="rbTermD"><summary>Terminals in Egypt · ${EG_TERM.length} terminals · ${M.length} carrier${M.length===1?"":"s"} placed <span class="note">· which terminal each port has, who runs it, and where each carrier loads</span></summary>
-      <p class="note" style="margin:8px 0">THC and free time can differ between two terminals of the same port. Place a carrier on its terminal once: its rates from that port then show the terminal. In Sokhna, DP World terminal rates come first and a rate from the other terminal is flagged.</p>
+      <p class="note" style="margin:8px 0">THC and free time can differ between two terminals of the same port. Place a carrier on its terminal once: its rates from that port then show the terminal. In Sokhna a rate that loads at RSCT carries a red "RSCT terminal" label, for information; it is listed and quoted like any other rate.</p>
       <div class="qact"><input type="text" id="tmCar" list="rbCars" placeholder="Carrier" style="max-width:170px"><select id="tmPT" style="width:auto">${EG_TERM.map((x,i)=>`<option value="${i}">${esc(x[0])} · ${esc(x[1])}</option>`).join("")}</select><button class="mini ok" id="tmAdd">Place the carrier</button></div>
       ${(()=>{ const S=termSugg().filter(g=>g.st!=="placed"); return S.length?`<div class="list" style="margin-top:8px"><b style="font-size:12.5px">Suggested from the carrier emails · ${S.length}</b>${S.map(g=>`<div class="qal ${g.st==="differs"?"warn":"fu"}"><span><i class="sev"></i><b>${esc(g.car)}</b> · ${esc(g.port)} · ${esc(g.term)}<br><small>named in ${g.n} email${g.n===1?"":"s"}${g.last?" · last "+esc(fmtDate(g.last.slice(0,10))):""}${g.st==="differs"?" · placed on "+esc(g.was)+" now":""} · ${g.conf}</small></span><button class="mini ok" data-tmsug="${esc(g.car+"|"+g.port+"|"+g.term+"|"+g.conf)}">Place it</button></div>`).join("")}</div>`:""; })()}
       <details style="margin-top:6px"><summary class="note">Or paste the whole table from Excel</summary><textarea id="tmTxt" rows="3" placeholder="Paste with the header row: Port, Terminal, Carrier, Confidence" style="width:100%;margin-top:6px"></textarea><div class="qact" style="margin-top:6px"><button class="mini ok" id="tmPaste">Load the table</button><button class="mini" id="tmClear">Empty the table</button><span class="note" id="tmMsg"></span></div><p class="note" style="margin-top:4px">A row marked Low or TBD is kept in the list but does not label a rate until it is confirmed.</p></details>
@@ -4861,7 +4862,6 @@ function preChecks(){
     else if(days<=3) warn(`The ${car} rate ends ${days===0?"today":days===1?"tomorrow":"in "+days+" days"} (${fmtDate(pv)}). Ask for an extension if the booking may come later.`);
     const qv=$("q-val").value; if(qv&&qv>pv) stop(`Quote says valid until ${fmtDate(qv)}, but the carrier rate ends ${fmtDate(pv)}. Use the carrier date.`);
     if(P.cur&&String(P.cur).toUpperCase()!=="USD") stop(`This rate is in ${P.cur}, but the email says USD.`);
-    if(termOf(P)==="Other"){ const dw=(OPT_ROWS||[]).filter(r=>r.ok&&termOf(r)==="DP World"&&rateOf(r)!=null).sort((a,b)=>rateOf(a)-rateOf(b))[0]; warn(`${esc(P.car)} loads at RSCT (Red Sea Container Terminals), not DP World Sokhna.${dw?` Best DP World terminal option: ${esc(dw.car)} USD ${money(rateOf(dw))}.`:" No DP World terminal rate on this lane."}`); }
     if(P.xr) warn("Rate from a carrier email, not in the Rates Hub yet. Make sure the offer is still open.");
     else { const m=String(P.cmt||"").match(NONSTD_HINT); if(m) warn(`Carrier note says “${m[0]}”: make sure this is a standard rate.`); }
     const rb=rateOf(P); if(pr&&isFinite(buy)&&rb!=null&&Math.abs(buy-rb)>=1) warn(`Buy rate typed USD ${money(buy)}, but the Rates Hub has USD ${money(rb)} for ${car}.`);
