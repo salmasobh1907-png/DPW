@@ -12,7 +12,7 @@ Sales read and use the available rates themselves, so routine requests no longer
 What "done" looks like:
 
 - A carrier offer that arrives by email becomes Rates Hub rows without retyping.
-- A sales person finds a valid selling rate for a lane in under a minute, and never sees a buying rate.
+- A sales person finds a valid selling rate for a lane in under a minute, and sends it to the customer.
 - Every request and every quote has one reference number, an owner and a time.
 
 ## 2. Current workflow
@@ -39,7 +39,7 @@ Screens and their data: `TAB_MAP.csv`. Every data source and who owns it: `docs/
 | # | Requirement | Detail |
 |---|---|---|
 | R1 | One web application inside DP World | Company sign-in; no data outside DP World |
-| R2 | Roles | Pricing, Sales, Leads, Ops, Network. Sales never see buying rates |
+| R2 | Roles | Pricing, Sales, Leads, Ops, Network. Sales work with selling rates (what goes to the customer); buying rates and profit are for pricing and ops |
 | R3 | Read the pricing mailboxes | Read only, named shared mailboxes. The tool never sends an email: it opens a draft and a person sends |
 | R4 | Carrier offer to Rates Hub rows | From email text, Excel and PDF |
 | R5 | One reference number | Per request and per quote, kept from the first email to the booking |
