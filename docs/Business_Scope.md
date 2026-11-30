@@ -126,7 +126,67 @@ Other requirements:
 2. **Hosting, sign-in and data store**: `docs/IT_Needs_Map.html`.
 3. **Three libraries** (pdf.js, SheetJS, jsPDF) to be hosted inside DP World.
 
-## 8. What IT receives with this document
+## 8. What the prototype does now, beyond what was shown at the kickoff
+
+At the kickoff the prototype read carrier offers, compared rates and built an offer. It now covers the work from the request to the documents after sailing. Each item works in the prototype with dummy data; the rule for each is in `README.md`, section 6.
+
+**Requests and the Inbox**
+
+- One Inbox for every email: each is a request with one number, an owner and a clock in working hours.
+- A request with several parts (FCL, LCL, EXW pickup, trucking, air) is answered part by part.
+- Request template for sales, commercial and network offices; an incomplete request goes back with what is missing.
+- Automatic reply outside working hours, with Egypt time and the weekend.
+- "My status" (available, break, mission, training, meeting, leave) and a buddy who gets the requests.
+- "My day": what needs each person now, from plain rules.
+- One search box: requests, quotes, lanes, customers, glossary.
+
+**Pricing and the offer**
+
+- Rates & offer in three steps: the rates, buy + profit = sell, the email.
+- No fixed profit: suggested from the gap to the other carriers; an offer is not sent with no profit typed.
+- A lane with no valid rate: nearest ports with rates, and the request to the carriers.
+- Next month's rates not published yet: the reply for the requester and a reminder.
+- Rate validity checked against the vessel sailing date.
+- Re-quote from an old quote; lost quotes with the reason and the competitor price.
+- LCL per W/M from the NVOCCs that do LCL; free time calculator; email templates in English and Arabic.
+
+**Rates Hub**
+
+- The tool's own rate table: add, edit, remove, each with a reason and a log.
+- Carrier offers load into it: same lane updates the row, a new lane adds one.
+- Missing items (validity, transit, THC, free time) show TBA, with a draft to the carrier; the answer completes the row; a warning shows before such a rate is quoted.
+- Old price against new price before saving; changes of more than 20% ask first; undo of the last load.
+- Many rows pasted from Excel in one go, checked before loading.
+- "Needs you": live counts of what must be fixed or renewed; one renewal email per carrier.
+- Suspended carriers come back only on the carrier's announcement.
+
+**Booking, handover and operations**
+
+- Handover to ops in the team's table: booking number, E-Quotation number, buying and selling, scope.
+- Cut-offs from the booking confirmation, with a warning when one passes.
+- One email to the shipper: booking confirmation, cut-offs and the request for the SD.
+- Ops accept or send back; ops tick "shipment created"; ops add a booking they made directly.
+- Import handover.
+
+**Carrier documents**
+
+- Per booking: who to ask at the carrier for each document, and who to escalate to when it is late.
+- After sailing: scanned B/L and invoices, payment proof, then the telex release.
+- A booking amended, rolled or cancelled by the line: the shipper and the requester are told.
+- Carrier contacts by department, learned from the carrier's emails.
+
+**Customers and management**
+
+- Customer card and key-account profiles (agreed lanes, tenders, committed volume).
+- Carrier scorecard, weekly report, hit ratio and lost reasons.
+- Change log: who did what and when.
+
+**Help**
+
+- Task guide: 15 tasks of the job step by step, with the role and the screen for each step.
+- Glossary in English and Arabic, a guided tour, and a backup file of everything the browser holds.
+
+## 9. What IT receives with this document
 
 | File | What it is |
 |---|---|
