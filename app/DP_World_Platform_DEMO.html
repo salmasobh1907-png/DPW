@@ -348,6 +348,22 @@ button.kpi{cursor:pointer} button.kpi:hover{border-color:var(--accent)}
 .askPanel .card{border:none;box-shadow:none;margin:0;padding:12px 14px}
 .askPanel .card>h4{display:none}
 @media(max-width:560px){.askFab{bottom:78px;right:14px}.askPanel{bottom:140px;right:10px;left:10px;width:auto}}
+/* Welcome / sign-in screen — shown when the tool opens; in production this is the Entra ID single sign-on */
+.welcomeOv{position:fixed;inset:0;z-index:70;background:linear-gradient(160deg,#0b1b2e,#0d2744);display:flex;align-items:center;justify-content:center;padding:24px}
+.welcomeOv[hidden]{display:none}
+.welcomeCard{width:min(520px,100%);background:var(--surface);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:34px 34px 28px;text-align:center}
+.welcomeCard .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+.welcomeCard .brand svg{width:34px;height:34px}
+.welcomeCard h2{margin:0 0 6px;font:800 24px/1.15 Archivo,Inter,system-ui,sans-serif;color:var(--ink)}
+.welcomeCard .sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+.welcomeCard .signin{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.welcomeCard .signin button{flex:1;min-width:180px;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;text-align:left;display:flex;gap:12px;align-items:flex-start}
+.welcomeCard .signin button:hover{border-color:var(--accent);background:var(--accent-soft,#eef4ff)}
+.welcomeCard .signin b{display:block;font:700 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink)}
+.welcomeCard .signin span{font-size:12px;color:var(--muted)}
+.welcomeCard .signin .ri{width:30px;height:30px;flex:none;color:var(--accent)}
+.welcomeCard .entra{margin:20px 0 0;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.welcomeCard .ddnote{margin:10px 0 0;font-size:11.5px;color:var(--faint)}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(10,20,40,.18);z-index:40;display:flex;flex-direction:column;padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px)}
 .drawer header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
 .drawer header h2{margin:0;font-size:15.5px;font-weight:650}
@@ -505,6 +521,20 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
 </style>
 </head>
 <body>
+<div class="welcomeOv" id="welcomeOv" role="dialog" aria-modal="true" aria-label="Sign in">
+  <div class="welcomeCard">
+    <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0d1b33"/><path d="M14 30c6-14 14-14 20 0" stroke="#5ce1e6" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b style="font:800 18px Archivo,Inter,sans-serif;color:var(--ink)">DP World · Freight Platform</b></div>
+    <h2>Welcome</h2>
+    <p class="sub">Ocean Freight Pricing · Egypt — choose how to sign in for this demo.</p>
+    <div class="signin">
+      <button type="button" id="wi-pricing"><svg class="ri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5m5 14V9m5 10V7m5 12V11"/></svg><span><b>Pricing</b><span>Rates, profit, the Rates Hub and reports. Sees buying rates.</span></span></button>
+      <button type="button" id="wi-sales"><svg class="ri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h12"/></svg><span><b>Sales</b><span>Find a valid selling rate and send it. Never sees buying rates.</span></span></button>
+    </div>
+    <p class="entra">In DP World this screen is the <b>Entra ID single sign-on</b>; your role comes from your security group, not a choice.</p>
+    <p class="ddnote">Prototype with dummy data only. Concept, process design and prototype: Salma Ismail (Sobh), 2026.</p>
+  </div>
+</div>
+
 <div class="demoBar" role="note">DEMO · <b>All carriers, customers, people and rates on this page are dummy data</b> · no DP World figures · <label>Sales view as <select id="demoSP" aria-label="Sales person for the Sales view"></select></label></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
@@ -1457,6 +1487,14 @@ function svcListRender(){ svcMerge(); const n=DATA.services.length-SVC_BASE;
   $("svcClear").onclick=()=>{ try{ localStorage.removeItem(SVC_K); }catch(e){} svcListRender(); }; }
 try{ svcListRender(); }catch(e){}   // at start-up the dictionary is not ready yet
 window.addEventListener("load",()=>{ try{ svcListRender(); }catch(e){} });
+
+// Welcome / sign-in screen: show on open; buttons set the role (in production this is Entra ID SSO)
+(function welcome(){ const ov=document.getElementById("welcomeOv"); if(!ov) return;
+  function enter(r){ try{ setRole(r); }catch(e){} ov.hidden=true; }
+  const pB=document.getElementById("wi-pricing"), sB=document.getElementById("wi-sales");
+  if(pB) pB.addEventListener("click",()=>enter("pricing"));
+  if(sB) sB.addEventListener("click",()=>enter("sales"));
+})();
 
 // Floating "Ask the guide" help widget
 function askPanelOpen(on){ const P=document.getElementById("askPanel"), F=document.getElementById("askFab"); if(!P||!F) return;
