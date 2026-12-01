@@ -3409,6 +3409,7 @@ function mdSales(){ const sp=DEMO_SP, t=todayISO(), I=[], Q=QT.items.filter(q=>q
     if(quiet.length) I.push({sev:"ok",txt:`<b>No request for 60 days or more from:</b> ${quiet.map(([c,d])=>esc(c)+" (last "+esc(fmtDate(d))+")").join(", ")}. Worth a call.`}); }catch(e){}
   return mdCard("My day · "+esc(sp),`${Q.filter(q=>effStatus(q)==="pending").length} open quotes · ${Q.filter(q=>q.status==="won").length} won`,I); }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-md]"); if(!b) return; const a=b.dataset.md, i=a.indexOf(":"), k=i<0?a:a.slice(0,i), v=i<0?"":a.slice(i+1);
+  { const ap=document.getElementById("askPanel"); if(ap&&!ap.hidden&&b.closest("#askPanel")){ ap.hidden=true; const f=document.getElementById("askFab"); if(f) f.setAttribute("aria-expanded","false"); } }
   try{ if(k==="gloss"){ GLV.q=""; openTab("info"); renderGloss(); const el=$("gl-"+v.replace(/[^A-Za-z]/g,"")); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1800); } return; }
     if(k==="cust"){ ccOpen(v); return; } if(k==="tab") openTab(v);
     else if(k==="quote"){ openTab("q"); const qq=qById(v); if(qq){ QT.open=v; try{ $("qfStatus").value="all"; $("qfMonth").value=qq.month; }catch(e){} Promise.resolve(renderQ()).then(()=>{ const el=$("qr-"+v); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); } }); } }
