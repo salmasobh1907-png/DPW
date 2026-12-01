@@ -3,3 +3,4 @@
 proof/real/
 proof/**/backtest_result.csv
 proof/**/reconcile_result.csv
+__pycache__/
