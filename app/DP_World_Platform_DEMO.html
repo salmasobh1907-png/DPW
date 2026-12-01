@@ -2883,8 +2883,7 @@ async function ibxSendSales(){ const e=IBX.req, b=$("of-gm"), msg=$("of-msg"); i
   await ibxLogFromReq(e,who,M); ibxMarkDone(e.id);
   if(sent){ msg.textContent=`Sent to ${who} at ${IBX_SALES}, as a reply in the same email thread. Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.textContent="Sent ✓"; setTimeout(()=>{ try{ IBX.ck=true; ibxLoad(true); }catch(x){} },4000); }
   else { let ok=false; try{ await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]); ok=true; }catch(x){}
-    window.open("https://mail.google.com/mail/?authuser="+encodeURIComponent(IBX_PRICING)+"&view=cm&fs=1&to="+encodeURIComponent(IBX_SALES)+"&su="+encodeURIComponent(subj),"_blank","noopener");
-    msg.textContent=(code==="offline"?"Offline copy: ":"Gmail could not send from the page ("+code+"). ")+(ok?"The quote table is copied: in the Gmail window press Ctrl+V, then Send.":"Use Copy for Outlook, then paste in Gmail.")+` Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.disabled=false; b.textContent="Send offer to "+who.split(" ")[0]+" (sales)"; }
+    msg.textContent=(code==="offline"?"Offline copy: ":"Gmail could not send from the page ("+code+"). ")+(ok?"The quote table is copied. Open your mailbox yourself, start a reply to "+who.split(" ")[0]+", paste it and send — the tool does not open your email.":"Use Copy for Outlook, then paste it into a mail you open yourself.")+` Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.disabled=false; b.textContent="Send offer to "+who.split(" ")[0]+" (sales)"; }
 }
 
 // ================= DEMO: sales person persona, sales person report =================
@@ -2921,6 +2920,31 @@ function renderRep(){
   $("repPer").value=REP.per; $("repWho").onchange=e=>{ REP.who=e.target.value; renderRep(); }; $("repPer").onchange=e=>{ REP.per=e.target.value; renderRep(); };
 }
 function gmCompose(acc,to,su,body){ return "https://mail.google.com/mail/?authuser="+encodeURIComponent(acc)+"&view=cm&fs=1&to="+encodeURIComponent(to||"")+"&su="+encodeURIComponent(su)+"&body="+encodeURIComponent(body); }
+/* ===== SECURITY: the tool never opens Outlook, Gmail or any shared mailbox. =====
+   Every mail link (mailto:, Gmail compose, Outlook) is caught here and the text is
+   copied to the clipboard instead, so the user opens their own mailbox and pastes. */
+function mailToText(href){
+  let to="",su="",body="";
+  try{
+    if(/^mailto:/i.test(href)){ const m=href.slice(7); const q=m.indexOf("?");
+      to=decodeURIComponent((q<0?m:m.slice(0,q)).replace(/\+/g," "));
+      const p=new URLSearchParams(q<0?"":m.slice(q+1)); su=p.get("subject")||""; body=p.get("body")||""; }
+    else { const u=new URL(href); to=u.searchParams.get("to")||""; su=u.searchParams.get("su")||u.searchParams.get("subject")||""; body=u.searchParams.get("body")||""; }
+  }catch(e){}
+  let t=""; if(to) t+="To: "+to+"\n"; if(su) t+="Subject: "+su+"\n"; if(t) t+="\n"; return (t+body).trim();
+}
+function mailToast(m){ let el=document.getElementById("mailToast");
+  if(!el){ el=document.createElement("div"); el.id="mailToast"; el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b2a4a;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);z-index:99999;max-width:min(92vw,520px);line-height:1.45"; document.body.appendChild(el); }
+  el.textContent=m; el.style.transition="none"; el.style.opacity="1"; clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.transition="opacity .4s"; el.style.opacity="0"; },4500); }
+document.addEventListener("click",async function(ev){
+  const a=ev.target&&ev.target.closest&&ev.target.closest('a[href]'); if(!a) return;
+  const href=a.getAttribute("href")||"";
+  if(/^mailto:/i.test(href)||/^https?:\/\/(mail\.google\.com|outlook\.(office|office365|live)\.com|outlook\.com)\//i.test(href)){
+    ev.preventDefault(); ev.stopPropagation();
+    let ok=false; try{ await navigator.clipboard.writeText(mailToText(href)); ok=true; }catch(e){}
+    mailToast(ok?"Email text copied. Open your mailbox and paste it — the tool does not open your email.":"Could not copy. Select the draft text and copy it by hand.");
+  }
+},true);
 function fuLinks(){ const pr=isPricing(); document.querySelectorAll('#p-q button[data-act="fu"]').forEach(b=>{ if(b.previousElementSibling&&b.previousElementSibling.classList.contains("fuMail")) return; const q=QT.items.find(x=>x.id===b.dataset.id); if(!q) return;
     const a=document.createElement("a"); a.className="mini fuMail"; a.target="_blank"; a.rel="noopener"; const lane=q.pol+" to "+q.pod, who=(q.seller||"").split(" ")[0]||"team";
     if(pr){ a.textContent="Remind "+who+" by email"; a.href=gmCompose(IBX_PRICING,IBX_SALES,"Follow-up: "+q.customer+" - "+lane,"Dear "+who+",\n\nAny news from "+q.customer+" on our quote for "+q.qty+" x "+q.eq+", "+lane+" (USD "+money(q.sell)+" per container, valid until "+fmtDate(q.valid)+")?\nPlease mark it Won or Lost in the DP World Platform, or tell us what the customer said.\n\nBest regards,\nPricing team\n\nDEMO email with dummy data."); }
