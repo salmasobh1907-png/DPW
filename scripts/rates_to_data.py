@@ -4,7 +4,7 @@ Usage:
   python3 rates_to_data.py "<Demo Rates Export.xlsx>" "<Demo Rates Import.xlsx>" demo_data.json [YYYY-MM-DD]
 
 What it reads (only these sheets, nothing else):
-  Export file: "Rate Data Base" (rates), "Reference Sheet" (customer requests),
+  Export file: "Rate Data Base" (rates), "Requests" (customer requests),
                "Bookings" (carrier volumes), "Contacts" (carrier emails)
   Import file: "Import Rate Dashboard" (import rates)
 What it writes: the keys rates, reefers, imports, requests, bookings, contacts, lanes (summary per
@@ -89,7 +89,7 @@ imports = [dict(pol=r.get('POL') or '', pod=r.get('POD') or '', car=r.get('Carri
 old_req = {x['q']: x for x in D.get('requests', [])}
 ST = {'WON': 'won', 'PEN': 'pending', '': 'open'}
 requests = []
-for r in table(wbE, 'Reference Sheet'):
+for r in table(wbE, 'Requests'):
     q = str(r.get('Quotation #') or '').strip()
     n20, n40 = int(num(r.get('20ft')) or 0), int(num(r.get('40hc')) or 0)
     x = dict(old_req.get(q, {}))                 # keeps helper fields (dir, egr, far) when known

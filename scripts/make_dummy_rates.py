@@ -42,7 +42,7 @@ REF=["Quotation #","Subject","Client Name","POL","POD","20ft","40hc","Status","R
 rr=[]
 for x in d['requests']:
     rr.append([x['q'],x['s'],x['c'],x['eg'],x['port'],x['n20'] or None,x['n40'] or None,ST.get(x['st'],'PEN') if x['st']!='open' else '',dt(x['rec']),dt(x['quo']) if x.get('quo') else None,x['sales'],x.get('pr') or 'Pricing team',x.get('cmt') or 'Demo request (dummy)'])
-sheet(wb,"Reference Sheet",REF,rr,{"Subject":60,"Client Name":26,"POD":18})
+sheet(wb,"Requests",REF,rr,{"Subject":60,"Client Name":26,"POD":18})
 BK=["Month","Carrier","Volume","Equipment","TEU","Consignee","Shipper","Source (sales)","Owner"]
 sheet(wb,"Bookings",BK,[[b['m'],b['car'],b['vol'],b['eq'],b['teu'],b['cg'],b['sh'],b['src'],b['own']] for b in d['bookings']],{"Consignee":26,"Shipper":26})
 CT=["Carrier","Pricing email","Sales email"]

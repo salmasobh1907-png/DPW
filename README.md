@@ -20,7 +20,7 @@ Contents: 1 Pack contents · 2 What the tool does · 3 Architecture · 4 Screens
 | Folder / file | What it is |
 | --- | --- |
 | `app/DP_World_Platform_DEMO.html` | The whole prototype: one HTML page (HTML + CSS + plain JavaScript). No server code. Open in Chrome or Edge. |
-| `data/Demo Rates Export (dummy data).xlsx` | Dummy export rates in the team layout. Sheets: Rate Data Base, Reference Sheet, Bookings, Contacts. |
+| `data/Demo Rates Export (dummy data).xlsx` | Dummy export rates in the team layout. Sheets: Rate Data Base, Requests, Bookings, Contacts. |
 | `data/Demo Rates Import (dummy data).xlsx` | Dummy import rates. Sheet: Import Rate Dashboard. |
 | `data/demo_data.json` | The starting data of the page (the `const DATA = ...` line), as a readable file. |
 | `scripts/` | Python 3 scripts (need `openpyxl`): Excel → data file → page, and back. |
