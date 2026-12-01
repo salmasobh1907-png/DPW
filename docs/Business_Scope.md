@@ -1,6 +1,6 @@
 # Business scope: pricing automation (DP World Platform)
 
-Prepared by the Pricing team for IT, as action item 1 of the kickoff discussion.
+Prepared by Salma Ismail (Sobh), Ocean Freight Pricing, for IT, as action item 1 of the kickoff discussion.
 Author: Salma Ismail (Sobh), Ocean Freight Pricing, DP World Egypt. Prototype and every example in this pack use dummy data.
 
 IT asked for five things: the current workflow, the business requirements, the pricing evaluation criteria, the approval process, and the rate source integration requirements. In this pack the rates live in the tool's own table, called the Rates Hub. They are sections 2 to 6. Each one points to where the detail already is in this pack.
