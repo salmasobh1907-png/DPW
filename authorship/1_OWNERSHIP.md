@@ -2,45 +2,51 @@
 
 **This is not legal advice.** It is a plain-words reading to help Salma Ismail (Sobh)
 prepare questions for a lawyer. Nothing here decides ownership; the contract, the
-company policy and Egyptian law do.
+company policy and a lawyer's reading of the law do.
 
-## Status: NOT VERIFIED
-To finish this section, paste two things into the session:
-1. The **IP / inventions / "works made in employment"** clause of your DP World employment contract.
-2. The company **IT / acceptable-use / data policy** (the part on tools, data and work products).
+## Egyptian Law No. 82 of 2002 — VERIFIED article numbers
+Read from the full text of Book Three (Copyright and Related Rights), Articles 138–188.
+Source: WIPO Lex / Wikisource official English translation (see `SOURCES.txt`).
 
-Until then, the points below are general and must not be relied on.
+- **A software prototype is a protected work.** Article **140(2)** lists "Computer programs"
+  among protected literary and artistic works. Article 140(3) adds databases.
+- **The author is the person who creates the work.** Article **138(3)**.
+- **The author's moral rights — perpetual, cannot be sold, cannot lapse.** Article **143**.
+  They include **"(2) The right to claim authorship"** — i.e. the right to be named as the
+  author. Also the right to first publish and the right to object to distortion of the work.
+- **You cannot sign away a moral right.** Article **145**: "Any disposal of any moral rights
+  stipulated in Articles 143 and 144 shall be considered null and void."
+- **Economic rights move only by a written, detailed transfer.** Article **149**: the author
+  may transfer economic rights, but it "shall be certified in writing and contain an explicit
+  and detailed indication of each right to be transferred." Article **150** covers payment.
 
-## What usually holds (general, NOT your contract)
-- Work an employee creates **as part of their job** normally has its **economic rights**
-  (the right to copy, use, sell, change it) belong to the **employer**.
-- The **author's moral right** — to be named as the creator and to object to distortion —
-  normally **stays with the person** and cannot be signed away in many systems.
-- A **prototype built on your own initiative, outside your job duties, on your own tools**
-  can be a different case. This is exactly what a lawyer must judge from your contract.
+### What the copyright book does NOT say
+- Book Three (copyright) has **no article** that automatically gives the employer the rights
+  to a work an employee creates. There is **no "work made for hire" rule for copyright** in
+  this law. The only employer-ownership rule in Law 82/2002 is in the **patent** book, and it
+  is about **inventions**, not copyright — so it does not apply to a software prototype's
+  copyright. **(This is my plain reading, VERIFIED against the text above — confirm with a
+  lawyer, because an employment contract can still assign the economic rights by Article 149,
+  and other labour-law rules may apply.)**
 
-## Egyptian law — to read in full, NOT quoted here yet
-**Law No. 82 of 2002 on the Protection of Intellectual Property Rights**, Book Three
-(Copyright and Neighbouring Rights), governs this in Egypt.
-- Articles on the **author's moral rights** (the right to be named, and to object to
-  modification) — **article numbers: NOT VERIFIED**. Read the official Arabic text and
-  fill the exact article numbers here.
-- Articles on **works made under an employment contract / commissioned works** —
-  **article numbers: NOT VERIFIED.**
-- The right of paternity (to have your name on the work) is generally treated as a
-  moral right that is **not** transferred with the economic rights — **confirm against
-  the text.**
+## What this means in plain words
+- Your **right to be named** as the author/designer looks, from the law's text, like a moral
+  right that **stays with you and cannot be removed** by a contract (Art. 143 + 145).
+- The **economic rights** (to use, copy, sell, change the tool) can go to DP World **only
+  through a written transfer** that spells them out (Art. 149) — for example, a clause in your
+  contract. Whether your contract already does this is the open question.
 
-> I did not fetch the law's text in this session, so every article number above is
-> marked NOT VERIFIED on purpose. Do not put an article number in front of a lawyer or
-> manager until you have read it in the official gazette text.
+## Status of the contract: NOT VERIFIED
+Paste into the session, and I will read them against the articles above:
+1. The **IP / inventions / "works made in employment"** clause of your DP World contract.
+2. The company **IT / acceptable-use / data policy**.
 
 ## Questions for a lawyer
-1. Does my contract's IP clause cover a prototype I designed, given the code was written
-   with an AI assistant on a personal GitHub account, partly outside working hours?
-2. Egypt: can my moral right to be named as author be removed by the contract, or is it
-   kept by law? Which article?
-3. If DP World owns the economic rights, am I still entitled to be credited as the
-   designer/author on the product and in internal records?
-4. Can I reference this project in my CV and portfolio? In what words?
-5. Does using an AI coding tool change who the "author" is under Egyptian law?
+1. Does my contract's IP clause validly transfer the **economic** rights of this prototype to
+   DP World under Article 149 (written, explicit, detailed)?
+2. Confirm: under Articles 143 and 145, my **right to be named** as author cannot be removed,
+   even if the economic rights belong to DP World. Correct?
+3. The copyright book has no employee-work rule — does any **other** Egyptian law (labour law,
+   or a general civil-code rule) give the employer copyright in an employee's work?
+4. Does building the prototype with an **AI coding assistant** change who the "author" is?
+5. May I reference this project in my CV / portfolio, and in what words?
