@@ -2883,7 +2883,7 @@ async function ibxSendSales(){ const e=IBX.req, b=$("of-gm"), msg=$("of-msg"); i
   await ibxLogFromReq(e,who,M); ibxMarkDone(e.id);
   if(sent){ msg.textContent=`Sent to ${who} at ${IBX_SALES}, as a reply in the same email thread. Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.textContent="Sent ✓"; setTimeout(()=>{ try{ IBX.ck=true; ibxLoad(true); }catch(x){} },4000); }
   else { let ok=false; try{ await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]); ok=true; }catch(x){}
-    msg.textContent=(code==="offline"?"Offline copy: ":"Gmail could not send from the page ("+code+"). ")+(ok?"The quote table is copied. Open your mailbox yourself, start a reply to "+who.split(" ")[0]+", paste it and send — the tool does not open your email.":"Use Copy for Outlook, then paste it into a mail you open yourself.")+` Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.disabled=false; b.textContent="Send offer to "+who.split(" ")[0]+" (sales)"; }
+    msg.textContent=(ok?"In the live tool the shared mailbox sends this to "+who.split(" ")[0]+" by itself, from inside the tool — no window opens. Demo: the quote table is copied so you can paste it.":"Demo: use Copy for Outlook to copy the table.")+` Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.disabled=false; b.textContent="Send offer to "+who.split(" ")[0]+" (sales)"; }
 }
 
 // ================= DEMO: sales person persona, sales person report =================
@@ -2920,9 +2920,12 @@ function renderRep(){
   $("repPer").value=REP.per; $("repWho").onchange=e=>{ REP.who=e.target.value; renderRep(); }; $("repPer").onchange=e=>{ REP.per=e.target.value; renderRep(); };
 }
 function gmCompose(acc,to,su,body){ return "https://mail.google.com/mail/?authuser="+encodeURIComponent(acc)+"&view=cm&fs=1&to="+encodeURIComponent(to||"")+"&su="+encodeURIComponent(su)+"&body="+encodeURIComponent(body); }
-/* ===== SECURITY: the tool never opens Outlook, Gmail or any shared mailbox. =====
-   Every mail link (mailto:, Gmail compose, Outlook) is caught here and the text is
-   copied to the clipboard instead, so the user opens their own mailbox and pastes. */
+/* ===== SECURITY: the tool never opens Outlook, Gmail or any mailbox window. =====
+   In production the email is sent from inside the tool, straight from the DP World
+   shared mailbox (M365 Graph) — no window opens. In this demo there is no mail
+   backend, so every mail link (mailto:, Gmail compose, Outlook) is caught here and
+   the ready text is copied to the clipboard as a stand-in. The tool can never
+   launch a mail client. */
 function mailToText(href){
   let to="",su="",body="";
   try{
@@ -2942,7 +2945,7 @@ document.addEventListener("click",async function(ev){
   if(/^mailto:/i.test(href)||/^https?:\/\/(mail\.google\.com|outlook\.(office|office365|live)\.com|outlook\.com)\//i.test(href)){
     ev.preventDefault(); ev.stopPropagation();
     let ok=false; try{ await navigator.clipboard.writeText(mailToText(href)); ok=true; }catch(e){}
-    mailToast(ok?"Email text copied. Open your mailbox and paste it — the tool does not open your email.":"Could not copy. Select the draft text and copy it by hand.");
+    mailToast(ok?"In the live tool the shared mailbox sends this from inside the tool — no mailbox opens. Demo: the text is copied so you can paste it.":"Demo copy failed. Select the draft text and copy it by hand.");
   }
 },true);
 function fuLinks(){ const pr=isPricing(); document.querySelectorAll('#p-q button[data-act="fu"]').forEach(b=>{ if(b.previousElementSibling&&b.previousElementSibling.classList.contains("fuMail")) return; const q=QT.items.find(x=>x.id===b.dataset.id); if(!q) return;
