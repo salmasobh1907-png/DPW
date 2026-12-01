@@ -13,10 +13,10 @@
 :root{
   --bg:#f3f5f8; --surface:#ffffff; --surface-2:#f7f9fb; --line:#dfe4ea; --line-2:#c9d2dc;
   --ink:#152235; --muted:#5d6b7d; --faint:#8794a5;
-  --accent:#1f5bc4; --accent-ink:#ffffff; --accent-soft:#e8effb;
-  --nav:#0d1b33; --nav-2:#16294a; --nav-ink:#e9eef6; --nav-muted:#93a3bb;
+  --accent:#3e3c90; --accent-ink:#ffffff; --accent-soft:#ecebf6;
+  --nav:#17163f; --nav-2:#272661; --nav-ink:#e9eef6; --nav-muted:#93a3bb;
   --good:#1d7a4b; --good-soft:#e5f3eb; --warn:#965300; --warn-soft:#fbf0de; --bad:#b4282f; --bad-soft:#fae8e9; --info-soft:#eef2f7;
-  --focus:#1f5bc4; --shadow:0 1px 2px rgba(16,32,58,.06),0 2px 8px rgba(16,32,58,.05);
+  --focus:#3e3c90; --shadow:0 1px 2px rgba(16,32,58,.06),0 2px 8px rgba(16,32,58,.05);
   --map-bg:#06101f; --map-ink:#e6f1f5; --map-muted:#9fb3c2; --map-panel:rgba(9,22,40,.86); --map-line:#22395a;
   --ocean1:#0f3358; --ocean2:#071a33; --land:#2a5866; --coast:#5fb3c4; --grat:rgba(140,200,220,.13);
   --route:#5ce1e6; --alt:#ff6b5b; --opt:#c39bff; --truck:#ffc857; --ship:#ffc857; --egypt:#ff5c5c;
@@ -33,17 +33,17 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0b1320; --surface:#111c2c; --surface-2:#0e1826; --line:#22324a; --line-2:#2e4260;
   --ink:#e7edf5; --muted:#9aa9bd; --faint:#6f8098;
-  --accent:#5b8ff0; --accent-ink:#06101f; --accent-soft:#16294a;
-  --nav:#070e1a; --nav-2:#122340; --nav-ink:#e9eef6; --nav-muted:#8293ad;
+  --accent:#9693ea; --accent-ink:#0a0a22; --accent-soft:#25244f;
+  --nav:#0a0a22; --nav-2:#1d1c4a; --nav-ink:#e9eef6; --nav-muted:#8293ad;
   --good:#4cc488; --good-soft:#12301f; --warn:#f0b04a; --warn-soft:#33260f; --bad:#f07a7f; --bad-soft:#3a1719; --info-soft:#15233a;
-  --focus:#8db1ff; --shadow:none; color-scheme:dark;}}
+  --focus:#b3b0f2; --shadow:none; color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#0b1320; --surface:#111c2c; --surface-2:#0e1826; --line:#22324a; --line-2:#2e4260;
   --ink:#e7edf5; --muted:#9aa9bd; --faint:#6f8098;
-  --accent:#5b8ff0; --accent-ink:#06101f; --accent-soft:#16294a;
-  --nav:#070e1a; --nav-2:#122340; --nav-ink:#e9eef6; --nav-muted:#8293ad;
+  --accent:#9693ea; --accent-ink:#0a0a22; --accent-soft:#25244f;
+  --nav:#0a0a22; --nav-2:#1d1c4a; --nav-ink:#e9eef6; --nav-muted:#8293ad;
   --good:#4cc488; --good-soft:#12301f; --warn:#f0b04a; --warn-soft:#33260f; --bad:#f07a7f; --bad-soft:#3a1719; --info-soft:#15233a;
-  --focus:#8db1ff; --shadow:none; color-scheme:dark;}
+  --focus:#b3b0f2; --shadow:none; color-scheme:dark;}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -94,7 +94,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav button{display:flex;align-items:center;gap:var(--sp-3);width:100%;padding:var(--sp-2) var(--sp-2h);border:0;border-radius:var(--r-md);background:none;color:var(--nav-muted);font-size:var(--fs-md);font-weight:500;text-align:left;cursor:pointer;position:relative}
 .nav button:hover{background:rgba(255,255,255,.05);color:var(--nav-ink)}
 .nav button[aria-selected="true"]{background:var(--nav-2);color:#fff}
-.nav button[aria-selected="true"]::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 var(--r-xs) var(--r-xs) 0;background:#6ea0ff}
+.nav button[aria-selected="true"]::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 var(--r-xs) var(--r-xs) 0;background:var(--route)}
 .nav .cnt{margin-left:auto;min-width:20px;padding:0 var(--sp-1h);border-radius:var(--r-lg);background:var(--notify);color:#fff;font:600 var(--fs-xs)/19px var(--f-body);text-align:center}
 .nav .cnt.soft{background:rgba(255,255,255,.12);color:var(--nav-ink)}
 .side .foot{padding:var(--sp-3) var(--sp-4) var(--sp-4);border-top:1px solid rgba(255,255,255,.07);font-size:var(--fs-xs);color:var(--nav-muted);display:flex;flex-direction:column;gap:var(--sp-0)}
@@ -500,12 +500,8 @@ body:not(.notes-on) .xp{display:none!important}
 .pct td.mono{white-space:nowrap}
 @media (max-width:600px){.pct{font-size:var(--fs-xs)}.pct th,.pct td{padding:var(--sp-2) var(--sp-1)}.pct th:first-child{width:31%}.pct .ofp{padding:var(--sp-1) var(--sp-1);font-size:var(--fs-xs);min-width:38px}}
 .dfb:empty{display:none}.dfb{margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px dashed var(--line)}.dfbh{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2)}.dfbh .mini{margin-left:auto}
-/* dpw-look */
-:root{--accent:#3e3c90;--accent-soft:#ecebf6;--focus:#3e3c90;--nav:#17163f;--nav-2:#272661}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#9693ea;--accent-soft:#25244f;--focus:#b3b0f2;--nav:#0a0a22;--nav-2:#1d1c4a;}}
-:root[data-theme="dark"]{--accent:#9693ea;--accent-soft:#25244f;--focus:#b3b0f2;--nav:#0a0a22;--nav-2:#1d1c4a;}
+/* dpw-look: brand colours now live in the :root tokens */
 .top{background:color-mix(in srgb,var(--surface) 72%,transparent)!important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
-.mini.ok,.btn-primary,.svc.btn.primary{border-radius:var(--r-pill)}
 .legend,.zoom button,.status,.mapcap.rt{background:rgba(23,22,63,.42)!important;border-color:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
 .zoom button{border-radius:var(--r-pill)}
 /* dpw-glass */
@@ -514,7 +510,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
 .card{background:color-mix(in srgb,var(--surface) 68%,transparent)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 24px rgba(30,28,90,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
 .card .card{background:color-mix(in srgb,var(--surface) 80%,transparent)!important}
 .ibxList .ibxRow.on{box-shadow:inset 0 0 0 2px var(--accent)!important;background:var(--accent-soft)!important}
-.side,.rail,nav.side{background:linear-gradient(180deg,#1f1d55 0%,#17163f 55%,#121133 100%)}
+.side,.rail,nav.side{background:linear-gradient(180deg,var(--nav-2) 0%,var(--nav) 55%,color-mix(in srgb,var(--nav) 82%,#000) 100%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(900px 520px at 30% 5%,rgba(110,106,220,.22),transparent 70%),radial-gradient(800px 600px at 60% 100%,rgba(0,168,181,.12),transparent 70%),#0b1020;background-attachment:fixed}:root:not([data-theme="light"]) .card{border-color:rgba(255,255,255,.08)!important}}
 :root[data-theme="dark"] body{background:radial-gradient(900px 520px at 30% 5%,rgba(110,106,220,.22),transparent 70%),radial-gradient(800px 600px at 60% 100%,rgba(0,168,181,.12),transparent 70%),#0b1020;background-attachment:fixed}
 :root[data-theme="dark"] .card{border-color:rgba(255,255,255,.08)!important}
@@ -536,6 +532,29 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
 .csBtns{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-top:var(--sp-2)}.csLog{margin-top:var(--sp-2h);font-size:var(--fs-sm)}.csLog ul{margin:var(--sp-1h) 0 0;padding-left:var(--sp-4)}
 .csCnt{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2h);align-items:center;font-size:var(--fs-sm)}.csCk{display:inline-flex;gap:var(--sp-1);align-items:center}
 .csTblW{overflow-x:auto}.csTbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}.csTbl th,.csTbl td{text-align:left;padding:var(--sp-2) var(--sp-2);border-bottom:1px solid var(--line);white-space:nowrap}.csTbl th{color:var(--muted);font-weight:600}.csTbl tr.me td{background:var(--accent-soft)}
+
+/* ===== Design system: components (design pass, step 3) =====
+   Buttons: secondary = .mini / .btn  ·  primary = .mini.ok / .btn.primary / .btn-primary  ·  danger = .mini.bad
+   Every button: 8px radius, 600 weight, visible hover, pressed, focus and disabled states. */
+.mini,.btn{min-height:32px;border-radius:var(--r-md);font-weight:600;line-height:1.2;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1h);min-height:36px;padding:var(--sp-2) var(--sp-4);border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font-size:var(--fs-sm);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.mini.ok,.btn.primary,.btn-primary,.svc.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);border-radius:var(--r-md)}
+.mini.ok:hover,.btn.primary:hover,.btn-primary:hover{filter:none;background:color-mix(in srgb,var(--accent) 86%,#000);border-color:color-mix(in srgb,var(--accent) 86%,#000);color:var(--accent-ink)}
+.mini.bad:hover{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+.mini:active,.btn:active,.csChip:active{transform:translateY(1px)}
+:is(.mini,.btn,.csChip,.seg button,.subsw button,.iconbtn):disabled,:is(.mini,.btn)[aria-disabled="true"]{opacity:.5;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+:is(.mini,.btn):disabled:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface)}
+:is(.mini.ok,.btn.primary,.btn-primary):disabled:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+[aria-busy="true"]{cursor:progress}
+/* Toast: one style for every short confirmation */
+.toast{position:fixed;left:50%;bottom:var(--sp-6);transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-lg);background:var(--nav-2);color:var(--on-strong);font-size:var(--fs-md);line-height:1.45;box-shadow:var(--shadow-md)}
+/* Status line after an action ("Copied", "Saved"): same look everywhere */
+.note[aria-live]:not(:empty){color:var(--ink);font-weight:500}
+/* Empty states: one pattern (title + one line) */
+.empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);padding:var(--sp-6) var(--sp-4);line-height:1.45}
+.empty b{color:var(--ink);font-size:var(--fs-md)}
+.emptyPick{min-height:180px;justify-content:center;border:0}
 </style>
 </head>
 <body>
@@ -1194,7 +1213,7 @@ function renderTruck(dest,sea){
    <div class="kv"><b>Cross-border truck</b><span class="mono">USD ${money(usd)} per truck${!pr?"":t[1]==="SAR"?` <span class="note">(SAR ${money(t[0])} + USD 100)</span>`:` <span class="note">(USD ${money(t[0])} + USD 100)</span>`} · to ${esc(t[2])}</span>
    <b>Ocean, lowest 40'</b><span class="mono">${ocean?"USD "+money(ocean)+(L.cheap?` <span class="note">· ${esc(L.cheap)}</span>`:""):"none valid"}</span></div>
    <p class="verdict">${cmp}</p>
-   <div class="qact" style="margin-top:var(--sp-2)"><button class="mini" id="trkAdd">${ICON("plus")}Add the truck option to the email</button><span class="note" id="trkMsg"></span></div>
+   <div class="qact" style="margin-top:var(--sp-2)"><button class="mini" id="trkAdd">${ICON("plus")}Add the truck option to the email</button><span class="note" id="trkMsg" aria-live="polite"></span></div>
    <p class="note xp" style="margin-top:var(--sp-1h)">This card shows only for the 11 destinations in the demo cross-border offer (dummy data) · per truck, about 25 t · subject to daily border passes.</p>`;
   $("trkAdd").onclick=()=>{ const line=`Alternative by road: truck from Egypt to ${t[2]}, USD ${money(cost+marginFor(false))} per truck (about 25 t), subject to daily border passes.`; const ta=$("q-rmk"); if(!ta.value.includes("Alternative by road")){ ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+line; buildQuote(); renderOffer(); } $("trkMsg").textContent="Added to the remarks of both emails"; };
 }
@@ -1499,7 +1518,7 @@ function svcParse(txt){ const L=String(txt||"").replace(/^\uFEFF/,"").split(/\r?
   if(I.name<0||I.rot<0) return {rows:[],bad:"The header row needs Service and Rotation."}; const rows=L.slice(1).map(cut).filter(c=>c[I.name]&&c[I.rot]).map(c=>({name:c[I.name],lines:I.lines>=0?c[I.lines]:"",alliance:I.alliance>=0?c[I.alliance]:"",rot:c[I.rot],freq:I.freq>=0?c[I.freq]:"",src:I.src>=0?c[I.src]:"",read:I.read>=0?c[I.read]:""})); return {rows,bad:rows.length?"":"No rows found under the header."}; }
 function svcListRender(){ svcMerge(); const n=DATA.services.length-SVC_BASE;
   $("svcList").innerHTML = DATA.services.map(s=>`<button class="svc" data-s="${esc(s.name)}"><span>${esc(s.name)}<br><small>${esc(s.lines)}</small></span><span class="note">${esc(s.alliance)}${s.added?" · added by the team":""}</span></button>`).join("")+
-    `<details class="csLog" style="margin-top:var(--sp-3)" id="svcAddD"><summary>Add services from Excel · ${n} added</summary><p class="note" style="margin:var(--sp-2) 0">Copy the rows from Excel with the header row: Service, Carriers, Alliance, Rotation (ports in order, with &gt; between them), Frequency, Source, Read on.</p><textarea id="svcTxt" rows="3" style="width:100%" placeholder="Paste the services here, with the header row"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="svcLoadB">Add these services</button><button class="mini" id="svcClear">Remove the added services</button><span class="note" id="svcMsg"></span></div></details>`;
+    `<details class="csLog" style="margin-top:var(--sp-3)" id="svcAddD"><summary>Add services from Excel · ${n} added</summary><p class="note" style="margin:var(--sp-2) 0">Copy the rows from Excel with the header row: Service, Carriers, Alliance, Rotation (ports in order, with &gt; between them), Frequency, Source, Read on.</p><textarea id="svcTxt" rows="3" style="width:100%" placeholder="Paste the services here, with the header row"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="svcLoadB">Add these services</button><button class="mini" id="svcClear">Remove the added services</button><span class="note" id="svcMsg" aria-live="polite"></span></div></details>`;
   $("svcList").querySelectorAll(".svc").forEach(b=>b.onclick=()=>showService(b.dataset.s));
   $("svcLoadB").onclick=()=>{ const P=svcParse($("svcTxt").value); if(P.bad){ $("svcMsg").textContent="Not added. "+P.bad; return; } const A=svcExtraLoad(); P.rows.forEach(r=>{ const i=A.findIndex(x=>x.name.toLowerCase()===r.name.toLowerCase()); if(i>=0) A[i]=r; else A.push(r); }); try{ localStorage.setItem(SVC_K,JSON.stringify(A)); }catch(e){} svcListRender(); const m=$("svcMsg"); if(m) m.textContent="Added "+P.rows.length+" services."; const d=$("svcAddD"); if(d) d.open=true; };
   $("svcClear").onclick=()=>{ try{ localStorage.removeItem(SVC_K); }catch(e){} svcListRender(); }; }
@@ -2494,7 +2513,7 @@ function decMail(d){ const pods=(d.pods||[]).join(", ")||"our lanes"; const subj
   const to=d.mail?[d.mail]:carrierMails(d.car); return gmCompose(IBX_PRICING,to.join(","),subj,body+"\n\nDEMO email with dummy data."); }
 function decRow(d,withDel){ const a=decAge(d); return `<div class="qal ${a>=30?"exp":"warn"}"><span><i class="sev"></i><b>${esc(d.car||"Line")}</b> · ${esc((d.pods||[]).join(", ")||"destination not set")}<br><small>“${esc(d.reason)}” · ${esc(fmtDate(d.date))}${a>=30?" · 30 days passed: ask again now":a>0?` · ${a} day${a>1?"s":""} ago`:""}</small></span><span class="qact"><a class="mini" target="_blank" rel="noopener" href="${decMail(d)}">Ask again</a>${withDel&&isPricing()?`<button class="mini" data-dec="${esc(d.id)}">Remove</button>`:""}</span></div>`; }
 function renderDec(){ const box=$("o-dec"); if(box){ const D=OFF.decline; let h="";
-    if(D) h+=`<div class="adv" style="margin-top:var(--sp-3)"><b>No rates in this reply</b><div>“${esc(D.reason)}”</div><div class="two" style="margin-top:var(--sp-2)"><label class="f">Destinations it covers<input type="text" id="dec-pods" value="${esc(D.pods.join(", "))}" placeholder="e.g. Shanghai"></label><label class="f">Line<input type="text" id="dec-car" value="${esc($("o-car").value.trim())}" placeholder="Carrier or agent name"></label></div><div class="qact" style="margin-top:var(--sp-2)"><button class="mini ok" id="dec-save" type="button">Log as “no service”</button><span class="note" id="dec-msg"></span></div></div>`;
+    if(D) h+=`<div class="adv" style="margin-top:var(--sp-3)"><b>No rates in this reply</b><div>“${esc(D.reason)}”</div><div class="two" style="margin-top:var(--sp-2)"><label class="f">Destinations it covers<input type="text" id="dec-pods" value="${esc(D.pods.join(", "))}" placeholder="e.g. Shanghai"></label><label class="f">Line<input type="text" id="dec-car" value="${esc($("o-car").value.trim())}" placeholder="Carrier or agent name"></label></div><div class="qact" style="margin-top:var(--sp-2)"><button class="mini ok" id="dec-save" type="button">Log as “no service”</button><span class="note" id="dec-msg" aria-live="polite"></span></div></div>`;
     if(DEC.items.length) h+=`<p class="lbl" style="margin:var(--sp-4) 0 var(--sp-1h)">Lines that said no · ${DEC.items.length}</p><div class="list">${DEC.items.map(d=>decRow(d,true)).join("")}</div>`;
     box.innerHTML=h;
     const s=$("dec-save"); if(s) s.onclick=async()=>{ const car=$("dec-car").value.trim(), pods=$("dec-pods").value.split(/[,;]+/).map(x=>x.trim()).filter(Boolean); if(!car){ $("dec-msg").textContent="Type the line's name"; return; } if(!pods.length){ $("dec-msg").textContent="Type at least one destination"; return; }
@@ -2632,7 +2651,7 @@ function renderReq(){
   card.innerHTML=`<h3>Monthly rate request</h3>
     <div class="kv"><b>Subject</b><span class="mono">${esc(subj)}</span><b>To renew</b><span>${nRenew} lane${nRenew===1?"":"s"} have no ${nmQ?esc(nmQ.name):"next month"} rate yet. Each carrier's email lists its own lanes, so one email per carrier covers them all.</span><b>Progress</b><span>${nSent} of ${names.length} lines asked ${nSent===names.length&&names.length?'<span class="ok-t">all done</span>':""}</span></div>
     <details style="margin-top:var(--sp-2)"><summary class="note" style="cursor:pointer">Email text (edit before sending)</summary><textarea id="rq-body" rows="12" class="ta" style="margin-top:var(--sp-1h)">${esc(reqBody(M))}</textarea></details>
-    <div class="qact" style="margin-top:var(--sp-2)"><button class="mini ok" id="rq-bcc">One email to all · copy BCC list</button><span class="note" id="rq-msg"></span></div>
+    <div class="qact" style="margin-top:var(--sp-2)"><button class="mini ok" id="rq-bcc">One email to all · copy BCC list</button><span class="note" id="rq-msg" aria-live="polite"></span></div>
     <div class="list" style="margin-top:var(--sp-2)">${names.map((n,i)=>`<div class="qal ${sent[n]?"fu":"warn"}"><span><i class="sev"></i><b>${esc(n)}</b> · ${C[n].length} contact${C[n].length>1?"s":""}${renew(n).length?` · <b>${renew(n).length} lane${renew(n).length>1?"s":""} to renew</b>`:""}${sent[n]?` · <span class="ok-t">opened ${esc(shortDate(sent[n]))}</span>`:""}<br><small title="${esc(C[n].join("; "))}">${esc(C[n].slice(0,2).join("; "))}${C[n].length>2?` +${C[n].length-2}`:""}</small></span><span class="qact"><a class="mini" data-rq="${i}" href="#">Email</a>${canSave?`<button class="mini" data-ed="${i}">Edit</button>`:""}</span></div><div data-edf="${i}" hidden></div>`).join("")}</div>
     <p class="note xp" style="margin-top:var(--sp-1h)">Carrier contacts are kept in the tool (sample rows in this demo; sales mailboxes only: invoicing, ops and CS left out). ${canSave?"Edit saves for the whole team.":"Pricing can edit the list."} Ask on the 25th so rates arrive before the 1st.</p>`;
   const bodyOf=()=>($("rq-body")&&$("rq-body").value)||reqBody(M);
@@ -2944,7 +2963,7 @@ function mailToText(href){
   let t=""; if(to) t+="To: "+to+"\n"; if(su) t+="Subject: "+su+"\n"; if(t) t+="\n"; return (t+body).trim();
 }
 function mailToast(m){ let el=document.getElementById("mailToast");
-  if(!el){ el=document.createElement("div"); el.id="mailToast"; el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nav-2);color:#fff;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-lg);font-size:var(--fs-md);box-shadow:var(--shadow-md);z-index:99999;max-width:min(92vw,520px);line-height:1.45"; document.body.appendChild(el); }
+  if(!el){ el=document.createElement("div"); el.id="mailToast"; el.className="toast"; el.setAttribute("role","status"); el.setAttribute("aria-live","polite"); document.body.appendChild(el); }
   el.textContent=m; el.style.transition="none"; el.style.opacity="1"; clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.transition="opacity .4s"; el.style.opacity="0"; },4500); }
 document.addEventListener("click",async function(ev){
   const a=ev.target&&ev.target.closest&&ev.target.closest('a[href]'); if(!a) return;
@@ -3869,7 +3888,7 @@ function renderHo(){ const p=$("p-ho"); if(!p) return; const H=hoLoad(), pr=HOV.
   <div class="csWrap"><div class="csList">${L.length?L.map(row).join(""):`<p class="note" style="padding:var(--sp-3)">${pr?"No handovers yet.":"No handover for "+esc(hoName(HOV.as))+" yet."}</p>`}</div><div>${cur?hoForm(cur):`<div class="card"><p class="note">Pick a handover on the left${pr?", or start one from a won quote above":""}.</p></div>`}</div></div>
   ${pr?`<div class="card"><h3>Who owns which account in ops</h3><p class="note" style="margin:0 0 var(--sp-2)">If the shipper name has one of these words, the handover goes to that person. Checked from the top. If nothing fits, it goes to the ops person with the fewest open handovers.</p>
     <div class="csTblW"><table class="csTbl"><thead><tr><th>If the shipper has</th><th>Ops owner</th><th></th></tr></thead><tbody>${H.own.map(([k,w],i)=>`<tr><td><input type="text" data-hok="${i}" value="${esc(k)}" placeholder="e.g. Nile Valley Foods"></td><td><select data-how="${i}">${HO_OPS.map(o=>`<option value="${o.id}"${o.id===w?" selected":""}>${esc(o.name)}</option>`).join("")}</select></td><td><button class="mini bad" data-hod="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div>
-    <div class="csBtns"><button class="mini" id="hoOwnAdd">Add a line</button><button class="btn primary" id="hoOwnSave">Save owners</button><span class="note" id="hoOwnMsg"></span></div></div>`:""}`;
+    <div class="csBtns"><button class="mini" id="hoOwnAdd">Add a line</button><button class="btn primary" id="hoOwnSave">Save owners</button><span class="note" id="hoOwnMsg" aria-live="polite"></span></div></div>`:""}`;
   HOV.msg=""; const again=()=>renderHo(), now=()=>Date.now();
   p.querySelectorAll("[data-hv]").forEach(b=>b.onclick=()=>{ HOV.as=b.dataset.hv; HOV.open=null; HOV.errs=[]; again(); });
   p.querySelectorAll("[data-ho]").forEach(b=>b.onclick=()=>{ HOV.open=b.dataset.ho; HOV.errs=[]; again(); });
@@ -4297,7 +4316,7 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
      return `<details class="csLog" style="margin-top:var(--sp-3)"${RBV.dict?" open":""} id="rbDictD"><summary>Dictionary · ${D.length} words <span class="note">· different words, one meaning · ${mine} added by the team</span></summary>
       <p class="note" style="margin:var(--sp-2) 0">When a carrier writes “40HQ”, “Dest” or “Jedda”, the tool looks the word up here. A word it does not know is asked once, when a file is read, and kept.</p>
       <div class="qact"><select id="dcT" style="width:auto"><option value="col">Column name</option><option value="port">Port name</option><option value="car">Carrier name</option></select><input type="text" id="dcW" placeholder="the word as the carrier writes it" style="max-width:240px"><span class="note">means</span><span id="dcMw"><select id="dcM" style="width:auto">${Object.keys(DICT_COL).filter(k=>k!=="-").map(k=>`<option value="${k}">${esc(DICT_COL[k])}</option>`).join("")}</select></span><button class="mini ok" id="dcAdd">Add</button><input type="search" id="dcQ" placeholder="Find a word" value="${esc(RBV.dq||"")}" style="max-width:180px;margin-left:auto"></div>
-      <details style="margin-top:var(--sp-1h)"><summary class="note">Or paste a list of carriers from Excel</summary><textarea id="dcCarTxt" rows="3" placeholder="Paste with the header row: Carrier, Code, Aliases, Misspellings (several aliases separated by ; )" style="width:100%;margin-top:var(--sp-1h)"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="dcCarLoad">Teach these carriers</button><span class="note" id="dcCarMsg"></span></div><p class="note" style="margin-top:var(--sp-1)">Each name, code and spelling is kept as that carrier. After that the tool knows the carrier in an email, in a pasted table and in the terminal suggestions.</p></details>
+      <details style="margin-top:var(--sp-1h)"><summary class="note">Or paste a list of carriers from Excel</summary><textarea id="dcCarTxt" rows="3" placeholder="Paste with the header row: Carrier, Code, Aliases, Misspellings (several aliases separated by ; )" style="width:100%;margin-top:var(--sp-1h)"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="dcCarLoad">Teach these carriers</button><span class="note" id="dcCarMsg" aria-live="polite"></span></div><p class="note" style="margin-top:var(--sp-1)">Each name, code and spelling is kept as that carrier. After that the tool knows the carrier in an email, in a pasted table and in the terminal suggestions.</p></details>
       <div class="csTblW" style="margin-top:var(--sp-2);max-height:300px;overflow:auto"><table class="csTbl"><thead><tr><th>Kind</th><th>The word</th><th>Means</th><th>From</th><th></th></tr></thead><tbody>${L.slice(0,300).map(x=>`<tr><td>${T[x.t]||x.t}</td><td class="mono">${esc(x.w)}</td><td><b>${esc(x.t==="col"?(DICT_COL[x.m]||x.m):x.m)}</b></td><td class="note">${x.seed?"starting list":esc(x.by||"team")}</td><td><button class="mini bad" data-dcx="${esc(x.t+"|"+x.w)}">Remove</button></td></tr>`).join("")||'<tr><td colspan="5" class="note">No word matches.</td></tr>'}</tbody></table></div></details>`; })()}
    ${(()=>{ const P=cpLoad(), K=Object.keys(P).sort();
      return `<details class="csLog" style="margin-top:var(--sp-3)"${RBV.cp?" open":""} id="rbCpD"><summary>How each carrier sends its rates · ${K.length} <span class="note">· format, quote reference, how long the price holds, what is usually missing</span></summary>
@@ -4312,13 +4331,13 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
       <p class="note" style="margin:var(--sp-2) 0">THC and free time can differ between two terminals of the same port. Place a carrier on its terminal once: its rates from that port then show the terminal. In Sokhna a rate that loads at RSCT carries a red "RSCT terminal" label, for information; it is listed and quoted like any other rate.</p>
       <div class="qact"><input type="text" id="tmCar" list="rbCars" placeholder="Carrier" style="max-width:170px"><select id="tmPT" style="width:auto">${EG_TERM.map((x,i)=>`<option value="${i}">${esc(x[0])} · ${esc(x[1])}</option>`).join("")}</select><button class="mini ok" id="tmAdd">Place the carrier</button></div>
       ${(()=>{ const S=termSugg().filter(g=>g.st!=="placed"); return S.length?`<div class="list" style="margin-top:var(--sp-2)"><b style="font-size:var(--fs-sm)">Suggested from the carrier emails · ${S.length}</b>${S.map(g=>`<div class="qal ${g.st==="differs"?"warn":"fu"}"><span><i class="sev"></i><b>${esc(g.car)}</b> · ${esc(g.port)} · ${esc(g.term)}<br><small>named in ${g.n} email${g.n===1?"":"s"}${g.last?" · last "+esc(fmtDate(g.last.slice(0,10))):""}${g.st==="differs"?" · placed on "+esc(g.was)+" now":""} · ${g.conf}</small></span><button class="mini ok" data-tmsug="${esc(g.car+"|"+g.port+"|"+g.term+"|"+g.conf)}">Place it</button></div>`).join("")}</div>`:""; })()}
-      <details style="margin-top:var(--sp-1h)"><summary class="note">Or paste the whole table from Excel</summary><textarea id="tmTxt" rows="3" placeholder="Paste with the header row: Port, Terminal, Carrier, Confidence" style="width:100%;margin-top:var(--sp-1h)"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="tmPaste">Load the table</button><button class="mini" id="tmClear">Empty the table</button><span class="note" id="tmMsg"></span></div><p class="note" style="margin-top:var(--sp-1)">A row marked Low or TBD is kept in the list but does not label a rate until it is confirmed.</p></details>
+      <details style="margin-top:var(--sp-1h)"><summary class="note">Or paste the whole table from Excel</summary><textarea id="tmTxt" rows="3" placeholder="Paste with the header row: Port, Terminal, Carrier, Confidence" style="width:100%;margin-top:var(--sp-1h)"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="tmPaste">Load the table</button><button class="mini" id="tmClear">Empty the table</button><span class="note" id="tmMsg" aria-live="polite"></span></div><p class="note" style="margin-top:var(--sp-1)">A row marked Low or TBD is kept in the list but does not label a rate until it is confirmed.</p></details>
       ${M.length?`<div class="csTblW" style="margin-top:var(--sp-2)"><table class="csTbl"><thead><tr><th>Carrier</th><th>Port</th><th>Loads at</th><th>How sure</th><th></th></tr></thead><tbody>${M.map((x,i)=>`<tr><td><b>${esc(x.car)}</b></td><td>${esc(x.port)}</td><td>${esc(x.term)}</td><td>${x.conf?`<span class="pill ${/^high/i.test(x.conf)?"won":/^(low|tbd)/i.test(x.conf)?"lost":"pending"}">${esc(x.conf)}</span>`:'<span class="note">placed by the team</span>'}</td><td><button class="mini" data-tmr="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="note" style="margin-top:var(--sp-2)">No carrier placed yet. The carrier names its terminal in the booking confirmation and on its schedule.</p>'}
       <div class="csTblW" style="margin-top:var(--sp-2h)"><table class="csTbl"><thead><tr><th>Port</th><th>Terminal</th><th>Full name</th><th>Run by</th><th>Lines tied to it</th><th>Checked</th></tr></thead><tbody>${EG_TERM.map(x=>`<tr><td>${esc(x[0])}</td><td><b>${esc(x[1])}</b></td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td class="note">${esc(x[4]||"several lines")}</td><td><span class="pill ${x[5]==="Confirmed"?"won":"pending"}">${esc(x[5])}</span></td></tr>`).join("")}</tbody></table></div>
       ${(()=>{ const C=tcLoad(), R=C.rows; return `<h4 style="margin:var(--sp-4) 0 var(--sp-1)">Local charges by carrier, port and terminal · ${R.length} row${R.length===1?"":"s"}${C.seed?' <span class="pill seen">demo rows</span>':""}</h4>
       <p class="note" style="margin:0 0 var(--sp-1h)">THC and other local charges as the carriers publish them, each with its source and the day it was read. They pass at cost. Paste the table from Excel with its header row: Carrier, Direction, Port, Terminal, Equipment, Cargo, Currency, Amount 20', Amount 40', Effective from, Source, Read on, Note.</p>
       <textarea id="tcTxt" rows="3" placeholder="Paste the local charges table here, with its header row" style="width:100%"></textarea>
-      <div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="tcLoadB">Load the table</button><button class="mini" id="tcDemo">Back to the demo rows</button><span class="note" id="tcMsg"></span></div>
+      <div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="tcLoadB">Load the table</button><button class="mini" id="tcDemo">Back to the demo rows</button><span class="note" id="tcMsg" aria-live="polite"></span></div>
       <div class="csTblW" style="margin-top:var(--sp-2);max-height:320px;overflow:auto"><table class="csTbl"><thead><tr><th>Carrier</th><th>Direction</th><th>Port</th><th>Terminal</th><th>Equipment</th><th>Cargo</th><th>20'</th><th>40'</th><th>From</th><th>Source</th><th>Read on</th><th>Note</th></tr></thead><tbody>${R.slice(0,400).map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3]||"—")}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td class="mono">${esc(r[6])} ${esc(r[7]||"—")}</td><td class="mono">${esc(r[6])} ${esc(r[8]||"—")}</td><td>${esc(r[9])}</td><td class="note">${/^https?:/.test(r[10])?`<a href="${esc(r[10])}" target="_blank" rel="noopener">${esc(r[10].replace(/^https?:\/\/(www\.)?/,"").split("/")[0])}</a>`:esc(r[10])}</td><td>${esc(r[11])}</td><td class="note">${esc(r[12])}</td></tr>`).join("")}</tbody></table></div>`; })()}
       <p class="note" style="margin-top:var(--sp-1h)">Public information on the terminals and their operators. Which line calls at which terminal changes with the service: confirm it with the terminal or the line.</p></details>`; })()}
    ${book==="exp"?`<details class="csLog" style="margin-top:var(--sp-3)"${RBV.sus?" open":""} id="rbSusD"><summary>Suspended carriers · ${susp.length} <span class="note">· their rates leave the options on that lane until the carrier says the service works again</span></summary>
@@ -4373,7 +4392,7 @@ function csTrailHtml(c){ if(!csTrailSee()) return ""; const T=c.seen||[]; if(!T.
   return `<details class="csLog" open><summary>Mailbox trail · ${T.length} step${T.length>1?"s":""} <span class="note">· leads and the tool owner only</span></summary>
     ${left.length||ret.length?`<p class="note" style="margin:var(--sp-1h) 0"><b>${left.length?esc(left.map(csName).join(", "))+" opened it and did not take it.":""}</b> ${ret.length?"<b>Returned "+ret.length+" time"+(ret.length>1?"s":"")+".</b>":""}</p>`:""}
     <ul>${T.map(x=>`<li><span class="note">${csWhen(x.at)}</span> <b>${esc(csName(x.who))}</b> ${CS_TRAIL[x.type]||x.type}${x.type==="open"&&!acted(x.who)&&x.who!==c.who?' <span class="pill open">did not take it</span>':""}${x.left!=null?` <span class="note">· SLA ${x.left<0?csDur(-x.left)+" over":csDur(x.left)+" left"}</span>`:""}${x.why?` · <i>${esc(x.why)}</i>`:""}</li>`).join("")}</ul></details>`; }
-function csDetHtml(c){ if(!c) return `<div class="card"><p class="note">Pick a case on the left to open it.</p></div>`;
+function csDetHtml(c){ if(!c) return `<div class="card"><div class="empty emptyPick"><b>No case open</b><span>Pick a case from the list to read the email, see its SLA clock and answer it.</span></div></div>`;
   const s=csState(c), S=csSet(), mine=c.who===CSV.me, cat=CSV.cat||c.rt;
   const ppl=CS_PEOPLE.map(p=>`<option value="${p.id}"${c.who===p.id?" selected":""}>${esc(p.name)}</option>`).join("");
   return `<div class="card csDet"><div class="csSh"><h3>${esc(c.subj)}</h3>${csPill(c)}</div>
@@ -4508,7 +4527,7 @@ function renderCmbx(){ const p=$("p-cmbx"); if(!p) return; const S=csSet(), L=cs
    <label class="tg" style="margin-top:var(--sp-3);font-size:var(--fs-sm)"><input type="checkbox" id="cmAr"${S.ar?" checked":""}> Automatic reply to every email that arrives outside working hours (customers, sales, network offices, all departments)</label>
    <label class="f" style="margin-top:var(--sp-2)">Text of the automatic reply <span class="note">{name} sender · {no} request number · {arrived} when it arrived, Egypt time · {utc} Egypt time zone · {start} when work starts · {from} and {to} working hours</span><textarea id="cmArT" rows="7">${esc(S.arText||CS_AR_TXT)}</textarea></label>
    <p class="note" style="margin:var(--sp-1h) 0 0">Once per request, on every mailbox. Only a carrier offer gets none. It tells offices abroad the time in Egypt and that Friday and Saturday are off. It is not the answer, so the SLA clock does not stop. In this demo it is only shown in the request. For real use the shared mailbox sends it (Exchange automatic reply or a Power Automate flow), and management approves the text.</p>
-   <div class="csBtns"><button class="btn primary" id="cmSave">Save</button><button class="mini" id="cmDef">Back to defaults</button><span class="note" id="cmMsg"></span></div></div>`;
+   <div class="csBtns"><button class="btn primary" id="cmSave">Save</button><button class="mini" id="cmDef">Back to defaults</button><span class="note" id="cmMsg" aria-live="polite"></span></div></div>`;
   $("cmSave").onclick=()=>{ const o=csSet(); p.querySelectorAll("[data-sla]").forEach(i=>{ const v=+i.value; if(v>0) o.sla[i.dataset.sla]=v; });
     const g=id=>{ const el=$(id); return el?+el.value:0; }; if(g("cmE")>g("cmS")){ o.start=g("cmS"); o.end=g("cmE"); } o.target=g("cmT")||o.target||8; o.idle=g("cmI")||o.idle||5; { const a=$("cmAr"), x=$("cmArT"); if(a) o.ar=a.checked; if(x) o.arText=x.value.trim()||CS_AR_TXT; } csSave(o); renderCmbx(); $("cmMsg").textContent="Saved. SLA clocks use the new hours."; };
   $("cmDef").onclick=()=>{ csSave({}); renderCmbx(); };
@@ -5281,7 +5300,7 @@ async function renderPrTeam(){
   const ids=[...new Set([...QT.items.map(q=>q.by),...FB.items.map(f=>f.by)].filter(x=>x&&x!==QT.meId))]; let ps={}; if(ids.length){ try{ ps=await QT.user.profiles(ids); }catch(e){} }
   const cur=(QT.settings.pricing||[]);
   box.innerHTML=`<h3 style="margin-top:var(--sp-1)">Pricing team</h3><p class="note xp" style="margin:-4px 0 var(--sp-2)">People ticked here get the Pricing view (inbox, replies, team hit ratio). Everyone else sees the Sales view. People appear after they log a quote or send feedback.</p>
-   ${ids.length?`<div class="list">${ids.map(id=>`<label class="tg"><input type="checkbox" data-pid="${esc(id)}" ${cur.includes(id)?"checked":""}>${esc((ps[id]&&ps[id].name)||"Unknown user")}</label>`).join("")}</div><div class="qact" style="margin-top:var(--sp-2)"><button class="mini ok" id="prSave">Save pricing team</button><span class="note" id="prMsg"></span></div>`:`<div class="empty">No one else has used the page yet.</div>`}`;
+   ${ids.length?`<div class="list">${ids.map(id=>`<label class="tg"><input type="checkbox" data-pid="${esc(id)}" ${cur.includes(id)?"checked":""}>${esc((ps[id]&&ps[id].name)||"Unknown user")}</label>`).join("")}</div><div class="qact" style="margin-top:var(--sp-2)"><button class="mini ok" id="prSave">Save pricing team</button><span class="note" id="prMsg" aria-live="polite"></span></div>`:`<div class="empty">No one else has used the page yet.</div>`}`;
   if($("prSave")) $("prSave").onclick=async()=>{ const sel=[...box.querySelectorAll("input[data-pid]:checked")].map(i=>i.dataset.pid); QT.settings.pricing=sel; await qWrite("settings",null,{pricing:sel}); $("prMsg").textContent="Saved"; };
 }
 
