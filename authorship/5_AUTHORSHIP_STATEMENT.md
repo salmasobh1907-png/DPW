@@ -20,9 +20,9 @@ A working prototype of a pricing tool for the Ocean Freight team: from a rate re
 - **Dummy data only.** No real rates, customers, carriers, e-mails, passwords or keys. The scan in `4_CLEAN_WORK.md` is repeatable and returns clean.
 
 ## Fingerprints
-- Handover commit: `7cdd8a47a192ce44ca0777775b38eb63fbf129ee`
+- Handover commit: `c2fade10f276d0dc647db7f93d550ad605f86733`
 - Handover ZIP (`DP_World_Platform_IT_handover_2026-12-01.zip`) SHA-256:
-  `ad6ff817f2776cd3553f7a88c8cf7f54ae935c6b2f75689037b7d9a4917e4324`
+  `445081e9ad925d6ba9de4eb10bb617edca2519188b1a9845145f599d577dc182`
 - Per-file list: `authorship/MANIFEST.sha256` (check with `sha256sum -c`).
 
 ## Scope of this statement
