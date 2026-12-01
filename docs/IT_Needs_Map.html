@@ -131,7 +131,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <div class="eyebrow">DP World Egypt · Ocean Freight Pricing · for the IT, AI and security meeting, Tue 24 Nov 2026 · updated 28 Nov 2026</div>
   <h1>What IT needs to give, task by task</h1>
   <p>The pricing tool today is a demo page with dummy data. To run it for real, each task needs a few building blocks that only IT can provide. This page lists those blocks once, then maps every task to them and shows how each task would work end to end.</p>
-  <p class="ar">الصفحة دي بتقول: كل حاجة في الأداة محتاجة إيه من IT، وهتشتغل إزاي من الأول للآخر.</p>
+  
   <div class="meta"><span><b>Contact</b> Salma Ismail, Ocean Freight Pricing</span><span><b>Status</b> proposal, nothing built in DP World systems yet</span></div>
   <div class="note key">
     <b>The short version for IT</b>
@@ -179,7 +179,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
       <span class="tn">Task 1 · in the demo</span>
       <h3>Shared inbox cases: SLA, routing, reassign, Team KPIs, My shift</h3>
       <p>Every email that reaches a pricing mailbox becomes a case with an owner and an SLA clock. The clock runs in working hours (Sun to Thu, Cairo) until the first reply goes out. Managers see Team KPIs, and each person sees their own shift.</p>
-      <p class="ar">كل إيميل بيوصل للـ pricing بيبقى "case" ليها صاحب وعداد وقت (SLA). العداد يقف أول ما الرد يطلع.</p>
+      
     </header>
     <div class="chips" data-chips></div>
 
@@ -280,7 +280,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-rates" data-blocks="ID1 H1 D2 A1 S1">
     <header><span class="tn">Task 2</span><h3>Rates Hub inside the tool (export and import rates)</h3>
       <p>The Rates Hub is the tool's own table. Pricing adds, edits and removes rates in it, carrier offers load into it, and the tool finds the lowest standard 40' per lane and shows validity. It never reads or writes the team's Excel rate files.</p>
-      <p class="ar">الـ Rates Hub جدول جوه الأداة نفسها. الأداة مش بتقرا ولا بتكتب في ملفات الـ Excel.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Pricing adds, edits or removes a rate<small>in the tool, with a reason</small></div><div class="st">A carrier offer is loaded<small>email, Excel or PDF; it updates the same row</small></div><div class="st">One database table behind an API<small>write access: Pricing group only (D1)</small></div><div class="st">Every change is logged<small>who, when, what, why</small></div><div class="st">Every screen reads the same rows<small>standard rows only for the lowest rate; a rate with no validity is kept as TBA, with a warning before it is quoted</small></div></div>
     <div class="two"><div><span class="lbl">Today</span><p>The prototype uses dummy rate rows. No real file is connected.</p></div><div><span class="lbl">Rule that must stay</span><p>The tool never reads or writes the team's Excel rate files. Sheets with passwords are never opened. Later the same table can be filled from NPM.</p></div></div>
@@ -289,7 +289,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-hub" data-blocks="ID1 ID2 H1 D1 S1">
     <header><span class="tn">Task 3</span><h3>Pricing Hub and Sales pages (roles)</h3>
       <p>Pricing sees buy rates, profit and sell. Sales see only the sell rate and quote. Today this is a switch button in the page, which is not real protection.</p>
-      <p class="ar">الـ sales لازم ما يشوفوش الـ buy rate. ده محتاج IT يعمل roles حقيقية، مش زرار.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Person opens the tool<small>DP World login (ID1)</small></div><div class="st">Entra ID says which group<small>Pricing, Sales, Leads (ID2)</small></div><div class="st">Server sends only allowed data<small>sales never receive buy rates in the browser</small></div><div class="st">Page shows the right screens<small>Pricing Hub or Sales pages</small></div></div>
     <div class="note"><b>Why the server part matters</b><span>If buy rates are inside the page and only hidden, a sales user can still find them. For real roles, the buy rates must stay on the server (H1 + D1) and only pricing users receive them.</span></div>
@@ -298,7 +298,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-quote" data-blocks="ID1 ID2 H1 D1 M3 S1">
     <header><span class="tn">Task 4</span><h3>Quotation email (buy + profit = sell)</h3>
       <p>Pricing picks a rate, the tool adds profit on ocean freight only (no fixed number: set from the gap to the other carriers and the market), and writes the quote email.</p>
-      <p class="ar">الأداة بتكتب الإيميل كـ draft، وإنتي اللي بتدوسي Send بنفسك.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Choose lane and rate<small>buy rate from Rates Hub</small></div><div class="st">Tool adds profit<small>shows buy, profit and sell</small></div><div class="st">Draft is created in Outlook<small>draft only, never auto-send (M3)</small></div><div class="st">Person checks and presses Send<small>from pricing@ or own box</small></div><div class="st">Quote saved to the log<small>requests log (D1)</small></div></div>
   </article>
@@ -306,7 +306,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-ref" data-blocks="ID1 H1 D1 A1">
     <header><span class="tn">Task 5</span><h3>Quotes log, feedback and declines</h3>
       <p>Every request and quote is logged with sales PIC, pricing PIC, lane, date and result (won, lost, no feedback). Same thread and subject in the same month counts as one request.</p>
-      <p class="ar">بدل ما نكتب في شيت Excel بإيدينا، كل quote تتسجل لوحدها في قاعدة بيانات.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Case or quote is saved<small>automatically, with the person's name</small></div><div class="st">Stored in a team list<small>SharePoint List or Dataverse with audit log (D1)</small></div><div class="st">Sales add feedback<small>won, lost, price too high</small></div><div class="st">Monthly report reads it<small>no copy-paste into Excel</small></div></div>
     <div class="note"><span>The current Excel sheet stays view only. The new log starts fresh, or IT imports a copy once.</span></div>
@@ -315,7 +315,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-globe" data-blocks="ID1 H1 D1 W1">
     <header><span class="tn">Task 6</span><h3>Route Globe (routes, chokepoints, transit days, trucking)</h3>
       <p>Shows sea routes from Egypt in km and days, closed chokepoints and alternatives, and truck rates to the Gulf. Most of this runs inside the page itself.</p>
-      <p class="ar">ده أسهل جزء: محتاج بس استضافة ولوجين. الحسابات كلها جوه الصفحة.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">User picks port pair<small>inside the page</small></div><div class="st">Page computes km and days<small>sea km ÷ ~710 per day + port + truck</small></div><div class="st">Trucking offers from a list<small>kept in D1, edited by pricing</small></div><div class="st">Chokepoint status<small>updated by pricing; later from approved news sites (W1)</small></div></div>
   </article>
@@ -323,7 +323,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-sokhna" data-blocks="ID1 H1 D2 I1">
     <header><span class="tn">Task 7</span><h3>Sokhna terminal rule</h3>
       <p>Sokhna has two terminals. Every Sokhna rate must show its terminal, DP World terminal rates come first, and the tool warns before a sales quote uses another terminal's rate.</p>
-      <p class="ar">ده rule جوه الأداة، مش محتاج حاجة كبيرة من IT. المهم إن اسم الـ terminal يبقى موجود في الداتا.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Rate row has a "Terminal" value<small>new column in Rates Hub, or a field from NPM</small></div><div class="st">Tool sorts DP World terminal first<small>rule inside the page</small></div><div class="st">Warning on other terminal<small>"Not DP World terminal, confirm"</small></div></div>
     <div class="note"><span>No new IT block. Only a data question: can the Rates Hub owner add a Terminal column, and does NPM store the terminal on each contract?</span></div>
@@ -332,7 +332,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-market" data-blocks="H1 D1 A1 W1">
     <header><span class="tn">Task 8</span><h3>Market watch and news (GRI, market level)</h3>
       <p>Tracks carrier GRIs and market notes so pricing can set profit from the gap to the market.</p>
-      <p class="ar">لو عايزين الأخبار تتجاب لوحدها، IT لازم يسمح للأداة تفتح مواقع معينة بس.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Approved public sites list<small>carrier news pages, index sites (W1)</small></div><div class="st">Daily job collects headlines<small>company account (A1)</small></div><div class="st">Saved to the team store<small>D1</small></div><div class="st">Pricing reviews before use<small>nothing changes a rate by itself</small></div></div>
   </article>
@@ -340,7 +340,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-report" data-blocks="ID2 D1 A1 BI">
     <header><span class="tn">Task 9</span><h3>Monthly pricing report and dashboards</h3>
       <p>Requests, quotes, win rate, SLA results per month. Today built by hand in Excel and PowerPoint.</p>
-      <p class="ar">التقرير الشهري يتعمل لوحده من نفس الداتا، ومديرينك يشوفوه في Power BI.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Data already in D1<small>cases, quotes, feedback</small></div><div class="st">Power BI report<small>if IT allows a workspace (BI)</small></div><div class="st">Shared with managers only<small>Leads group (ID2)</small></div></div>
   </article>
@@ -348,7 +348,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <article class="task" id="t-npm" data-blocks="I1 I2 S1 AI1">
     <header><span class="tn">Task 10 · later</span><h3>NPM and CARGOES link</h3>
       <p>NPM (Network Pricing Manager) becomes the rate source instead of the Rates Hub. A won quote turns into a booking in CARGOES. Our tool stays the Egypt pricing layer in between.</p>
-      <p class="ar">ده آخر مرحلة: الأسعار من NPM، والحجز يروح CARGOES.</p></header>
+      </header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">NPM Rate Search API<small>read access for Egypt lanes (I1)</small></div><div class="st">Tool applies Egypt rules<small>standard only, profit, Sokhna terminal</small></div><div class="st">Quote won<small>sales feedback</small></div><div class="st">Booking created in CARGOES<small>through its API (I2)</small></div></div>
     <div class="note"><span>The tool runs no AI today. If AI is added later (for example to read emails), it goes through IT and Legal first (AI1).</span></div>
@@ -370,14 +370,14 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
   <div class="eyebrow">Part 5</div>
   <h2>Questions to ask IT on Tuesday</h2>
   <ol class="asks">
-    <li>Where should we host it: SharePoint page, Power Apps, or an Azure web app? Who in IT will own it?<span class="ar">نحطها فين، ومين في IT هيبقى مسؤول عنها؟</span></li>
-    <li>Can you create Entra ID groups for Pricing, Sales, Network and Leads, so the tool shows each person only what their group allows?<span class="ar">ممكن تعملوا جروبات علشان كل واحد يشوف اللي يخصه بس؟</span></li>
-    <li>Which pricing shared mailboxes exist? Can the app get read access to only those boxes, and can sent replies be copied into the shared box?<span class="ar">إيه الـ shared mailboxes الموجودة، وينفع الأداة تقرا منها هي بس؟</span></li>
-    <li>For emails sent to one person directly: do you prefer an Outlook rule that copies them to pricing@, or each person giving consent?<span class="ar">الإيميلات اللي بتيجي لحد بالاسم: نعمل rule ولا كل واحد يوافق؟</span></li>
-    <li>Can the Rates Hub table live in the company database with a service account, so nothing runs on a personal computer?<span class="ar">ينفع حساب للشركة يقرا الـ Rates Hub بدل أي جهاز شخصي؟</span></li>
-    <li>Where should team data live: SharePoint Lists, Dataverse, or Azure SQL? We need an audit log.<span class="ar">الداتا تتحفظ فين، ويكون فيه سجل مين غيّر إيه؟</span></li>
-    <li>Who must approve "My shift" activity tracking: HR, Legal, or both? Until then it stays off.<span class="ar">مين يوافق على متابعة الوقت؟ لحد ما يوافقوا هتفضل مقفولة.</span></li>
-    <li>Can we get read access to the NPM Rate Search API for Egypt lanes later?<span class="ar">ينفع ناخد أسعار من NPM بالـ API بعدين؟</span></li>
+    <li>Where should we host it: SharePoint page, Power Apps, or an Azure web app? Who in IT will own it?</li>
+    <li>Can you create Entra ID groups for Pricing, Sales, Network and Leads, so the tool shows each person only what their group allows?</li>
+    <li>Which pricing shared mailboxes exist? Can the app get read access to only those boxes, and can sent replies be copied into the shared box?</li>
+    <li>For emails sent to one person directly: do you prefer an Outlook rule that copies them to pricing@, or each person giving consent?</li>
+    <li>Can the Rates Hub table live in the company database with a service account, so nothing runs on a personal computer?</li>
+    <li>Where should team data live: SharePoint Lists, Dataverse, or Azure SQL? We need an audit log.</li>
+    <li>Who must approve "My shift" activity tracking: HR, Legal, or both? Until then it stays off.</li>
+    <li>Can we get read access to the NPM Rate Search API for Egypt lanes later?</li>
   </ol>
 </section>
 
