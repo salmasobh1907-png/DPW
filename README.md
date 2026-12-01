@@ -1,15 +1,15 @@
 # DP World Platform – pricing tool prototype (dummy data): IT handover pack
 
-Business area: Ocean Freight Pricing, DP World Egypt · Contact: Salma Ismail (Pricing) · Date: 24 Nov 2026
+Business area: Ocean Freight Pricing, DP World Egypt · Contact: Salma Ismail (Pricing) · Date: 1 Dec 2026
 
 Concept, process design and prototype: **Salma Ismail (Sobh)**, Ocean Freight System & Documentation Executive, 2026. The dated history of the work is in the repository commit log.
 
 **This pack holds dummy data only.** Every carrier, customer, rate, trucking price, person and email in it is invented.
 It holds no passwords, keys, tokens or personal data. It is safe to open, test and read. Share inside DP World only.
 
-- Prototype online (dummy data): https://claude.ai/artifact/5k5VfRvCKzeCJdgmtSMyH6
-- What IT needs to give, task by task (IT Needs Map): https://claude.ai/artifact/FTE1xbhb5gxes5oMrKAWtQ
-- Plain-words overview of the prototype: https://claude.ai/artifact/AcHuKWDAGR9TgNSBSFpe36
+- Start with `docs/Business_Scope.md` (the scope and requirements), then open the prototype.
+- Prototype (dummy data): `app/DP_World_Platform_DEMO.html`, opened in Chrome or Edge. Nothing is installed.
+- What IT needs to give, task by task: `docs/IT_Needs_Map.html`.
 
 Contents: 1 Pack contents · 2 What the tool does · 3 Architecture · 4 Screens and data mapping · 5 Data model ·
 6 Business rules · 7 Integrations: prototype vs production · 8 Security and privacy · 9 What we ask from IT ·
