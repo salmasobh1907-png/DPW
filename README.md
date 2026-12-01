@@ -25,6 +25,7 @@ Contents: 1 Pack contents · 2 What the tool does · 3 Architecture · 4 Screens
 | `data/demo_data.json` | The starting data of the page (the `const DATA = ...` line), as a readable file. |
 | `scripts/` | Python 3 scripts (need `openpyxl`): Excel → data file → page, and back. |
 | `TAB_MAP.csv` | One row per screen: data source → what it shows → what it feeds → where it is saved → production source. Opens in Excel. |
+| `docs/Design_Spec.md` | Design spec for IT: layout, colour / type / spacing tokens, components and their states, breakpoints, accessibility, edge cases. |
 | `docs/DATA_SOURCES.csv` | Data Sources Register for the BTI meeting: one row per data source: who owns it, the cheapest way it reaches the tool, what we ask IT for, the cost, and the open question. Opens in Excel. |
 
 ## 2. What the tool does
