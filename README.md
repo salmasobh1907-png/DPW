@@ -270,7 +270,7 @@ If these services are missing, the page still opens, shows the sample emails and
 ## 11. How to test (about 10 minutes)
 
 1. Open `app/DP_World_Platform_DEMO.html` in Chrome or Edge (or the online link).
-2. Inbox → open request Q-1002 → **Price it** → step 1 shows the rates → **Next** to step 2 (profit and checks) → **Next** to step 3 → **Send offer to sales**. Back in the Inbox the request is under **Submitted** with the clock stopped. (The offline copy of the emails loads by itself; it is also under **Demo tools**.)
+2. Inbox → open request Q-1002 → **Price it** → step 1 shows the rates → **Next** to step 2 (profit and checks) → **Next** to step 3 → **Send offer to sales**. Back in the Inbox the request is under **Submitted** with the clock stopped. (The offline copy of the emails loads by itself. **Demo tools** (offline copy, reset demo) is for rehearsals: it shows only when the page is opened with `?rehearse` at the end of the address.)
 3. Rates & offer: step 1 the route and the rate cards; step 2 buy / profit / sell and the checks; step 3 the offer email. "Alternatives" and "Truck all the way" open with a click on their title.
 4. Switch to **Sales** at the top: buy rates and profit disappear.
 5. Inbox: reassign a request, open Team KPIs, change an SLA in Mailboxes & SLA.

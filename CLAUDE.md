@@ -23,7 +23,7 @@ The next step with IT is in `docs/IT_Needs_Map.html`.
 - **Never open the "Carrier Credentials" sheet.** Never read, copy, store or type passwords, keys or tokens. Salma logs in herself. The app already skips any sheet named like credential/password; keep that.
 - Pages that show **buy rates** are shared **inside DP World only**, never "Anyone with the link".
 - No AI / LLM inside the app. IT confirmed the tool must be **plain rules (keywords, formulas)**, no model calls.
-- Do not send emails. "Send" buttons only open a draft (Outlook/Gmail compose) for a human to send.
+- Do not send emails, and the tool never opens a mail client (Outlook, Gmail or a shared mailbox). Mail buttons copy the ready To / Subject / body text and confirm it as "sent from the shared mailbox (demo)"; in production the shared mailbox sends through Microsoft Graph (README rule 105).
 
 ## 3. Rate rules (the tool must apply these)
 

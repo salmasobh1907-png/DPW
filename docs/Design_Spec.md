@@ -75,6 +75,7 @@ Font: Inter (body), IBM Plex Mono (request numbers, codes). Weights 400, 500, 60
 | Empty state | `.empty` | title (`b`) + one line of help | none |
 | Toast | `.toast` (`#mailToast`) | one line of text | shows 4.5 s, fades out; announced to screen readers |
 | Status line | `.note[aria-live]` next to the action | "Copied", "Saved", "Added…" | announced to screen readers |
+| Dialog | `.uiDlg` via `uiConfirm(text)` / `uiPrompt(text, value)` | confirm (OK / Cancel) or question with a text box (Save / Cancel) | modal; Enter = OK / Save, Esc = Cancel; focus goes to the box or OK; returns the same answers as the browser's confirm / prompt |
 | Notification drawer | `.drawer` | list of alerts | open / closed, closes with the × button |
 | Ask the guide | `.askFab` + `.askPanel` | text button (desktop), icon only (phone) | open / closed (`aria-expanded`) |
 
@@ -117,6 +118,4 @@ tables scroll inside their own box.
 
 ## 7. Known design debt
 
-- 16 native `confirm()` / `prompt()` dialogs (undo a load, remove a row, return a request). They work, but look different from the tool. Replace them with an in-app dialog when the screens are rebuilt.
-- The id `cdMsg` is used twice on the Carrier documents screen; give the second one its own id.
 - About 550 inline `style="…"` attributes in the screen templates. They now use the tokens, but a rebuild should move them into classes.
