@@ -337,6 +337,10 @@ button.kpi{cursor:pointer} button.kpi:hover{border-color:var(--accent)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 /* drawer */
 /* Floating "Ask the guide" help widget — reachable on every screen (plain keyword search, no AI) */
+.who{display:flex;align-items:center;gap:8px}
+.who .lbl{font:700 12.5px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:20px;padding:6px 12px}
+.who .mini{font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--muted)}
+.who .mini:hover{border-color:var(--accent);color:var(--accent)}
 .askFab{position:fixed;right:22px;bottom:22px;z-index:45;min-width:52px;height:52px;padding:0 16px;border-radius:26px;background:var(--accent);color:var(--accent-ink,#fff);border:none;box-shadow:0 8px 22px rgba(8,16,30,.35);cursor:pointer;font:700 14px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;gap:8px}
 .askFab:hover{filter:brightness(1.08)}
 .askFab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
@@ -535,7 +539,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
   </div>
 </div>
 
-<div class="demoBar" role="note">DEMO · <b>All carriers, customers, people and rates on this page are dummy data</b> · no DP World figures · <label>Sales view as <select id="demoSP" aria-label="Sales person for the Sales view"></select></label></div>
+<div class="demoBar" role="note">DEMO · <b>All carriers, customers, people and rates on this page are dummy data</b> · no DP World figures<label hidden>Sales view as <select id="demoSP" aria-label="Sales person for the Sales view"></select></label></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
@@ -572,7 +576,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
   <header class="top">
     <div class="ttl"><h1 id="pgTitle">Rates &amp; offer</h1><div class="sub" id="pgSub"></div></div>
     <div class="gs" id="gs"><input type="search" id="gsQ" placeholder="Search request no., customer, lane…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsRes" aria-label="Search requests, quotes and lanes. Shortcut: slash"><div class="gsRes" id="gsRes" role="listbox" hidden></div></div>
-    <div class="role" id="roleSw" role="group" aria-label="View as" hidden><span class="lbl">View as</span><button id="r-pricing" aria-pressed="true"><svg class="ic sm"><use href="#i-chart"/></svg>Pricing</button><button id="r-sales" aria-pressed="false"><svg class="ic sm"><use href="#i-bag"/></svg>Sales</button></div>
+    <div class="who" id="whoChip"><span class="lbl" id="whoRole">Pricing</span><button class="mini" id="signOut" type="button" title="Sign out and choose a role again">Sign out</button></div><div id="roleSw" hidden><button id="r-pricing"></button><button id="r-sales"></button></div>
     <span class="chipd" title="Source: the Rates Hub, built into the tool"><span class="dot"></span>Rates Hub · <span id="asof3"></span></span>
     <button class="iconbtn" id="noteBtn" aria-pressed="false" aria-label="Show or hide the explanations" title="Show or hide the explanations"><svg class="ic"><use href="#i-help"/></svg></button>
     <button class="iconbtn" id="bell" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><span class="n" id="bellN" hidden></span></button>
@@ -1489,7 +1493,9 @@ try{ svcListRender(); }catch(e){}   // at start-up the dictionary is not ready y
 window.addEventListener("load",()=>{ try{ svcListRender(); }catch(e){} });
 
 // Welcome / sign-in screen: show on open; buttons set the role (in production this is Entra ID SSO)
+window.__signOut=function(){ const ov=document.getElementById("welcomeOv"); if(ov) ov.hidden=false; };
 (function welcome(){ const ov=document.getElementById("welcomeOv"); if(!ov) return;
+  const so=document.getElementById("signOut"); if(so) so.addEventListener("click",()=>{ ov.hidden=false; });
   function enter(r){ try{ setRole(r); }catch(e){} ov.hidden=true; }
   const pB=document.getElementById("wi-pricing"), sB=document.getElementById("wi-sales");
   if(pB) pB.addEventListener("click",()=>enter("pricing"));
@@ -4505,7 +4511,7 @@ function renderNav(){
   document.querySelectorAll("#nav .gbtn").forEach(b=>b.onclick=()=>{ const g=b.dataset.g; if(b.getAttribute("aria-expanded")==="true") NAVOPEN.delete(g); else NAVOPEN.add(g); renderNav(); });
   $("bnav").innerHTML=groups.flatMap(g=>g[1]).map(([k,t,i])=>btn(k,t,i,true)).join("");
   document.querySelectorAll("#nav button[data-k],#bnav button[data-k]").forEach(b=>b.onclick=()=>openTab(b.dataset.k));
-  const cp=canPricing(); $("roleSw").hidden=!cp; document.body.classList.toggle("sales",!isPricing());
+  $("roleSw").hidden=true; document.body.classList.toggle("sales",!isPricing()); { const w=$("whoRole"); if(w) w.textContent=isPricing()?"Pricing":"Sales"; }
   $("r-pricing").setAttribute("aria-pressed",String(isPricing())); $("r-sales").setAttribute("aria-pressed",String(!isPricing()));
   $("footRole").textContent=isPricing()?"Pricing view":"Sales view";
   updateBadges();
