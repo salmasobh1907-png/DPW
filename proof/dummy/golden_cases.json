@@ -1,0 +1,1523 @@
+[
+ {
+  "id": "G01",
+  "rule": "Lowest standard rate, profit 60% of the gap",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "all_in_shipment": 2000.0,
+   "profit": 60,
+   "sell_ocean": 1860.0
+  }
+ },
+ {
+  "id": "G02",
+  "rule": "A surcharge makes the cheaper ocean rate the dearer all-in",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 250,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "all_in_shipment": 2100.0,
+   "profit": 90
+  }
+ },
+ {
+  "id": "G03",
+  "rule": "THC changes who is lowest; profit raised to the floor",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 260,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1840,
+    "surcharges": 0,
+    "thc": 175,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "all_in_shipment": 2015.0,
+   "profit": 30
+  }
+ },
+ {
+  "id": "G04",
+  "rule": "Special contract is never the lowest",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "Special",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1500,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2000,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "profit": 60,
+   "excluded": {
+    "Aurora Lines": "not a standard rate"
+   }
+  }
+ },
+ {
+  "id": "G05",
+  "rule": "Spot rate is never the lowest",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "Spot",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1400,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2100,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "profit": 120,
+   "excluded": {
+    "Aurora Lines": "not a standard rate"
+   }
+  }
+ },
+ {
+  "id": "G06",
+  "rule": "Reefer row is never the lowest dry rate",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "Reefer",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1300,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1950,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "profit": 30
+  }
+ },
+ {
+  "id": "G07",
+  "rule": "No validity date: TBA, never the lowest",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "",
+    "ocean": 1700,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2000,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "excluded": {
+    "Aurora Lines": "no validity date (TBA)"
+   }
+  }
+ },
+ {
+  "id": "G08",
+  "rule": "Expired rate is out",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-05",
+    "ocean": 1700,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2000,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "excluded": {
+    "Aurora Lines": "expired"
+   }
+  }
+ },
+ {
+  "id": "G09",
+  "rule": "Next month's rate is not used yet",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2027-01-01",
+    "valid_to": "2027-01-31",
+    "ocean": 1700,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2000,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "excluded": {
+    "Aurora Lines": "not valid yet"
+   }
+  }
+ },
+ {
+  "id": "G10",
+  "rule": "THC missing: TBA, never the lowest",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1700,
+    "surcharges": 0,
+    "thc": "",
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2000,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "excluded": {
+    "Aurora Lines": "THC missing (TBA)"
+   }
+  }
+ },
+ {
+  "id": "G11",
+  "rule": "Jebel Ali: Sea Glory is suspended",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jebel Ali",
+  "rows": [
+   {
+    "carrier": "Sea Glory",
+    "pol": "Sokhna",
+    "pod": "Jebel Ali",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1500,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jebel Ali",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jebel Ali",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2000,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "excluded": {
+    "Sea Glory": "suspended on this lane"
+   }
+  }
+ },
+ {
+  "id": "G12",
+  "rule": "Jebel Ali: LATT and Cordelia are suspended",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jebel Ali",
+  "rows": [
+   {
+    "carrier": "LATT",
+    "pol": "Sokhna",
+    "pod": "Jebel Ali",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1500,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Cordelia",
+    "pol": "Sokhna",
+    "pod": "Jebel Ali",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1600,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jebel Ali",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Orion Lines",
+    "pol": "Sokhna",
+    "pod": "Jebel Ali",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 2000,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "excluded": {
+    "LATT": "suspended on this lane",
+    "Cordelia": "suspended on this lane"
+   }
+  }
+ },
+ {
+  "id": "G13",
+  "rule": "Sea Glory is not suspended on another lane",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Sea Glory",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1500,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Sea Glory",
+   "excluded": {
+    "Sea Glory": ""
+   }
+  }
+ },
+ {
+  "id": "G14",
+  "rule": "RSCT is a label only: no reordering",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "RSCT",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "DP World Sokhna",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "terminal": "RSCT",
+   "profit": 60
+  }
+ },
+ {
+  "id": "G15",
+  "rule": "One carrier only: no flat profit, the pricer decides",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "profit": null
+  }
+ },
+ {
+  "id": "G16",
+  "rule": "No standard valid complete rate on the lane",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "Special",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": null
+  }
+ },
+ {
+  "id": "G17",
+  "rule": "Gap of 10: profit stays under the next carrier",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1810,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "profit": 5
+  }
+ },
+ {
+  "id": "G18",
+  "rule": "Gap of 20: profit capped at 15",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1820,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "profit": 15
+  }
+ },
+ {
+  "id": "G19",
+  "rule": "Key account: 15% less",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {
+   "key_account": true
+  },
+  "expect": {
+   "profit": 50
+  }
+ },
+ {
+  "id": "G20",
+  "rule": "Five containers: 10% less",
+  "quote_date": "2026-12-10",
+  "qty": 5,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "profit": 55,
+   "all_in_shipment": 10000.0
+  }
+ },
+ {
+  "id": "G21",
+  "rule": "Urgent request: 10% more",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {
+   "urgent": true
+  },
+  "expect": {
+   "profit": 65
+  }
+ },
+ {
+  "id": "G22",
+  "rule": "Lost on price before: 15% less",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {
+   "lost_on_price": true
+  },
+  "expect": {
+   "profit": 50
+  }
+ },
+ {
+  "id": "G23",
+  "rule": "Key account, five containers and lost on price together",
+  "quote_date": "2026-12-10",
+  "qty": 5,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {
+   "key_account": true,
+   "lost_on_price": true
+  },
+  "expect": {
+   "profit": 40
+  }
+ },
+ {
+  "id": "G24",
+  "rule": "Stays under the competitor price that beat us",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {
+   "competitor": 2040
+  },
+  "expect": {
+   "profit": 35
+  }
+ },
+ {
+  "id": "G25",
+  "rule": "Meets the customer's target",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {
+   "target": 2020
+  },
+  "expect": {
+   "profit": 20
+  }
+ },
+ {
+  "id": "G26",
+  "rule": "Target below the buy rate is not a cap",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {
+   "target": 1900
+  },
+  "expect": {
+   "profit": 60
+  }
+ },
+ {
+  "id": "G27",
+  "rule": "B/L fee is per shipment: one container",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 300,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1850,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "all_in_shipment": 2050.0,
+   "profit": null
+  }
+ },
+ {
+  "id": "G28",
+  "rule": "B/L fee is per shipment: ten containers change the lowest",
+  "quote_date": "2026-12-10",
+  "qty": 10,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 300,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1850,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "all_in_shipment": 20300.0,
+   "profit": 30
+  }
+ },
+ {
+  "id": "G29",
+  "rule": "Same all-in: the lower ocean rate first",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1750,
+    "surcharges": 0,
+    "thc": 250,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Delta Marine",
+   "profit": null
+  }
+ },
+ {
+  "id": "G30",
+  "rule": "Profit goes on ocean freight only",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 100,
+    "thc": 200,
+    "bl": 50,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1950,
+    "surcharges": 0,
+    "thc": 250,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "all_in_shipment": 2150.0,
+   "buy_ocean": 1800.0,
+   "profit": 60,
+   "sell_ocean": 1860.0
+  }
+ },
+ {
+  "id": "G31",
+  "rule": "Same carrier, special and standard rows: the standard one",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "Named customer",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1500,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines",
+   "buy_ocean": 1800.0
+  }
+ },
+ {
+  "id": "G32",
+  "rule": "Valid on its last day",
+  "quote_date": "2026-12-10",
+  "qty": 1,
+  "pod": "Jeddah",
+  "rows": [
+   {
+    "carrier": "Aurora Lines",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-10",
+    "ocean": 1800,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   },
+   {
+    "carrier": "Delta Marine",
+    "pol": "Sokhna",
+    "pod": "Jeddah",
+    "terminal": "",
+    "contract_type": "",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "ocean": 1900,
+    "surcharges": 0,
+    "thc": 200,
+    "bl": 0,
+    "telex": 0
+   }
+  ],
+  "flags": {},
+  "expect": {
+   "carrier": "Aurora Lines"
+  }
+ }
+]
