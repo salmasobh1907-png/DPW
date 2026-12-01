@@ -118,4 +118,4 @@ tables scroll inside their own box.
 
 ## 7. Known design debt
 
-- About 550 inline `style="…"` attributes in the screen templates. They now use the tokens, but a rebuild should move them into classes.
+- 217 inline `style="…"` attributes are left in the screen templates (one-off values, or values built from data). The 330 repeated spacing ones are now utility classes (`.u-mt2`, `.u-m-b2h`, `.u-tr`…). A rebuild should turn the rest into component classes.
