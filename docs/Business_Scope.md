@@ -17,7 +17,7 @@ What "done" looks like:
 
 ## 2. Current workflow
 
-The full workflow is in the prototype: Help › Task guide (15 tasks, 76 steps, each with the role that does it). The main flow:
+The full workflow is in the prototype: Help › Task guide (17 topics: a 10-minute tour, 15 tasks and a "where things are" list; 93 steps, each with the role that does it). The main flow:
 
 | # | Step | Who | Today | In the tool |
 |---|---|---|---|---|
