@@ -1428,7 +1428,7 @@ function routeLL(a,b){ const g=graph(new Set()); const na=nearestNode(a), nb=nea
 // services added by the team (pasted from Excel) join the reference list. A port of the rotation the tool has no position for stays in the text and is left off the map.
 const SVC_K="rg-svc-v1", SVC_BASE=DATA.services.length;
 function svcExtraLoad(){ try{ const a=JSON.parse(localStorage.getItem(SVC_K)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-function svcPorts(rot){ return String(rot||"").split(/\s*(?:>|→|,|;| - )\s*/).map(x=>x.trim()).filter(Boolean).map(n=>{ const k=dictPort(n), ll=(DATA.egypt&&DATA.egypt[k])||(DATA.ports&&DATA.ports[k])||null; return ll&&ll.lat!=null?{name:k,lat:ll.lat,lon:ll.lon,egypt:!!(DATA.egypt&&DATA.egypt[k])}:{name:n,off:true}; }); }
+function svcPorts(rot){ return String(rot||"").split(/\s*(?:>|→|,|;| - )\s*/).map(x=>x.trim()).filter(Boolean).map(n=>{ let k=n; try{ k=dictPort(n); }catch(e){} const ll=(DATA.egypt&&DATA.egypt[k])||(DATA.ports&&DATA.ports[k])||null; return ll&&ll.lat!=null?{name:k,lat:ll.lat,lon:ll.lon,egypt:!!(DATA.egypt&&DATA.egypt[k])}:{name:n,off:true}; }); }
 function svcMerge(){ DATA.services.length=SVC_BASE; svcExtraLoad().forEach(x=>{ const P=svcPorts(x.rot); DATA.services.push({name:x.name,alliance:x.alliance||"Own service",lines:x.lines||"",ports:P.filter(p=>!p.off),all:P,freq:x.freq||"",src:x.src||"",read:x.read||"",added:true}); }); }
 function svcParse(txt){ const L=String(txt||"").replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim()); if(L.length<2) return {rows:[],bad:"Paste the table with its header row."}; if(!L[0].includes("\t")) return {rows:[],bad:"Copy the rows from Excel (tab between columns)."}; const cut=l=>l.split("\t").map(x=>x.trim()), H=cut(L[0]).map(h=>h.toLowerCase()), ix=re=>H.findIndex(h=>re.test(h)), I={name:ix(/service|loop|name/),lines:ix(/carrier|line/),alliance:ix(/alliance|group/),rot:ix(/rotation|ports|route/),freq:ix(/frequen/),src:ix(/source/),read:ix(/read/)};
   if(I.name<0||I.rot<0) return {rows:[],bad:"The header row needs Service and Rotation."}; const rows=L.slice(1).map(cut).filter(c=>c[I.name]&&c[I.rot]).map(c=>({name:c[I.name],lines:I.lines>=0?c[I.lines]:"",alliance:I.alliance>=0?c[I.alliance]:"",rot:c[I.rot],freq:I.freq>=0?c[I.freq]:"",src:I.src>=0?c[I.src]:"",read:I.read>=0?c[I.read]:""})); return {rows,bad:rows.length?"":"No rows found under the header."}; }
@@ -1438,7 +1438,8 @@ function svcListRender(){ svcMerge(); const n=DATA.services.length-SVC_BASE;
   $("svcList").querySelectorAll(".svc").forEach(b=>b.onclick=()=>showService(b.dataset.s));
   $("svcLoadB").onclick=()=>{ const P=svcParse($("svcTxt").value); if(P.bad){ $("svcMsg").textContent="Not added. "+P.bad; return; } const A=svcExtraLoad(); P.rows.forEach(r=>{ const i=A.findIndex(x=>x.name.toLowerCase()===r.name.toLowerCase()); if(i>=0) A[i]=r; else A.push(r); }); try{ localStorage.setItem(SVC_K,JSON.stringify(A)); }catch(e){} svcListRender(); const m=$("svcMsg"); if(m) m.textContent="Added "+P.rows.length+" services."; const d=$("svcAddD"); if(d) d.open=true; };
   $("svcClear").onclick=()=>{ try{ localStorage.removeItem(SVC_K); }catch(e){} svcListRender(); }; }
-svcListRender();
+try{ svcListRender(); }catch(e){}   // at start-up the dictionary is not ready yet
+window.addEventListener("load",()=>{ try{ svcListRender(); }catch(e){} });
 function showService(name){
   const s=DATA.services.find(x=>x.name===name); if(!s) return;
   scene.opt=null; scene.svc={line:svcLine(s),ports:s.ports}; scene.main=null; scene.alt=null; scene.from=null; scene.to=null; scene.extra=[];
