@@ -2883,7 +2883,7 @@ async function ibxSendSales(){ const e=IBX.req, b=$("of-gm"), msg=$("of-msg"); i
   await ibxLogFromReq(e,who,M); ibxMarkDone(e.id);
   if(sent){ msg.textContent=`Sent to ${who} at ${IBX_SALES}, as a reply in the same email thread. Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.textContent="Sent ✓"; setTimeout(()=>{ try{ IBX.ck=true; ibxLoad(true); }catch(x){} },4000); }
   else { let ok=false; try{ await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]); ok=true; }catch(x){}
-    msg.textContent=(ok?"In the live tool the shared mailbox sends this to "+who.split(" ")[0]+" by itself, from inside the tool — no window opens. Demo: the quote table is copied so you can paste it.":"Demo: use Copy for Outlook to copy the table.")+` Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.disabled=false; b.textContent="Send offer to "+who.split(" ")[0]+" (sales)"; }
+    msg.textContent=`Demo: shown as sent to ${who.split(" ")[0]}. In the live tool the shared mailbox sends this by itself, from inside the tool — no window opens. Logged as an offer to ${who}: it counts as a quote when ${who.split(" ")[0]} sends it to the customer.`; b.disabled=false; b.textContent="Sent ✓ (demo)"; }
 }
 
 // ================= DEMO: sales person persona, sales person report =================
@@ -2945,7 +2945,7 @@ document.addEventListener("click",async function(ev){
   if(/^mailto:/i.test(href)||/^https?:\/\/(mail\.google\.com|outlook\.(office|office365|live)\.com|outlook\.com)\//i.test(href)){
     ev.preventDefault(); ev.stopPropagation();
     let ok=false; try{ await navigator.clipboard.writeText(mailToText(href)); ok=true; }catch(e){}
-    mailToast(ok?"In the live tool the shared mailbox sends this from inside the tool — no mailbox opens. Demo: the text is copied so you can paste it.":"Demo copy failed. Select the draft text and copy it by hand.");
+    mailToast("Demo: shown as sent. In the live tool the shared mailbox sends this by itself, from inside the tool — no window opens."+(ok?"":" (Copy the draft text by hand if you need it.)"));
   }
 },true);
 function fuLinks(){ const pr=isPricing(); document.querySelectorAll('#p-q button[data-act="fu"]').forEach(b=>{ if(b.previousElementSibling&&b.previousElementSibling.classList.contains("fuMail")) return; const q=QT.items.find(x=>x.id===b.dataset.id); if(!q) return;
