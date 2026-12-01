@@ -2309,13 +2309,17 @@ function cpLoad(){ if(CPD) return CPD; try{ CPD=JSON.parse(localStorage.getItem(
   if(!CPD||typeof CPD!=="object") CPD={"Sahara Feeder":{fmt:"xls",ref:"",val:"month",gaps:"free time",note:"Sample: one sheet a month, every lane in it",seed:true},"Gulf Bridge":{fmt:"mail",ref:"",val:"month",gaps:"validity, transit time",note:"Sample: rates typed in the email text",seed:true},"Aurora Lines":{fmt:"pdf",ref:"Quotation no.",val:"spot",gaps:"free time, terminal",note:"Sample: a PDF quotation with a number; the price holds for a few hours",seed:true}}; return CPD; }
 function cpSave(){ try{ localStorage.setItem(CP_K,JSON.stringify(CPD)); }catch(e){} }
 function cpGet(car){ const P=cpLoad(), k=Object.keys(P).find(x=>lc(x)===lc(dictCar(car||""))); return k?P[k]:null; }
+// One rate per routing: the same carrier, lane, contract type and month can hold a direct rate and a rate via another port.
+// A loaded row updates the row with the same routing. With no routing stated (or "Direct") it updates the direct row, or the only row there is. Any other routing is a new row: a direct rate is never overwritten by a rate via another port.
+function rbRt(v){ const t=lc(Array.isArray(v)?v.join(" + "):String(v||"")).replace(/\s+/g," ").trim(); return /^(direct|dir|-|n\/?a|none|no)?$/.test(t)?"":t; }
+function rbPickOld(C,ts){ if(!C.length) return undefined; const want=rbRt(ts), same=C.find(r=>rbRt(r.ts)===want); if(same) return same; return (!want&&C.length===1)?C[0]:undefined; }
 // the carrier's quotation number, read from the offer text
 function offRef(tx){ const m=String(tx||"").match(/\b(?:quotation|quote|offer|rate agreement|reference|ref)\s*(?:no\.?|number|nr\.?|#|id)?\s*[:#\-]?\s*([A-Z]{0,4}[\-\/]?\d[A-Z0-9\-\/]{4,})/i); return m?m[1].replace(/[.,;]+$/,""):""; }
 // What an offer would change in the Rates Hub: new lanes, price changes (with the difference), rows that stay the same.
 const OFF_BIG=20;   // a price that moves by more than this % is flagged: often a reading mistake or a typing mistake
 function offCompare(book,rows,car){ const B=rbLoad(), imp=book==="imp", out={neu:[],chg:[],same:0,big:0};
   rows.forEach(o0=>{ const o=Object.assign({},o0,{pol:dictPort(o0.pol),pod:dictPort(o0.pod),car:o0.car?dictCar(o0.car):o0.car}); const eg=egyPort(imp?o.pod:o.pol); if(!eg||!o.pod||!o.pol) return; const pol=imp?o.pol:eg, pod=imp?eg:o.pod, ty=lc(o.ctype||"");
-    const cr=o.car||car, mon=o.mon||(rbCtNorm(o.ctype)==="Spot"?rbThisMon():rbGuessMon(o.valid,o.from)), old=B[book].find(r=>lc(r.car)===lc(cr)&&lc(r.pol)===lc(pol)&&lc(r.pod)===lc(pod)&&lc(r.type||"")===lc(rbCtNorm(o.ctype))&&rbMon(r)===mon); if(!old){ if(o.r20||o.r40||o.rf20||o.rf40) out.neu.push(pol+" → "+pod); return; }
+    const cr=o.car||car, mon=o.mon||(rbCtNorm(o.ctype)==="Spot"?rbThisMon():rbGuessMon(o.valid,o.from)), old=rbPickOld(B[book].filter(r=>lc(r.car)===lc(cr)&&lc(r.pol)===lc(pol)&&lc(r.pod)===lc(pod)&&lc(r.type||"")===lc(rbCtNorm(o.ctype))&&rbMon(r)===mon),o.ts); if(!old){ if(o.r20||o.r40||o.rf20||o.rf40) out.neu.push(pol+" → "+pod); return; }
     const d=[]; [["r20","20'"],["r40","40'"],["rf20","20' reefer"],["rf40","40' reefer"]].forEach(([k,l])=>{ const a=old[k], b=o[k]; if(b==null||b===""||!(+b>0)||a==null||+a===+b) return; const pct=Math.round((+b-+a)/+a*100); d.push({l,a:+a,b:+b,pct,big:Math.abs(pct)>OFF_BIG}); });
     if(!d.length){ out.same++; return; } if(d.some(x=>x.big)) out.big++; out.chg.push({id:old.id,lane:pol+" → "+pod,d}); });
   return out; }
@@ -2330,7 +2334,7 @@ function rbFromOffer(book,rows,car,src){ const R={add:0,upd:0,same:0,skip:0,nova
     const n={mon,qref:o.qref||null,car:cr,pol:imp?o.pol:eg,pod:imp?eg:o.pod,r20:o.r20||null,r40:o.r40||null,cur:o.cur||null,valid:o.valid||null,ft:o.ft||null,cmt:String(o.cmt||"").slice(0,300)||null};
     if(!imp) Object.assign(n,{rf20:o.rf20||null,rf40:o.rf40||null,tt:o.tt==null?null:o.tt,ts:(Array.isArray(o.ts)?o.ts.join(" + "):o.ts)||null,thc20:o.thc20==null?null:o.thc20,thc40:o.thc40==null?null:o.thc40,type:rbCtNorm(o.ctype)||null});
     const noVal=!n.valid&&!n.type; let hasRate=[n.r20,n.r40,n.rf20,n.rf40].some(v=>v>0); const ty=lc(n.type||"");
-    const old=B[book].find(r=>lc(r.car)===lc(cr)&&lc(r.pol)===lc(n.pol)&&lc(r.pod)===lc(n.pod)&&lc(r.type||"")===ty&&rbMon(r)===mon);
+    const old=rbPickOld(B[book].filter(r=>lc(r.car)===lc(cr)&&lc(r.pol)===lc(n.pol)&&lc(r.pod)===lc(n.pod)&&lc(r.type||"")===ty&&rbMon(r)===mon),n.ts);
     if(old){ const m=Object.assign({},old); let ch=0, held=false; Object.keys(n).forEach(k=>{ if(k==="cmt"||k==="car"||k==="pol"||k==="pod"||k==="mon") return; if(n[k]==null||n[k]==="") return; if(noVal&&/^(r20|r40|rf20|rf40)$/.test(k)&&String(old[k]==null?"":old[k])!==String(n[k])) held=true; if(String(old[k]==null?"":old[k])!==String(n[k])){ m[k]=n[k]; ch++; } });
       if(held&&m.valid){ m.valid=null; ch++; } if(held) R.noval++; if(!ch){ R.same++; return; } snap.push({id:old.id,before:JSON.parse(JSON.stringify(old))}); rbEdit(book,old.id,m,why); R.upd++; R.ids.push(old.id); return; }
     if(!hasRate){ R.skip++; return; } if(noVal) R.noval++; const row={}; Object.keys(n).forEach(k=>{ if(n[k]!=null&&n[k]!=="") row[k]=n[k]; }); if(!row.cur) row.cur="USD"; if(!imp&&(row.thc20!=null||row.thc40!=null)) row.thccur=o.thccur||"USD";
