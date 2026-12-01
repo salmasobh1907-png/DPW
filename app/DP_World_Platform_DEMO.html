@@ -107,7 +107,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .role{display:inline-grid;grid-auto-flow:column;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-1);gap:var(--sp-0)}
 .role button{display:flex;align-items:center;gap:var(--sp-1h);border:0;background:none;padding:var(--sp-1) var(--sp-3);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:600;color:var(--muted);cursor:pointer}
 .role button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 0 0 1px var(--line)}
-.role .lbl{font-size:var(--fs-xs);color:var(--faint);padding:0 var(--sp-1h) 0 var(--sp-1);align-self:center}
+.role .lbl{font-size:var(--fs-xs);color:var(--muted);padding:0 var(--sp-1h) 0 var(--sp-1);align-self:center}
 .chipd{display:flex;align-items:center;gap:var(--sp-1h);font-size:var(--fs-xs);color:var(--muted);padding:var(--sp-1) var(--sp-2h);border:1px solid var(--line);border-radius:var(--r-md);white-space:nowrap}
 .chipd .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
 .iconbtn{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -186,7 +186,7 @@ textarea.ta,.ta{font-size:var(--fs-sm);line-height:1.45;resize:vertical}
 .avWrap{margin:var(--sp-2h) 0}
 .avWrap>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:var(--sp-2);font:600 var(--fs-sm)/1 Inter,system-ui,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-pill);padding:var(--sp-2) var(--sp-4)}
 .avWrap>summary::-webkit-details-marker{display:none}
-.avWrap>summary::after{content:" \25BE";color:var(--faint)}
+.avWrap>summary::after{content:" \25BE";color:var(--muted)}
 .avWrap>summary b{color:var(--ink)}
 .avWrap[open]>summary{margin-bottom:var(--sp-1h)}
 .avWrap .avBar{margin:0}
@@ -381,7 +381,7 @@ button.kpi{cursor:pointer} button.kpi:hover{border-color:var(--accent)}
 .welcomeCard .signin span{font-size:var(--fs-xs);color:var(--muted)}
 .welcomeCard .signin .ri{width:30px;height:30px;flex:none;color:var(--accent)}
 .welcomeCard .entra{margin:var(--sp-5) 0 0;font-size:var(--fs-xs);color:var(--muted);border-top:1px solid var(--line);padding-top:var(--sp-4)}
-.welcomeCard .ddnote{margin:var(--sp-2h) 0 0;font-size:var(--fs-xs);color:var(--faint)}
+.welcomeCard .ddnote{margin:var(--sp-2h) 0 0;font-size:var(--fs-xs);color:var(--muted)}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(10,20,40,.18);z-index:40;display:flex;flex-direction:column;padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px)}
 .drawer header{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-4) var(--sp-4);border-bottom:1px solid var(--line)}
 .drawer header h2{margin:0;font-size:var(--fs-lg);font-weight:600}
@@ -555,6 +555,20 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
 .empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);padding:var(--sp-6) var(--sp-4);line-height:1.45}
 .empty b{color:var(--ink);font-size:var(--fs-md)}
 .emptyPick{min-height:180px;justify-content:center;border:0}
+
+/* ===== Accessibility (design pass, step 4) ===== */
+.skip{position:absolute;left:var(--sp-2);top:-60px;z-index:100000;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-md);background:var(--accent);color:var(--accent-ink);font-weight:600;text-decoration:none}
+.skip:focus{top:var(--sp-2)}
+/* one visible focus ring on every control, light and dark */
+:is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:is(input,select,textarea):focus-visible{outline-offset:1px}
+.csRow:focus-visible,.ibxRow:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* touch screens: every control at least 44px tall */
+@media (pointer:coarse){
+  :is(.mini,.btn,.seg button,.subsw button,.csChip,.lsteps button,.gsRes button,.iconbtn),input:not([type=checkbox]):not([type=radio]),select{min-height:44px}
+  .iconbtn{min-width:44px}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
@@ -572,6 +586,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
   </div>
 </div>
 
+<a class="skip" href="#work">Skip to the work area</a>
 <div class="demoBar" role="note">DEMO · <b>All carriers, customers, people and rates on this page are dummy data</b> · no DP World figures<label hidden>Sales view as <select id="demoSP" aria-label="Sales person for the Sales view"></select></label></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
@@ -2650,7 +2665,7 @@ function renderReq(){
     renewTxt=n=>{ const L=renew(n); return L.length?"\n\nLanes we need your new rates for ("+L.length+"), ended or ending soon:\n"+L.map(r=>"- "+r.pol+" to "+r.pod+(r.valid?" (current rate valid until "+fmtDate(r.valid)+")":" (validity not confirmed)")).join("\n"):""; }, nRenew=names.reduce((a,n)=>a+renew(n).length,0);
   card.innerHTML=`<h3>Monthly rate request</h3>
     <div class="kv"><b>Subject</b><span class="mono">${esc(subj)}</span><b>To renew</b><span>${nRenew} lane${nRenew===1?"":"s"} have no ${nmQ?esc(nmQ.name):"next month"} rate yet. Each carrier's email lists its own lanes, so one email per carrier covers them all.</span><b>Progress</b><span>${nSent} of ${names.length} lines asked ${nSent===names.length&&names.length?'<span class="ok-t">all done</span>':""}</span></div>
-    <details style="margin-top:var(--sp-2)"><summary class="note" style="cursor:pointer">Email text (edit before sending)</summary><textarea id="rq-body" rows="12" class="ta" style="margin-top:var(--sp-1h)">${esc(reqBody(M))}</textarea></details>
+    <details style="margin-top:var(--sp-2)"><summary class="note" style="cursor:pointer">Email text (edit before sending)</summary><textarea id="rq-body" aria-label="Email text" rows="12" class="ta" style="margin-top:var(--sp-1h)">${esc(reqBody(M))}</textarea></details>
     <div class="qact" style="margin-top:var(--sp-2)"><button class="mini ok" id="rq-bcc">One email to all · copy BCC list</button><span class="note" id="rq-msg" aria-live="polite"></span></div>
     <div class="list" style="margin-top:var(--sp-2)">${names.map((n,i)=>`<div class="qal ${sent[n]?"fu":"warn"}"><span><i class="sev"></i><b>${esc(n)}</b> · ${C[n].length} contact${C[n].length>1?"s":""}${renew(n).length?` · <b>${renew(n).length} lane${renew(n).length>1?"s":""} to renew</b>`:""}${sent[n]?` · <span class="ok-t">opened ${esc(shortDate(sent[n]))}</span>`:""}<br><small title="${esc(C[n].join("; "))}">${esc(C[n].slice(0,2).join("; "))}${C[n].length>2?` +${C[n].length-2}`:""}</small></span><span class="qact"><a class="mini" data-rq="${i}" href="#">Email</a>${canSave?`<button class="mini" data-ed="${i}">Edit</button>`:""}</span></div><div data-edf="${i}" hidden></div>`).join("")}</div>
     <p class="note xp" style="margin-top:var(--sp-1h)">Carrier contacts are kept in the tool (sample rows in this demo; sales mailboxes only: invoicing, ops and CS left out). ${canSave?"Edit saves for the whole team.":"Pricing can edit the list."} Ask on the 25th so rates arrive before the 1st.</p>`;
@@ -2939,7 +2954,7 @@ function renderRep(){
   const R=(typeof IBX!=="undefined"?IBX.items:[]).filter(e=>e.kind!=="offer"&&ibxWho(e)===who);
   const tile=(k,v,sub)=>`<div class="repT"><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
   c.innerHTML=`<h3>Sales person report</h3><p class="note xp" style="margin:-4px 0 var(--sp-2h)">Everything one sales person brought in: requests, quotes, results, TEU and feedback. Demo: dummy data.</p>
-   <div class="qact" style="margin-bottom:var(--sp-3)"><select id="repWho">${names.map(n=>`<option ${n===who?"selected":""}>${esc(n)}</option>`).join("")}</select><select id="repPer"><option value="all">All time</option><option value="month">This month</option><option value="3m">Last 3 months</option></select></div>
+   <div class="qact" style="margin-bottom:var(--sp-3)"><select id="repWho" aria-label="Sales person">${names.map(n=>`<option ${n===who?"selected":""}>${esc(n)}</option>`).join("")}</select><select id="repPer" aria-label="Period"><option value="all">All time</option><option value="month">This month</option><option value="3m">Last 3 months</option></select></div>
    <div class="repGrid">${tile("Opportunities (quotes)",s.n,R.length?R.length+" request"+(R.length>1?"s":"")+" by email in the inbox":"")}${tile("Won",s.won,teuW+" TEU")}${tile("Lost",s.lost,"")}${tile("Waiting",s.pending+s.expired,s.expired?s.expired+" expired":"")}${tile("Hit ratio",s.n?s.hit+"%":"—","won ÷ all quotes")}${tile("TEU won / quoted",teuW+" / "+teuQ,"20' = 1 TEU, 40' = 2 TEU")}${tile("Profit on won quotes","USD "+money(prof),"sell minus buy × containers")}${tile("Feedback sent",F.length,F.filter(f=>f.reply).length+" answered by pricing")}</div>
    <div class="two" style="margin-top:var(--sp-3);align-items:start"><div><b class="note">Why quotes were lost</b>${Object.keys(reasons).length?`<ul class="repL">${Object.entries(reasons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<li>${esc(r)} <span class="mono">× ${n}</span></li>`).join("")}</ul>${gapAvg!=null?`<p class="note" style="margin:var(--sp-1h) 0 0">Our sell was on average <b>USD ${money(Math.abs(gapAvg))} ${gapAvg>=0?"above":"below"}</b> the competitor price, on ${gapQ.length} lost quote${gapQ.length>1?"s":""} where the customer said it.</p>`:""}`:'<p class="note">No lost quotes in this period.</p>'}</div>
    <div><b class="note">Latest feedback</b>${F.length?`<ul class="repL">${F.slice(0,3).map(f=>`<li><b>${esc(f.type||"")}</b> · ${esc(f.pol||"")} → ${esc(f.pod||"")}${f.price?" · USD "+money(f.price):""}<br><small>${esc(String(f.text||"").slice(0,120))}</small></li>`).join("")}</ul>`:'<p class="note">No feedback in this period.</p>'}</div></div>`;
@@ -4315,21 +4330,21 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
    ${(()=>{ const D=dictLoad().items, q=(RBV.dq||"").toLowerCase(), T={col:"Column",port:"Port",car:"Carrier"}, L=D.filter(x=>x.m!=="-"&&(!q||(x.w+" "+(x.t==="col"?DICT_COL[x.m]:x.m)).toLowerCase().includes(q))), mine=D.filter(x=>!x.seed).length;
      return `<details class="csLog" style="margin-top:var(--sp-3)"${RBV.dict?" open":""} id="rbDictD"><summary>Dictionary · ${D.length} words <span class="note">· different words, one meaning · ${mine} added by the team</span></summary>
       <p class="note" style="margin:var(--sp-2) 0">When a carrier writes “40HQ”, “Dest” or “Jedda”, the tool looks the word up here. A word it does not know is asked once, when a file is read, and kept.</p>
-      <div class="qact"><select id="dcT" style="width:auto"><option value="col">Column name</option><option value="port">Port name</option><option value="car">Carrier name</option></select><input type="text" id="dcW" placeholder="the word as the carrier writes it" style="max-width:240px"><span class="note">means</span><span id="dcMw"><select id="dcM" style="width:auto">${Object.keys(DICT_COL).filter(k=>k!=="-").map(k=>`<option value="${k}">${esc(DICT_COL[k])}</option>`).join("")}</select></span><button class="mini ok" id="dcAdd">Add</button><input type="search" id="dcQ" placeholder="Find a word" value="${esc(RBV.dq||"")}" style="max-width:180px;margin-left:auto"></div>
+      <div class="qact"><select id="dcT" aria-label="Kind of entry" style="width:auto"><option value="col">Column name</option><option value="port">Port name</option><option value="car">Carrier name</option></select><input type="text" id="dcW" placeholder="the word as the carrier writes it" style="max-width:240px"><span class="note">means</span><span id="dcMw"><select id="dcM" aria-label="What it means" style="width:auto">${Object.keys(DICT_COL).filter(k=>k!=="-").map(k=>`<option value="${k}">${esc(DICT_COL[k])}</option>`).join("")}</select></span><button class="mini ok" id="dcAdd">Add</button><input type="search" id="dcQ" placeholder="Find a word" value="${esc(RBV.dq||"")}" style="max-width:180px;margin-left:auto"></div>
       <details style="margin-top:var(--sp-1h)"><summary class="note">Or paste a list of carriers from Excel</summary><textarea id="dcCarTxt" rows="3" placeholder="Paste with the header row: Carrier, Code, Aliases, Misspellings (several aliases separated by ; )" style="width:100%;margin-top:var(--sp-1h)"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="dcCarLoad">Teach these carriers</button><span class="note" id="dcCarMsg" aria-live="polite"></span></div><p class="note" style="margin-top:var(--sp-1)">Each name, code and spelling is kept as that carrier. After that the tool knows the carrier in an email, in a pasted table and in the terminal suggestions.</p></details>
       <div class="csTblW" style="margin-top:var(--sp-2);max-height:300px;overflow:auto"><table class="csTbl"><thead><tr><th>Kind</th><th>The word</th><th>Means</th><th>From</th><th></th></tr></thead><tbody>${L.slice(0,300).map(x=>`<tr><td>${T[x.t]||x.t}</td><td class="mono">${esc(x.w)}</td><td><b>${esc(x.t==="col"?(DICT_COL[x.m]||x.m):x.m)}</b></td><td class="note">${x.seed?"starting list":esc(x.by||"team")}</td><td><button class="mini bad" data-dcx="${esc(x.t+"|"+x.w)}">Remove</button></td></tr>`).join("")||'<tr><td colspan="5" class="note">No word matches.</td></tr>'}</tbody></table></div></details>`; })()}
    ${(()=>{ const P=cpLoad(), K=Object.keys(P).sort();
      return `<details class="csLog" style="margin-top:var(--sp-3)"${RBV.cp?" open":""} id="rbCpD"><summary>How each carrier sends its rates · ${K.length} <span class="note">· format, quote reference, how long the price holds, what is usually missing</span></summary>
       <p class="note" style="margin:var(--sp-2) 0">When an offer from the carrier is read, this shows as a hint; a carrier whose price holds for hours loads as Spot; the carrier's quotation number is kept on the row.</p>
-      <div class="qact"><input type="text" id="cpCar" list="rbCars" placeholder="Carrier" style="max-width:170px"><select id="cpFmt" style="width:auto">${Object.keys(CP_FMT).map(k=>`<option value="${k}">${CP_FMT[k]}</option>`).join("")}</select><input type="text" id="cpRef" placeholder="Reference name, e.g. Quotation no." style="max-width:210px"><select id="cpVal" style="width:auto">${Object.keys(CP_VAL).map(k=>`<option value="${k}">${CP_VAL[k]}</option>`).join("")}</select><input type="text" id="cpGaps" placeholder="Usually missing, e.g. free time" style="max-width:210px"><button class="mini ok" id="cpAdd">Save</button></div>
+      <div class="qact"><input type="text" id="cpCar" list="rbCars" placeholder="Carrier" style="max-width:170px"><select id="cpFmt" aria-label="Format" style="width:auto">${Object.keys(CP_FMT).map(k=>`<option value="${k}">${CP_FMT[k]}</option>`).join("")}</select><input type="text" id="cpRef" placeholder="Reference name, e.g. Quotation no." style="max-width:210px"><select id="cpVal" aria-label="Value" style="width:auto">${Object.keys(CP_VAL).map(k=>`<option value="${k}">${CP_VAL[k]}</option>`).join("")}</select><input type="text" id="cpGaps" placeholder="Usually missing, e.g. free time" style="max-width:210px"><button class="mini ok" id="cpAdd">Save</button></div>
       <div class="csTblW" style="margin-top:var(--sp-2)"><table class="csTbl"><thead><tr><th>Carrier</th><th>Sends</th><th>Reference</th><th>Price holds for</th><th>Usually missing</th><th>Note</th><th></th></tr></thead><tbody>${K.map(k=>`<tr><td><b>${esc(k)}</b></td><td>${esc(CP_FMT[P[k].fmt]||"")}</td><td>${esc(P[k].ref||"—")}</td><td>${esc(CP_VAL[P[k].val]||"")}</td><td>${esc(P[k].gaps||"—")}</td><td class="note">${esc(P[k].note||"")}</td><td><button class="mini bad" data-cpx="${esc(k)}">Remove</button></td></tr>`).join("")||'<tr><td colspan="7" class="note">No carrier yet.</td></tr>'}</tbody></table></div></details>`; })()}
    ${(()=>{ const K=carKnown(); if(RBV.cc&&!K.includes(RBV.cc)) RBV.cc=""; return `<details class="csLog" style="margin-top:var(--sp-3)"${RBV.ccOpen?" open":""} id="rbCarD"><summary>Carriers · ${K.length} <span class="note">· one card per carrier: its names, rates, terminals, services, how it sends offers, vessels seen</span></summary>
       <p class="note" style="margin:var(--sp-2) 0">The card is put together from the tool's own tables. Nothing is typed here: to change a line, change it in its table.</p>
-      <div class="qact"><select id="ccSel" style="width:auto;max-width:280px"><option value="">Pick a carrier</option>${K.map(k=>`<option${k===RBV.cc?" selected":""}>${esc(k)}</option>`).join("")}</select></div>${RBV.cc?carCardHtml(RBV.cc):""}</details>`; })()}
+      <div class="qact"><select id="ccSel" aria-label="Carrier" style="width:auto;max-width:280px"><option value="">Pick a carrier</option>${K.map(k=>`<option${k===RBV.cc?" selected":""}>${esc(k)}</option>`).join("")}</select></div>${RBV.cc?carCardHtml(RBV.cc):""}</details>`; })()}
    ${(()=>{ const M=tmLoad().map, ports=[...new Set(EG_TERM.map(x=>x[0]))];
      return `<details class="csLog" style="margin-top:var(--sp-3)"${RBV.tm?" open":""} id="rbTermD"><summary>Terminals in Egypt · ${EG_TERM.length} terminals · ${M.length} carrier${M.length===1?"":"s"} placed <span class="note">· which terminal each port has, who runs it, and where each carrier loads</span></summary>
       <p class="note" style="margin:var(--sp-2) 0">THC and free time can differ between two terminals of the same port. Place a carrier on its terminal once: its rates from that port then show the terminal. In Sokhna a rate that loads at RSCT carries a red "RSCT terminal" label, for information; it is listed and quoted like any other rate.</p>
-      <div class="qact"><input type="text" id="tmCar" list="rbCars" placeholder="Carrier" style="max-width:170px"><select id="tmPT" style="width:auto">${EG_TERM.map((x,i)=>`<option value="${i}">${esc(x[0])} · ${esc(x[1])}</option>`).join("")}</select><button class="mini ok" id="tmAdd">Place the carrier</button></div>
+      <div class="qact"><input type="text" id="tmCar" list="rbCars" placeholder="Carrier" style="max-width:170px"><select id="tmPT" aria-label="Port and terminal" style="width:auto">${EG_TERM.map((x,i)=>`<option value="${i}">${esc(x[0])} · ${esc(x[1])}</option>`).join("")}</select><button class="mini ok" id="tmAdd">Place the carrier</button></div>
       ${(()=>{ const S=termSugg().filter(g=>g.st!=="placed"); return S.length?`<div class="list" style="margin-top:var(--sp-2)"><b style="font-size:var(--fs-sm)">Suggested from the carrier emails · ${S.length}</b>${S.map(g=>`<div class="qal ${g.st==="differs"?"warn":"fu"}"><span><i class="sev"></i><b>${esc(g.car)}</b> · ${esc(g.port)} · ${esc(g.term)}<br><small>named in ${g.n} email${g.n===1?"":"s"}${g.last?" · last "+esc(fmtDate(g.last.slice(0,10))):""}${g.st==="differs"?" · placed on "+esc(g.was)+" now":""} · ${g.conf}</small></span><button class="mini ok" data-tmsug="${esc(g.car+"|"+g.port+"|"+g.term+"|"+g.conf)}">Place it</button></div>`).join("")}</div>`:""; })()}
       <details style="margin-top:var(--sp-1h)"><summary class="note">Or paste the whole table from Excel</summary><textarea id="tmTxt" rows="3" placeholder="Paste with the header row: Port, Terminal, Carrier, Confidence" style="width:100%;margin-top:var(--sp-1h)"></textarea><div class="qact" style="margin-top:var(--sp-1h)"><button class="mini ok" id="tmPaste">Load the table</button><button class="mini" id="tmClear">Empty the table</button><span class="note" id="tmMsg" aria-live="polite"></span></div><p class="note" style="margin-top:var(--sp-1)">A row marked Low or TBD is kept in the list but does not label a rate until it is confirmed.</p></details>
       ${M.length?`<div class="csTblW" style="margin-top:var(--sp-2)"><table class="csTbl"><thead><tr><th>Carrier</th><th>Port</th><th>Loads at</th><th>How sure</th><th></th></tr></thead><tbody>${M.map((x,i)=>`<tr><td><b>${esc(x.car)}</b></td><td>${esc(x.port)}</td><td>${esc(x.term)}</td><td>${x.conf?`<span class="pill ${/^high/i.test(x.conf)?"won":/^(low|tbd)/i.test(x.conf)?"lost":"pending"}">${esc(x.conf)}</span>`:'<span class="note">placed by the team</span>'}</td><td><button class="mini" data-tmr="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="note" style="margin-top:var(--sp-2)">No carrier placed yet. The carrier names its terminal in the booking confirmation and on its schedule.</p>'}
@@ -4351,7 +4366,7 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
   box.querySelectorAll("[data-rbn]").forEach(b=>b.onclick=()=>{ const k=b.dataset.rbn; if(k==="next"){ openTab("req"); return; } if(k==="susp"){ RBV.sus=true; again(); const d=$("rbSusD"); if(d) d.scrollIntoView({block:"start"}); return; } if(k==="all"){ RBV.miss=false; RBV.need=null; } else if(k==="miss"){ RBV.miss=!RBV.miss; RBV.need=null; } else { RBV.need=RBV.need===k?null:k; RBV.miss=false; } RBV.valid=false; again(); }); { const lf=$("rbFile"); if(lf) lf.onclick=()=>{ openTab("off"); try{ $("o-dir").value=RBV.book==="imp"?"imp":"exp"; $("o-dir").dispatchEvent(new Event("change")); }catch(e){} }; }
   $("rbAddB").onclick=()=>{ RBV.add=!RBV.add; RBV.edit=null; again(); };
   const rs=$("rbReset"); if(rs) rs.onclick=()=>{ if(!confirm("Drop every change to the Rates Hub made in this browser and start again from the sample rows?")) return; try{ localStorage.removeItem(RB_K); }catch(e){} location.reload(); };
-  { const dd=$("rbDictD"); if(dd){ dd.ontoggle=()=>{ RBV.dict=dd.open; }; const tsel=$("dcT"), mw=$("dcMw"), setM=()=>{ mw.innerHTML=tsel.value==="col"?`<select id="dcM" style="width:auto">${Object.keys(DICT_COL).filter(k=>k!=="-").map(k=>`<option value="${k}">${esc(DICT_COL[k])}</option>`).join("")}</select>`:`<input type="text" id="dcM" list="${tsel.value==="port"?"ports":"rbCars"}" placeholder="${tsel.value==="port"?"the port name in the tool":"the carrier name in the tool"}" style="max-width:220px">`; }; tsel.onchange=setM;
+  { const dd=$("rbDictD"); if(dd){ dd.ontoggle=()=>{ RBV.dict=dd.open; }; const tsel=$("dcT"), mw=$("dcMw"), setM=()=>{ mw.innerHTML=tsel.value==="col"?`<select id="dcM" aria-label="What it means" style="width:auto">${Object.keys(DICT_COL).filter(k=>k!=="-").map(k=>`<option value="${k}">${esc(DICT_COL[k])}</option>`).join("")}</select>`:`<input type="text" id="dcM" list="${tsel.value==="port"?"ports":"rbCars"}" placeholder="${tsel.value==="port"?"the port name in the tool":"the carrier name in the tool"}" style="max-width:220px">`; }; tsel.onchange=setM;
       { const cb=$("dcCarLoad"); if(cb) cb.onclick=()=>{ const P=carListParse($("dcCarTxt").value); if(P.bad){ $("dcCarMsg").textContent="Not loaded. "+P.bad; return; } let n=0; P.rows.forEach(r=>r.words.forEach(w=>{ dictSet("car",w,r.car,rbWho()); n++; })); RBV.dict=true; after("Taught "+P.rows.length+" carriers ("+n+" names, codes and spellings)."); }; }
       $("dcAdd").onclick=()=>{ const w=$("dcW").value.trim(), m=$("dcM").value.trim(); if(!w||!m){ refuse("Not added. Type the word and what it means."); return; } dictSet(tsel.value,w,m,rbWho()); RBV.dict=true; after("Added to the dictionary: “"+esc(w)+"” means "+esc(tsel.value==="col"?DICT_COL[m]:m)+"."); };
       const dq=$("dcQ"); dq.oninput=()=>{ RBV.dq=dq.value; RBV.dict=true; again(); const n=$("dcQ"); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } };
@@ -5340,5 +5355,28 @@ window.__route = route;
 })();
 </script>
 
+
+<script>
+/* Accessibility helper (design pass, step 4): gives every input, select and textarea an
+   accessible name when the screen did not set one. Reads the table column header, the
+   placeholder or the title. UI only: it never changes values, rules or data. */
+(function(){
+  function nameOf(el){
+    var td=el.closest("td,th");
+    if(td){ var tr=td.parentElement, tbl=td.closest("table");
+      if(tbl&&tr){ var i=Array.prototype.indexOf.call(tr.children,td), th=tbl.querySelector("thead tr")||tbl.querySelector("tr");
+        if(th&&th.children[i]&&th.children[i]!==td){ var t=th.children[i].textContent.trim(); if(t) return t; } } }
+    return (el.getAttribute("placeholder")||el.getAttribute("title")||"").trim();
+  }
+  function fix(root){
+    (root.querySelectorAll?root:document).querySelectorAll("input:not([type=hidden]),select,textarea").forEach(function(el){
+      if(el.getAttribute("aria-label")||el.getAttribute("aria-labelledby")||(el.labels&&el.labels.length)) return;
+      var n=nameOf(el); if(n) el.setAttribute("aria-label",n);
+    });
+  }
+  var t=null; new MutationObserver(function(){ clearTimeout(t); t=setTimeout(function(){ fix(document); },120); }).observe(document.body,{childList:true,subtree:true});
+  fix(document);
+})();
+</script>
 </body>
 </html>
