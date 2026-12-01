@@ -210,6 +210,7 @@ In production the cases must move to the database (see section 9).
 51. A booking changed by the line: the requester is told too. Two drafts, one to the shipper and one to the requester (the sales person or office that asked), and one tick "Both told".
 10. Spot rates only when the carrier says spot; valid for that sailing only.
 11. Sales work with the selling rate: it is what they send to the customer. Buying rates, profit and the market band are on the pricing and ops screens.
+102. Ask the guide is a floating button (bottom-right of every screen). It opens a small panel with the same keyword search over the task guide and glossary (plain word matching, English / Arabic / Franco, no model), and a ticket to the tool owner when nothing matches. It replaces the in-page "Ask the guide" card.
 
 ## 7. Integrations: prototype vs production
 

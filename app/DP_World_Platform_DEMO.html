@@ -336,6 +336,18 @@ button.kpi{cursor:pointer} button.kpi:hover{border-color:var(--accent)}
 .dhead h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.01em}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 /* drawer */
+/* Floating "Ask the guide" help widget — reachable on every screen (plain keyword search, no AI) */
+.askFab{position:fixed;right:22px;bottom:22px;z-index:45;min-width:52px;height:52px;padding:0 16px;border-radius:26px;background:var(--accent);color:var(--accent-ink,#fff);border:none;box-shadow:0 8px 22px rgba(8,16,30,.35);cursor:pointer;font:700 14px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;gap:8px}
+.askFab:hover{filter:brightness(1.08)}
+.askFab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.askPanel{position:fixed;right:22px;bottom:86px;z-index:46;width:min(410px,calc(100vw - 40px));max-height:min(640px,calc(100vh - 130px));overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 56px rgba(8,16,30,.42)}
+.askPanel[hidden]{display:none}
+.askPanelHd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);padding:12px 14px 6px;border-bottom:1px solid var(--line);z-index:1}
+.askPanelHd b{font:700 14px/1 Inter,system-ui,sans-serif}
+.askPanelHd button{background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+.askPanel .card{border:none;box-shadow:none;margin:0;padding:12px 14px}
+.askPanel .card>h4{display:none}
+@media(max-width:560px){.askFab{bottom:78px;right:14px}.askPanel{bottom:140px;right:10px;left:10px;width:auto}}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(10,20,40,.18);z-index:40;display:flex;flex-direction:column;padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px)}
 .drawer header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
 .drawer header h2{margin:0;font-size:15.5px;font-weight:650}
@@ -536,6 +548,11 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
     <button class="iconbtn" id="bell" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><span class="n" id="bellN" hidden></span></button>
     <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark"><svg class="ic"><use href="#i-moon" id="themeIc"/></svg></button>
   </header>
+  <button class="askFab" id="askFab" type="button" aria-label="Ask the guide" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg>Ask</button>
+  <aside class="askPanel" id="askPanel" role="dialog" aria-label="Ask the guide" hidden>
+    <div class="askPanelHd"><b>Ask the guide</b><button id="askClose" type="button" aria-label="Close">×</button></div>
+    <div class="card" id="askCard"></div>
+  </aside>
   <main class="work" id="work">
     <!-- Overview (pricing) -->
     <section class="pane" id="p-home" hidden></section>
@@ -723,7 +740,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
 
     <section class="pane info" id="p-info" hidden>
       <p class="note" id="authorLine" style="margin:0 0 10px">Concept, process design and prototype: <b>Salma Ismail (Sobh)</b>, 2026.</p>
-      <div class="card" id="askCard"></div>
+      <p class="note" style="margin:0 0 10px">Ask the guide: use the <b>Ask</b> button at the bottom-right of any screen.</p>
       <div class="card" id="guideCard"></div>
       <div class="card" id="glCard"></div>
       <div class="card" id="bkCard"><h4>Backup <span class="note">· your work is saved in this browser only</span></h4>
@@ -1440,6 +1457,17 @@ function svcListRender(){ svcMerge(); const n=DATA.services.length-SVC_BASE;
   $("svcClear").onclick=()=>{ try{ localStorage.removeItem(SVC_K); }catch(e){} svcListRender(); }; }
 try{ svcListRender(); }catch(e){}   // at start-up the dictionary is not ready yet
 window.addEventListener("load",()=>{ try{ svcListRender(); }catch(e){} });
+
+// Floating "Ask the guide" help widget
+function askPanelOpen(on){ const P=document.getElementById("askPanel"), F=document.getElementById("askFab"); if(!P||!F) return;
+  if(on){ try{ renderAsk(); }catch(e){} P.hidden=false; F.setAttribute("aria-expanded","true"); const q=document.getElementById("askQ"); if(q) setTimeout(()=>q.focus(),30); }
+  else{ P.hidden=true; F.setAttribute("aria-expanded","false"); } }
+(function wireAskFab(){ const F=document.getElementById("askFab"); if(!F) return;
+  F.addEventListener("click",()=>askPanelOpen(document.getElementById("askPanel").hidden));
+  const c=document.getElementById("askClose"); if(c) c.addEventListener("click",()=>askPanelOpen(false));
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const P=document.getElementById("askPanel"); if(P&&!P.hidden) askPanelOpen(false); } });
+})();
+
 function showService(name){
   const s=DATA.services.find(x=>x.name===name); if(!s) return;
   scene.opt=null; scene.svc={line:svcLine(s),ports:s.ports}; scene.main=null; scene.alt=null; scene.from=null; scene.to=null; scene.extra=[];
