@@ -201,12 +201,34 @@ At the kickoff the prototype read carrier offers, compared rates and built an of
 - When the Rates Hub holds a valid rate, one press prepares the offer. With a target rate the tool shows the room to the target, or says the target cannot be met and by how much.
 - Glossary in English and Arabic, a guided tour, and a backup file of everything the browser holds.
 
+**Smart help (plain rules, no AI)**
+
+- Smart pick: each carrier on a lane gets a score from price, transit, free time, how complete and how long the rate is valid, its service and its record; the reasons for and against are shown.
+- Smart profit: a suggested profit from the gap to the next carrier and the market level, with the ceilings (next carrier, competitor price, customer target) and the floor.
+- Smart brief on each request: best-fit carrier, service, terminal and THC, profit, and what to watch; when the lane has no complete rate, who to ask.
+- My day says what to do first: requests that can be answered now from the Rates Hub, who to ask, cut-offs due, terminals to place.
+
+**Terminals, local charges, services and carriers**
+
+- Carrier → terminal table for the Egyptian ports; rates show the terminal; a rate loading at RSCT carries a red label for information only.
+- Local charges table: THC fills from it when the rate does not state it.
+- List of services per carrier (rotation, frequency), added from Excel; carrier cards with what the data says about each line.
+- Dictionary of port spellings and codes, countries, incoterms, equipment, IMDG classes, currencies and carrier announcement types.
+
+**Proof before go-live**
+
+- `docs/Data_Dictionary.md`: the exact meaning of every figure, and the owner and review date of each table.
+- `docs/Proof_Plan.md` and `proof/`: backtest on past quotes, reconciliation quote → booking → invoice by reference number, and a golden test set, to run on real data inside DP World.
+
 ## 9. What IT receives with this document
 
 | File | What it is |
 |---|---|
 | `app/DP_World_Platform_DEMO.html` | The working prototype, one file, dummy data |
-| `README.md` | Architecture, data model, the 51 business rules |
+| `README.md` | Architecture, data model, the 99 business rules |
 | `TAB_MAP.csv` | Every screen: source, effect, storage, production need |
 | `docs/DATA_SOURCES.csv` | Data sources register |
 | `docs/IT_Needs_Map.html` | What each task needs from IT |
+| `docs/Data_Dictionary.md` | One page: definitions, table owners, review dates, reference number |
+| `docs/Proof_Plan.md` | How to prove the rules on real data, what IT must provide, pass marks |
+| `proof/` | The rules as plain functions, backtest, reconciliation, 32 golden tests, empty templates |
