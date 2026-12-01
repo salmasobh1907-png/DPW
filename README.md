@@ -213,7 +213,8 @@ In production the cases must move to the database (see section 9).
 102. Ask the guide is a floating button (bottom-right of every screen). It opens a small panel with the same keyword search over the task guide and glossary (plain word matching, English / Arabic / Franco, no model), and a ticket to the tool owner when nothing matches. It replaces the in-page "Ask the guide" card.
 
 103. Role from sign-in. The tool opens on a welcome screen; the person chooses Pricing or Sales (in production this is the Entra ID single sign-on and the role comes from the security group). The header shows the current role and a Sign out that returns to the welcome screen; there is no free role toggle, so Sales never switch themselves into the buying-rate view.
-## 7. Integrations: prototype vs production
+
+104. LCL shows only for an LCL request. The LCL card in Rates & offer appears only when the open request has an LCL part; a plain FCL lane does not show it. (Before, it showed whenever LCL rates existed to the destination.)## 7. Integrations: prototype vs production
 
 The prototype runs as one page on a prototyping platform that gives the page a few small services through
 `window.claude.use(...)`. Each one has a DP World replacement:
