@@ -8,7 +8,7 @@ What it writes: the key "hist" inside demo_data.json:
 A rate with no row in "rows" is shown as "new" in the page.
 
 The numbers are invented from the current dummy rates with a fixed rule (same input, same output).
-They are not real history. In production the scheduled job keeps a copy of the Rate Bank rows at
+They are not real history. In production the scheduled job keeps a copy of the Rates Hub rows at
 each month end (read only) and fills this key from that copy.
 Needs: Python 3. No network.
 """

@@ -1,7 +1,7 @@
-"""Read the two DEMO Rate Bank Excel files and refresh the tool's data file (demo_data.json).
+"""Read the two DEMO rate Excel files and refresh the tool's data file (demo_data.json).
 
 Usage:
-  python3 ratebank_to_data.py "<Demo Rate Bank Export.xlsx>" "<Demo Rate Bank Import.xlsx>" demo_data.json [YYYY-MM-DD]
+  python3 rates_to_data.py "<Demo Rates Export.xlsx>" "<Demo Rates Import.xlsx>" demo_data.json [YYYY-MM-DD]
 
 What it reads (only these sheets, nothing else):
   Export file: "Rate Data Base" (rates), "Reference Sheet" (customer requests),

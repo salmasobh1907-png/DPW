@@ -740,7 +740,7 @@ body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transp
         <tr><td>A market notice or a rate increase</td><td>Overview › Market alerts › Add an update.</td></tr>
         <tr><td>A fix to one rate, or a suspended carrier on a lane</td><td>Help &amp; settings › Settings &amp; sources.</td></tr>
         </tbody></table></div>
-        <p class="note" style="margin:8px 0 0">This pack holds dummy data only. Real rates, customers or emails go in only after IT and your manager agree where the tool runs. The tool never opens the team's Excel Rate Bank files, so it cannot change or delete anything in them.</p></div>
+        <p class="note" style="margin:8px 0 0">This pack holds dummy data only. Real rates, customers or emails go in only after IT and your manager agree where the tool runs. The tool never opens the team's Excel rate files, so it cannot change or delete anything in them.</p></div>
       <div class="card"><h4>Two views in one platform</h4><ul>
         <li><b>Pricing view</b> (pricing team): Inbox (with Team KPIs and Mailboxes &amp; SLA), Rates &amp; offer (with Alliance loops), Offers &amp; feedback (with Sales feedback, Handover to ops and Carrier documents), Rates Hub (with Trucking rates, Carrier offers, Ask carriers), Overview (with Customer requests, Market alerts, Carrier scorecard and Weekly report), and Help &amp; settings.</li>
         <li><b>Sales view</b> (sales team): Inbox, Find a rate, and My offers &amp; feedback: pricing's offers, the quote to the customer, hit ratio, and feedback to pricing with the answer.</li>
@@ -1374,7 +1374,7 @@ function updateLane(focus){
     html+=`<div class="big">${fmt(KM(base.nm))} km</div>
       <div class="kv"><b>Sea time</b><span class="mono">${daysOf(base.nm).toFixed(1)} days <span class="note">(ship moving only)</span></span>
       <b>Line transit</b><span class="mono">${ttLine(T)}</span></div>
-      <p class="note xp" style="margin:6px 0 0">Line transit is what carriers quote (our rate bank and handover history): it adds port calls, transhipment and waiting, so it is longer than sea time.</p>`;
+      <p class="note xp" style="margin:6px 0 0">Line transit is what carriers quote (our rates and handover history): it adds port calls, transhipment and waiting, so it is longer than sea time.</p>`;
     html+=`<div class="chips" style="margin-top:8px">${base.via.map(v=>`<span class="chip">${esc(v)}</span>`).join("")||'<span class="chip">Open sea</span>'}</div>`;
   } else if(alt&&alt.blocked){
     scene.main=null; scene.alt=base;
@@ -2503,7 +2503,7 @@ function renderOff(){
     const n=await xrAdd(OFF.rows,car); $("o-msg").textContent=n?`${n} rate${n>1?"s":""} sent to the Rates Hub and added to the Rates Hub sheet and usable in quotes now.`:"Already sent, or no Egyptian port of loading in these rows."; };
   const tsv=()=>[...OFF.rows.map(o=>rbRow(o,imp,car||"").join("\t"))].join("\n");
   $("o-copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(tsv()); $("o-msg").textContent=`Copied ${OFF.rows.length} rows Paste in Excel (Ctrl+V)`; }catch(e){ $("o-msg").textContent="Copy is blocked here: use Download CSV"; } };
-  $("o-csv").onclick=async()=>{ const csv="﻿"+[H.map(csvCell).join(",")].concat(OFF.rows.map(o=>rbRow(o,imp,car).map(csvCell).join(","))).join("\r\n"); const fn=`RateBank_${imp?"Import":"Export"}_${(car||"carrier").replace(/[^A-Za-z0-9]+/g,"_")}_${todayISO()}.csv`;
+  $("o-csv").onclick=async()=>{ const csv="﻿"+[H.map(csvCell).join(",")].concat(OFF.rows.map(o=>rbRow(o,imp,car).map(csvCell).join(","))).join("\r\n"); const fn=`RatesHub_${imp?"Import":"Export"}_${(car||"carrier").replace(/[^A-Za-z0-9]+/g,"_")}_${todayISO()}.csv`;
     let dl=null; try{ dl=window.claude&&await claude.use("downloads"); }catch(e){} if(dl){ try{ await dl.save({filename:fn,data:new Blob([csv],{type:"text/csv"})}); return; }catch(e){ if(e&&e.code!=="unavailable") return; } }
     try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ $("o-msg").textContent="Download is blocked here."; } };
   const asks=[]; if(cnt["free time"]) asks.push("Free time at destination (days)"); if(cnt["origin THC"]) asks.push("Origin THC for 20' and 40' per POL terminal"); if(cnt["transit time"]) asks.push("Transit time per destination"); if(cnt["validity"]) asks.push("Validity of these rates (from – to), or confirm that the rate is for this request only");
@@ -4064,7 +4064,7 @@ function csTplText(c,key,lang){ const T=CS_TPL.find(x=>x[0]===key); if(!T) retur
 // ---------- The Rates Hub lives inside the tool: two books (export, import), one table each, with add / edit / remove ----------
 // Storage: one array of rows per book, each row with an id (R-1001 … export, I-1001 … import). Saved in the browser as rbState_v1.
 // Every other screen reads the same rows: XR.base (export) and DATA.imports (import) point at them, so a change shows everywhere at once.
-// Every change is written to a log with who, when, what and why. Nothing here reads or writes the team's Excel Rate Bank files.
+// Every change is written to a log with who, when, what and why. Nothing here reads or writes the team's Excel rate files.
 // In production the same rows are one database table behind an API (list / add / update / delete), with the log as its audit trail.
 const RB_K="rbState_v1";
 const RB_F={exp:[["mon","Month","m"],["car","Carrier","t"],["pol","POL (Egypt)","eg"],["pod","POD","t"],["r20","20' rate","n"],["r40","40' rate","n"],["rf20","20' reefer","n"],["rf40","40' reefer","n"],["cur","Currency","t"],["valid","Valid until","d"],["tt","Transit days","n"],["ts","Transhipment port","t"],["thc20","THC 20'","n"],["thc40","THC 40'","n"],["ft","Free time","t"],["type","Contract type","ct"],["qref","Carrier quote ref","t"],["cmt","Comment","t"]],
@@ -4158,7 +4158,7 @@ function renderRb(){ const box=$("rbCard"); if(!box) return; const B=rbLoad(), b
     susp=(typeof ED!=="undefined"?(ED.items||[]).filter(e=>e.kind==="susp"&&edLive(e)):[]),
     L=ALL.filter(r=>(!RBV.mon||rbMon(r)===RBV.mon)&&(!RBV.valid||usable(r))&&(!RBV.miss||rbMiss(book,r).length)&&(RBV.need!=="soon"||soonR(r))&&(RBV.need!=="exp"||expR(r))&&q.every(w=>(r.id+" "+r.car+" "+r.pol+" "+r.pod+" "+(r.type||"")+" "+(r.cmt||"")).toLowerCase().includes(w))), show=RBV.all||q.length||RBV.miss||RBV.need||RBV.mon?L:L.slice(0,40), nv=ALL.filter(usable).length;
   box.innerHTML=`<h3>Rates Hub <span class="note">· built into the tool · ${B.exp.length} export rows · ${B.imp.length} import rows</span></h3>
-   <p class="note" style="margin:0 0 10px">This is the tool's own rate table. Add, change or remove a row here and every screen follows at once: Rates &amp; offer, the lowest rate, search, the scorecard. Each change is kept in the log below with who, when and why. <b>Dummy data.</b> The team's Excel Rate Bank files are never read or written by this page.</p>
+   <p class="note" style="margin:0 0 10px">This is the tool's own rate table. Add, change or remove a row here and every screen follows at once: Rates &amp; offer, the lowest rate, search, the scorecard. Each change is kept in the log below with who, when and why. <b>Dummy data.</b> The team's Excel rate files are never read or written by this page.</p>
     <div class="rbNeed"><b>Needs you</b>
      <button type="button" class="rbN${nMiss?" warn":""}${RBV.miss?" on":""}" data-rbn="miss"><b>${nMiss}</b> missing info (TBA)<small>ask the carrier</small></button>
      <button type="button" class="rbN${nSoon?" warn":""}${RBV.need==="soon"?" on":""}" data-rbn="soon"><b>${nSoon}</b> end within 7 days<small>ask for a renewal</small></button>
@@ -4579,7 +4579,7 @@ function renderDem(){
 // ---------- Settings & sources + edits made in the tool ----------
 const SRC={doc:null,ver:null,on:false,msg:""};
 const ED={items:[],on:false,pick:null,reqPick:null,msg:""};
-const SRC_DEF={exp:"Demo Rate Bank Export (dummy data).xlsx",imp:"Demo Rate Bank Import (dummy data).xlsx"};
+const SRC_DEF={exp:"Demo Rates Export (dummy data).xlsx",imp:"Demo Rates Import (dummy data).xlsx"};
 const REQ0=new Map(REQ.map((r,i)=>[i,{...r}]));
 function srcConnect(){ if(!(QT.shared&&QT.db)||SRC.on) return; SRC.on=true;
   QT.db.doc("config/sources").onSnapshot(s=>{ SRC.doc=s.exists?s.data():null; if(CUR_TAB==="src") renderSrc(); },()=>{});

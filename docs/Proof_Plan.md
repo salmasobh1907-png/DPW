@@ -2,7 +2,7 @@
 
 Purpose: before go-live, prove with past cases that the rules pick the right carrier, cost and profit. No new screens.
 What is in this repository: the method, empty templates, the scripts, and invented data that shows the scripts run.
-What is not: any real rate, customer, email, invoice or booking. Real files stay on DP World systems. Youssef's Rate Bank files are not a source and are not touched.
+What is not: any real rate, customer, email, invoice or booking. Real files stay on DP World systems. The team's Excel rate files are not a source and are not touched.
 
 ## 1. Sources (rawest first)
 

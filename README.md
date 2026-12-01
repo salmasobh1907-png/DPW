@@ -20,8 +20,8 @@ Contents: 1 Pack contents · 2 What the tool does · 3 Architecture · 4 Screens
 | Folder / file | What it is |
 | --- | --- |
 | `app/DP_World_Platform_DEMO.html` | The whole prototype: one HTML page (HTML + CSS + plain JavaScript). No server code. Open in Chrome or Edge. |
-| `data/Demo Rate Bank Export (dummy data).xlsx` | Dummy Rate Bank in the team layout. Sheets: Rate Data Base, Reference Sheet, Bookings, Contacts. |
-| `data/Demo Rate Bank Import (dummy data).xlsx` | Dummy import rates. Sheet: Import Rate Dashboard. |
+| `data/Demo Rates Export (dummy data).xlsx` | Dummy export rates in the team layout. Sheets: Rate Data Base, Reference Sheet, Bookings, Contacts. |
+| `data/Demo Rates Import (dummy data).xlsx` | Dummy import rates. Sheet: Import Rate Dashboard. |
 | `data/demo_data.json` | The starting data of the page (the `const DATA = ...` line), as a readable file. |
 | `scripts/` | Python 3 scripts (need `openpyxl`): Excel → data file → page, and back. |
 | `TAB_MAP.csv` | One row per screen: data source → what it shows → what it feeds → where it is saved → production source. Opens in Excel. |
@@ -64,7 +64,7 @@ Full table, one row per sub-screen: `TAB_MAP.csv`. Summary:
 | Inbox (Inbox, Team KPIs, Mailboxes & SLA) | Test mailbox (or sample emails inside the page) + sample cases + routing rules + mailbox list in the page | One list for every email: carrier offers and customer / sales / network requests. Each has one request number (Q-…), an owner and an SLA clock in working hours (Sun–Thu, Cairo). "Price it", "Read it into Carrier offers", reassign with log, work distribution (customer → owner), waiting-for-carriers list, KPIs by consignee / sales / network request. Sales see only their own requests and pricing's answers | Rates & offer, Offers & quotes, Carrier offers, Overview, manager KPIs |
 | Rates & offer | Rate data + offers added from email + route map data | Three steps on one screen. 1 Lane and rates: map, all carrier rates on the lane, lowest standard 40', tick rates. 2 Profit and checks: buy + profit = sell for the container size of the request, terms, checks. 3 Offer email: email, PDF, send to sales. Sales see the same steps without buy and profit | Offers & quotes, decline log |
 | Offers & feedback | Shared store: quotes, feedback | Offers, quotes, won / lost, hit ratio, sales feedback and replies | Overview, Carrier volumes |
-| Rates Hub (Rate Data Base, Trucking rates, Load rates, Ask carriers) | Dummy Rate Bank + files dropped on the page (Excel, PDF, .msg, .eml) | Rate sheet, offer → rows, monthly rate request emails, log of pricing asks, row checks | Rates & offer |
+| Rates Hub (Rate Data Base, Trucking rates, Load rates, Ask carriers) | Dummy rate rows + files dropped on the page (Excel, PDF, .msg, .eml) | Rate sheet, offer → rows, monthly rate request emails, log of pricing asks, row checks | Rates & offer |
 | Trucking rates | Dummy trucking tables + rates added in the tool | Pickup in Egypt (EXW) and cross-border trucks | EXW part of the offer |
 | Overview (Overview, Customer requests, Market alerts, Carrier volumes) | All screens above; the tool's list of requests and Bookings | Today at a glance, requests by lane, alerts, volumes | Management view |
 | Alliance loops | Reference list in the page | Liner services calling Egypt | Route choice |
@@ -82,7 +82,7 @@ Full table, one row per sub-screen: `TAB_MAP.csv`. Summary:
 | `requests` | Customer requests: `q` (number), `s` subject, `c` customer, `eg` Egypt port, `port` foreign port, `n20, n40, teu, st` (open / pending / won), `rec, quo` dates, `sales, pr, cmt` | The tool's own list of requests (sample rows from the dummy Excel) |
 | `bookings` | `m` month, `car, vol, eq, teu, cg` consignee, `sh` shipper, `src, own` | Bookings |
 | `contacts` | Carrier → [pricing email, sales email] (all `.example`) | Contacts |
-| `lanes` | Summary per destination: rate count, valid count, lowest 40', cheapest carrier, carriers, months, requests, won, TEU, transit days | Calculated by `ratebank_to_data.py` |
+| `lanes` | Summary per destination: rate count, valid count, lowest 40', cheapest carrier, carriers, months, requests, won, TEU, transit days | Calculated by `rates_to_data.py` |
 | `egypt, ports, nodes, edges, attach, choke, alts, services` | Map: ports with lat/lon, sea network, chokepoints (Suez, Bab el-Mandeb …), alternative ports, liner services | Reference data (kept as is) |
 | `health` | Row checks on the Rate Data Base | Calculated |
 | `lcl` | LCL rates: `providers` (the NVOCCs that do LCL), `rows` = `car, pol, pod, wm` (rate per W/M), `min`, `cur, valid, tt, cmt` | Dummy: `make_dummy_lcl.py`. Production: LCL offers read like FCL offers |
@@ -145,8 +145,8 @@ In production the cases must move to the database (see section 9).
 36. Key accounts. Every customer has the automatic history on the customer card. A customer marked as a key account gets an "Account profile" on the same card: regular lanes with the agreed sell and its validity, tenders and contracts (period, lanes, TEU committed, status, next date), agreed free time and payment term, booked against committed volume, and the pricing and ops owners (read from the work distribution and the ops owner table, not stored twice). My day warns the lead and the pricing owner when an agreed rate has ended or ends within 7 days, and when a tender date is within 30 days. Sales read the profile and cannot change it. Saved in the browser as `kaState_v1`.
 37. Change log (Help & settings › Change log, pricing view). One list, newest first, of who did what and when: request history, quotes logged and closed, handover steps, carrier document requests, reminders and escalations, and corrected Q meeting times. It reads the histories the screens already keep; nothing is typed. A person's status (break, lunch, leave) is not listed. Filter by kind or by a word; each row opens its screen. In production this is the audit log of the database.
 38. Guided tour (Help). Ten numbered steps with a button each, from the Inbox to the weekly report, for a first look or to train a colleague. A sales user sees the five steps that apply to sales.
-39. The Rates Hub is built into the tool (Rates Hub › Rate Data Base). Two books, Export and Import, each one table of rows with an id (R-1001…, I-1001…). A pricing user adds a rate, edits a row in place, or removes it. Checks: carrier, POL and POD are needed; the Egyptian port must be an Egyptian port; at least one rate; a second valid row for the same carrier, lane and contract type asks first. An edit needs a reason and a removal needs a reason; every change goes to the log with who, when, what and why, and to the Change log. Every other screen reads the same rows, so a change shows at once in Rates & offer, the lowest rate, the search and the scorecard. The page keeps the rows in the browser (`rbState_v1`); the sample rows from `const DATA` are only the first load. This page never reads or writes the team's Excel Rate Bank files. In production the two books are one database table behind an API with list, add, update and delete, and the log is its audit trail.
-40. One master for rates: the tool's own Rates Hub table. Rates are added, edited and removed in the tool only. The Excel Rate Bank files stay view-only and untouched; the tool never reads or writes them.
+39. The Rates Hub is built into the tool (Rates Hub › Rate Data Base). Two books, Export and Import, each one table of rows with an id (R-1001…, I-1001…). A pricing user adds a rate, edits a row in place, or removes it. Checks: carrier, POL and POD are needed; the Egyptian port must be an Egyptian port; at least one rate; a second valid row for the same carrier, lane and contract type asks first. An edit needs a reason and a removal needs a reason; every change goes to the log with who, when, what and why, and to the Change log. Every other screen reads the same rows, so a change shows at once in Rates & offer, the lowest rate, the search and the scorecard. The page keeps the rows in the browser (`rbState_v1`); the sample rows from `const DATA` are only the first load. This page never reads or writes the team's Excel rate files. In production the two books are one database table behind an API with list, add, update and delete, and the log is its audit trail.
+40. One master for rates: the tool's own Rates Hub table. Rates are added, edited and removed in the tool only. The team's Excel rate files stay view-only and untouched; the tool never reads or writes them.
 41. Carrier offers go into the Rates Hub as normal rows (Rates Hub › Carrier offers › Add to Rates Hub; also "Load a carrier file or email" in the Rates Hub). The offer can be an email, pasted text, Excel, PDF, .msg or .eml. Same carrier + POL + POD + contract type = the same row: it is updated with what the offer says; a new lane is a new row; a row with no rate and no matching row is not loaded. An empty cell in an offer never wipes a filled cell, and a new price with no validity is loaded with validity TBA (rule 2). When rate, validity, transit time, free time or THC is missing, "Reply: ask for what is missing" opens a draft to the carrier; reading the carrier's answer completes the same row. Every load is in the change log as "From carrier offer: <email subject or file>". Works for the Export and the Import book.
 42. Cut-offs on the handover (export). Three dates from the booking confirmation: empty pick-up, final SI + VGM, customs certificate + hold removal. Pricing or ops type them; each is ticked done. A cut-off after the vessel ETD blocks the handover. After the handover, a cut-off due today or tomorrow shows as due, and one that passed without the tick shows "the booking can be rolled to the next vessel"; both are in the bell. Every change is in the handover history.
 43. One email to the shipper. "Draft: BC + cut-offs + ask for the SD" on the handover opens a draft with the booking number, carrier, route, volume, ETD, the cut-offs and the request for the shipping declaration (SD) with the UCR, not later than the SI cut-off. No rates in it. A person attaches the BC and sends.
@@ -156,7 +156,7 @@ In production the cases must move to the database (see section 9).
 53. Sales self-service. Where the Rates Hub has a valid, correct rate for the lane, sales send the selling rate without asking pricing. Pricing is asked when there is no valid rate, the rate is special or spot, or the customer wants a lower price.
 46. Next month's rates (Rates & offer). Lines publish a month's rates around the 28th. When some or all valid standard rates to the destination end this month, a line above the options says how many cover a sailing next month. When none does: "Copy the reply" gives the answer for the requester (rates not published yet, valid until the end of this month, we check again on the 28th), and pricing can set a reminder for the 28th. From that day, My day shows "Recheck <month> rates" for the lane until a rate for that month is in the Rates Hub. Reminders are kept in the browser (`rg-nm-v1`).
 47. The line changes a booking (Carrier documents › Read a carrier email). Rules on the subject and text see three cases: booking amendment (vessel change, revised ETD or cut-off), rolled to the next vessel, cancellation. The booking is found by its number in the email. After a person confirms, the change is recorded on the booking and shows in Carrier documents, on the handover and in the bell until "Shipper told" is pressed. "Draft to the shipper" opens the right text for each case; a person fills what changed and sends. In production the same rules run on the ops mailbox.
-54. Rates Hub. The tool's own rate table is called the Rates Hub (it was called Rate Bank). "Needs you" at the top counts, live: rows with missing info (TBA), rows that end within 7 days, expired rows, destinations with no rate for next month yet, and suspended carriers. Each number filters the table or opens the screen that fixes it. Renewing a month is one email per carrier, not one per lane: in Ask carriers each carrier's monthly request lists every lane of that carrier with no rate for next month yet.
+54. Rates Hub. The tool's own rate table is called the Rates Hub. "Needs you" at the top counts, live: rows with missing info (TBA), rows that end within 7 days, expired rows, destinations with no rate for next month yet, and suspended carriers. Each number filters the table or opens the screen that fixes it. Renewing a month is one email per carrier, not one per lane: in Ask carriers each carrier's monthly request lists every lane of that carrier with no rate for next month yet.
 55. Old price against new price. Before an offer is loaded, Carrier offers shows what it would change in the Rates Hub: new lanes, each price change with the old and new number, the difference and the percentage, and rows with the same price. A change of more than 20% is marked red and asks for a confirmation before loading, because it is often a reading or typing mistake.
 56. Undo the last load. One button puts back every row the last load changed and removes the rows it added; the undo is in the change log.
 57. Paste many rows (Rates Hub). A table copied from Excel with its header row is pasted in; columns are found by their header in any order (Carrier, POL, POD, 20 Rate, 40 Rate, Currency, Validity, Transit, Transhipment Port, 20 THC, 40 THC, Free Time, Contract Type, Comment). "Check the rows" shows how many are new, how many change a price (and which by more than 20%), how many are the same, and each row that will not load with its reason. Loading uses the same rules as a carrier offer and can be undone.
@@ -231,7 +231,7 @@ If these services are missing, the page still opens, shows the sample emails and
 
 - Dummy data only. No real rates, customers, contracts, staff data or mailboxes in the pack.
 - No passwords, keys or tokens in the code or data.
-- The tool never reads or writes the team's Excel Rate Bank files. Rates live in the tool's own table (rule 40).
+- The tool never reads or writes the team's Excel rate files. Rates live in the tool's own table (rule 40).
 - No automatic email: every send needs a person's click.
 - The page runs no AI model and sends no data to an AI service at run time.
 - In production: buy rates must stay on the server and reach Pricing users only; role switch in the page is not protection.
@@ -245,7 +245,7 @@ If these services are missing, the page still opens, shows the sample emails and
 1. Host the tool inside DP World, behind DP World login (Entra ID).
 2. Roles from Entra ID security groups (Pricing, Sales, Leads, Network, Ops), not from the email domain. Ops see buying and selling on the handover; sales do not.
 3. A database for team data (quotes, cases, feedback, logs) with an audit log.
-4. Read-only access to the pricing shared mailboxes and the Rate Bank files, limited to named items (Exchange RBAC for Applications, Graph Sites.Selected).
+4. Read-only access to the pricing shared mailboxes, limited to the named mailboxes (Exchange RBAC for Applications).
 5. Shared mailboxes: "Send As" for the team and a copy of sent mail saved in the shared box, so the SLA clock can stop.
 6. Emails sent to one person directly: an Outlook rule that copies pricing requests to pricing@ (no reading of personal mailboxes).
 7. Scheduled jobs (mail listener, month-end copy of the rate rows) on a company service account.
@@ -279,13 +279,13 @@ rates, 24 import rates, 125 requests and 36 bookings.
 ```
 cd scripts
 # Excel → data file (reads only the named sheets, never writes to the Excel files)
-python3 ratebank_to_data.py "../data/Demo Rate Bank Export (dummy data).xlsx" "../data/Demo Rate Bank Import (dummy data).xlsx" ../data/demo_data.json
+python3 rates_to_data.py "../data/Demo Rates Export (dummy data).xlsx" "../data/Demo Rates Import (dummy data).xlsx" ../data/demo_data.json
 # data file → page (replaces only the const DATA line)
 python3 inject_data.py ../app/DP_World_Platform_DEMO.html ../data/demo_data.json
 # page → data file, and data file → dummy Excel
 python3 extract_data.py ../app/DP_World_Platform_DEMO.html ../data/demo_data.json
-python3 make_dummy_ratebank.py ../data/demo_data.json ../data
-# dummy last-month rates for the rate history arrows (run after ratebank_to_data.py, before inject_data.py)
+python3 make_dummy_rates.py ../data/demo_data.json ../data
+# dummy last-month rates for the rate history arrows (run after rates_to_data.py, before inject_data.py)
 python3 make_dummy_history.py ../data/demo_data.json
 # dummy LCL rates from a few NVOCCs (same place in the order)
 python3 make_dummy_lcl.py ../data/demo_data.json

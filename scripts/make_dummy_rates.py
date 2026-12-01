@@ -1,6 +1,6 @@
-# Builds the DEMO Rate Bank Export / Import Excel files from the tool's dummy data file.
-# Same sheet and column layout as the team Rate Bank. No real rates, carriers or customers.
-# Usage: python3 make_dummy_ratebank.py demo_data.json <output folder>
+# Builds the DEMO export / import rate Excel files from the tool's dummy data file.
+# Same sheet and column layout as the team rate files. No real rates, carriers or customers.
+# Usage: python3 make_dummy_rates.py demo_data.json <output folder>
 import json, datetime, os, sys
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -47,8 +47,8 @@ BK=["Month","Carrier","Volume","Equipment","TEU","Consignee","Shipper","Source (
 sheet(wb,"Bookings",BK,[[b['m'],b['car'],b['vol'],b['eq'],b['teu'],b['cg'],b['sh'],b['src'],b['own']] for b in d['bookings']],{"Consignee":26,"Shipper":26})
 CT=["Carrier","Pricing email","Sales email"]
 sheet(wb,"Contacts",CT,[[k]+list(v)[:2] for k,v in d['contacts'].items()],{"Carrier":18,"Pricing email":32,"Sales email":32})
-for w in wb.worksheets: banner(w,"DEMO · dummy data only · same layout as the team Rate Bank Export · no real carriers, rates or customers")
-fe=os.path.join(OUT,'Demo Rate Bank Export (dummy data).xlsx'); wb.save(fe)
+for w in wb.worksheets: banner(w,"DEMO · dummy data only · same layout as the team export rate file · no real carriers, rates or customers")
+fe=os.path.join(OUT,'Demo Rates Export (dummy data).xlsx'); wb.save(fe)
 # ---------- Import ----------
 IMP=["Rate ID","Contract","Month","Carrier","POL","POD","20 Rate","40 Rate","20RF","40RF","Currency","Free Time","Validity","Contract Type","Comment"]
 ir=[]
@@ -57,6 +57,6 @@ for i,r in enumerate(d['imports']):
     ir.append(["I-%d"%(1001+i),"",MON[v.month-1] if v else "",r['car'],r['pol'],r['pod'],r.get('r20'),r.get('r40'),r.get('rf20'),r.get('rf40'),r.get('cur') or 'USD',r.get('ft') or "",v,"Standard",r.get('cmt') or "Demo import rate (dummy)"])
 wb2=Workbook()
 sheet(wb2,"Import Rate Dashboard",IMP,ir,{"Carrier":18,"POL":16,"POD":16,"Comment":36},first=True)
-for w in wb2.worksheets: banner(w,"DEMO · dummy data only · same layout as the team Rate Bank Import · no real carriers, rates or customers")
-fi=os.path.join(OUT,'Demo Rate Bank Import (dummy data).xlsx'); wb2.save(fi)
+for w in wb2.worksheets: banner(w,"DEMO · dummy data only · same layout as the team import rate file · no real carriers, rates or customers")
+fi=os.path.join(OUT,'Demo Rates Import (dummy data).xlsx'); wb2.save(fi)
 print(fe,len(rows),len(rr)); print(fi,len(ir))

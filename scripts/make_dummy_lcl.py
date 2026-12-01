@@ -14,7 +14,7 @@ What it writes: the key "lcl" inside demo_data.json:
 It also adds a dummy contact for each LCL provider to "contacts".
 
 All names and numbers are invented from the dummy FCL rates with a fixed rule (same input, same
-output). In production the LCL offers are read like FCL offers (Rate Bank rows or carrier emails).
+output). In production the LCL offers are read like FCL offers (Rates Hub rows or carrier emails).
 Needs: Python 3. No network.
 """
 import sys, json, hashlib, datetime, calendar

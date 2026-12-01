@@ -3,7 +3,7 @@
 Prepared by the Pricing team for IT, as action item 1 of the kickoff discussion.
 Author: Salma Ismail (Sobh), Ocean Freight Pricing, DP World Egypt. Prototype and every example in this pack use dummy data.
 
-IT asked for five things: the current workflow, the business requirements, the pricing evaluation criteria, the approval process, and the Rate Bank integration requirements. In this pack the rates live in the tool's own table, called the Rates Hub. They are sections 2 to 6. Each one points to where the detail already is in this pack.
+IT asked for five things: the current workflow, the business requirements, the pricing evaluation criteria, the approval process, and the rate source integration requirements. In this pack the rates live in the tool's own table, called the Rates Hub. They are sections 2 to 6. Each one points to where the detail already is in this pack.
 
 ## 1. Objective
 
@@ -124,7 +124,7 @@ Other requirements:
 - **For IT.** One database table behind an API (list, add, update, delete), with the audit trail.
 - **History.** A read-only copy of the rows at each month end, to show how each rate moved.
 - **NPM.** NPM can fill the same table, or receive the monthly buy rates from it. The screens do not change with the source. To learn from the NPM team: which Egypt rates NPM holds today, and whether it has an API.
-- **The Excel Rate Bank files** are never opened by the tool. It cannot read, change or delete anything in them.
+- **The team's Excel rate files** are never opened by the tool. It cannot read, change or delete anything in them.
 
 ## 7. Points for IT to decide
 

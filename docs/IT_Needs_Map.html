@@ -280,11 +280,11 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
 
   <article class="task" id="t-rates" data-blocks="ID1 H1 D2 A1 S1">
     <header><span class="tn">Task 2</span><h3>Rates Hub inside the tool (export and import rates)</h3>
-      <p>The Rates Hub is the tool's own table. Pricing adds, edits and removes rates in it, carrier offers load into it, and the tool finds the lowest standard 40' per lane and shows validity. It never reads or writes the Excel Rate Bank files.</p>
+      <p>The Rates Hub is the tool's own table. Pricing adds, edits and removes rates in it, carrier offers load into it, and the tool finds the lowest standard 40' per lane and shows validity. It never reads or writes the team's Excel rate files.</p>
       <p class="ar">الـ Rates Hub جدول جوه الأداة نفسها. الأداة مش بتقرا ولا بتكتب في ملفات الـ Excel.</p></header>
     <div class="chips" data-chips></div>
     <div class="flow"><div class="st">Pricing adds, edits or removes a rate<small>in the tool, with a reason</small></div><div class="st">A carrier offer is loaded<small>email, Excel or PDF; it updates the same row</small></div><div class="st">One database table behind an API<small>write access: Pricing group only (D1)</small></div><div class="st">Every change is logged<small>who, when, what, why</small></div><div class="st">Every screen reads the same rows<small>standard rows only for the lowest rate; a rate with no validity is kept as TBA, with a warning before it is quoted</small></div></div>
-    <div class="two"><div><span class="lbl">Today</span><p>The prototype uses a dummy Rate Bank. No real file is connected.</p></div><div><span class="lbl">Rule that must stay</span><p>The tool never reads or writes the Excel Rate Bank files. Sheets with passwords are never opened. Later the same table can be filled from NPM.</p></div></div>
+    <div class="two"><div><span class="lbl">Today</span><p>The prototype uses dummy rate rows. No real file is connected.</p></div><div><span class="lbl">Rule that must stay</span><p>The tool never reads or writes the team's Excel rate files. Sheets with passwords are never opened. Later the same table can be filled from NPM.</p></div></div>
   </article>
 
   <article class="task" id="t-hub" data-blocks="ID1 ID2 H1 D1 S1">
@@ -375,7 +375,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
     <li>Can you create Entra ID groups for Pricing, Sales, Network and Leads, so the tool shows each person only what their group allows?<span class="ar">ممكن تعملوا جروبات علشان كل واحد يشوف اللي يخصه بس؟</span></li>
     <li>Which pricing shared mailboxes exist? Can the app get read access to only those boxes, and can sent replies be copied into the shared box?<span class="ar">إيه الـ shared mailboxes الموجودة، وينفع الأداة تقرا منها هي بس؟</span></li>
     <li>For emails sent to one person directly: do you prefer an Outlook rule that copies them to pricing@, or each person giving consent?<span class="ar">الإيميلات اللي بتيجي لحد بالاسم: نعمل rule ولا كل واحد يوافق؟</span></li>
-    <li>Can a service account read the Rate Bank files read-only (Sites.Selected), so nothing runs on a personal computer?<span class="ar">ينفع حساب للشركة يقرا الـ Rates Hub بدل أي جهاز شخصي؟</span></li>
+    <li>Can the Rates Hub table live in the company database with a service account, so nothing runs on a personal computer?<span class="ar">ينفع حساب للشركة يقرا الـ Rates Hub بدل أي جهاز شخصي؟</span></li>
     <li>Where should team data live: SharePoint Lists, Dataverse, or Azure SQL? We need an audit log.<span class="ar">الداتا تتحفظ فين، ويكون فيه سجل مين غيّر إيه؟</span></li>
     <li>Who must approve "My shift" activity tracking: HR, Legal, or both? Until then it stays off.<span class="ar">مين يوافق على متابعة الوقت؟ لحد ما يوافقوا هتفضل مقفولة.</span></li>
     <li>Can we get read access to the NPM Rate Search API for Egypt lanes later?<span class="ar">ينفع ناخد أسعار من NPM بالـ API بعدين؟</span></li>
@@ -395,7 +395,7 @@ const P=[
  ["ID2","Roles from Entra ID groups","Security groups: Pricing, Sales, Network, Leads","Decides who sees buy rates, which mailboxes, and team KPIs."],
  ["H1","Hosting behind DP World login","SharePoint, Power Apps or Azure web app + small server part","Moves the prototype page into DP World systems."],
  ["D1","Team data store with audit log","SharePoint Lists, Dataverse or Azure SQL","Holds cases, quotes, feedback, SLA settings, trucking offers. Logs who changed what."],
- ["D2","Read-only access to the Rates Hub","Microsoft Graph Sites.Selected (read) on 2 files","Lets a job read the Rate Bank files with no personal login and no write rights."],
+ ["D2","Rates Hub table on the server","One database table behind an API (list, add, edit, remove) with a change log","The rates live in one place inside DP World, with no personal login and no personal file."],
  ["M1","Shared mailbox setup","pricing@, network@ ... Full Access + Send As by group, sent-copy on","One mailbox per queue, each with its own SLA. Replies saved in the shared box."],
  ["M2","Mail read for the app, limited","Graph Mail.Read scoped by Exchange RBAC for Applications","The app can read only the named pricing boxes, never the whole company."],
  ["M3","Create drafts, never auto-send","Graph Mail.ReadWrite (delegated) for drafts","Tool writes the quote or reply as a draft. A person presses Send."],
@@ -404,7 +404,7 @@ const P=[
  ["S1","Security and data review","Data classification, logging, DLP check","Confirms buy rates and customer emails stay inside DP World."],
  ["AI1","AI approval (only if added later)","IT + Legal company AI plan","The tool runs no AI today. Any future AI step needs this first."],
  ["W1","Approved outside websites","Outbound allowlist for public news and index sites","Lets a job fetch market news from named sites only."],
- ["I1","NPM API access","Network Pricing Manager, Rate Search","Later: rates come from NPM instead of the Excel Rate Bank."],
+ ["I1","NPM API access","Network Pricing Manager, Rate Search","Later: rates come from NPM into the same Rates Hub table."],
  ["I2","CARGOES link","CARGOES booking API","Later: a won quote becomes a booking."],
  ["BI","Power BI workspace","Reports for managers","Monthly pricing report and SLA dashboards without manual Excel."]
 ];
