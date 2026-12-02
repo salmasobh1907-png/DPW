@@ -657,6 +657,13 @@ button.rbN:hover{border-color:var(--accent)}
 /* Controls: the system's 36px control height on desktop (touch screens already use 44px) */
 :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select){min-height:36px;border-radius:var(--r-md)}
 textarea{border-radius:var(--r-md)}
+
+/* Inbox MCT parts: collision and escalation banners, internal notes */
+.csColl,.csEsc{margin:var(--sp-2) 0;padding:var(--sp-2h) var(--sp-3);border-radius:var(--r-md);font-size:var(--fs-sm);line-height:1.45}
+.csColl{background:var(--warn-soft);color:var(--ink);border:1px solid var(--warn)}
+.csEsc{background:var(--bad-soft);color:var(--ink);border:1px solid var(--bad)}
+.csWaitRow{margin:var(--sp-2) 0}
+.csNote{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:var(--r-md);padding:var(--sp-2) var(--sp-2h);background:var(--surface-2);margin-top:var(--sp-2)}
 </style>
 </head>
 <body>
@@ -3327,11 +3334,31 @@ function csLoad(){ if(CS) return CS; try{ CS=JSON.parse(localStorage.getItem(CS_
   if(!CS||CS.day!==csDay(Date.now())||!Array.isArray(CS.cases)) { CS=csSeed(); csStore(); } return CS; }
 function csStore(){ try{ localStorage.setItem(CS_LS,JSON.stringify(CS)); }catch(e){} }
 
+// Waiting for the customer: pricing asked the customer something; the SLA clock stops until "Customer answered".
+function csWaiting(c){ const w=(c&&c.waits)||[]; return !!(c&&!c.sub&&w.length&&!w[w.length-1].to); }
+function csWaitHold(c,end){ return ((c&&c.waits)||[]).reduce((a,w)=>a+Math.max(0,csWork(Math.max(w.from,c.recv),Math.min(w.to||end,end))),0); }
+// Auto-escalation: a case over its SLA goes to the team lead once, logged at the moment it breached.
+function csLead(){ return (CS_PEOPLE.find(p=>avLead(p.id))||CS_PEOPLE[0]).id; }
+function csEscalate(){ const D=csLoad(), now=Date.now(); let ch=false;
+  D.cases.forEach(c=>{ if(c.sub||c.esc) return; const s=csState(c,now); if(s.st!=="breach") return; const at=Math.min(now,s.due||now), to=csLead();
+    c.esc={at,to}; c.log.push([at,"Escalated to "+csName(to)+" (team lead): SLA of "+csSla(c.mbx)+" working h passed with no answer"]); ch=true; });
+  if(ch) csStore(); }
+// Collision: someone else opened or took this case in the last 15 minutes.
+function csCollideHtml(c){ if(!c||c.sub) return ""; const now=Date.now(), seen={};
+  (c.seen||[]).forEach(x=>{ if(x.who!==CSV.me&&now-x.at<15*6e4&&["open","took","asg","ans"].includes(x.type)) seen[x.who]=x; });
+  const L=Object.values(seen); if(!L.length) return "";
+  return `<div class="csColl" role="status"><b>Someone else is on this case.</b> ${L.map(x=>esc(csName(x.who))+" "+(x.type==="open"?"opened it":x.type==="ans"?"answered it":"took it")+" "+((now-x.at)<6e4?"just now":csDur((now-x.at)/6e4)+" ago")).join(" · ")}. Check with them before you answer, so the customer does not get two replies.</div>`; }
+function csEscHtml(c){ return c&&c.esc&&!c.sub?`<div class="csEsc" role="status"><b>Escalated to ${esc(csName(c.esc.to))}</b> (team lead) at ${csWhen(c.esc.at)}: the SLA passed with no answer.</div>`:""; }
+function csNotesHtml(c){ const N=c.notes||[];
+  return `<details class="csLog csNotes"${N.length?" open":""}><summary>Internal notes${N.length?" · "+N.length:""} <span class="note">· for the team only, never sent to the customer</span></summary>
+   ${N.map(n=>`<div class="csNote"><div class="note"><b>${esc(csName(n.by))}</b> · ${csWhen(n.at)}</div><div class="csTx">${esc(n.text).replace(/\n/g,"<br>")}</div></div>`).join("")}
+   <label class="f u-mt2">Add a note<textarea id="csNoteT" rows="2" placeholder="For example: the customer prefers Gulf Bridge; check the genset for the reefer."></textarea></label>
+   <div class="csBtns"><button class="mini" id="csNoteAdd">Add note</button></div></details>`; }
 // SLA state of a case: clock runs in working hours from arrival until the first reply is sent and submitted
 function csPendOf(c){ try{ return c&&c.ibx?(reqBackLoad()[c.ibx]||null):null; }catch(e){ return null; } }
-function csState(c,now){ now=now||Date.now(); const target=csSla(c.mbx)*60, end=c.sub||now, pb=csPendOf(c), hold=pb?Math.max(0,csWork(Math.max(pb.t,c.recv),Math.max(pb.t,Math.min(pb.done||end,end)))):0, used=Math.max(0,csWork(c.recv,end)-hold), left=target-used;
+function csState(c,now){ now=now||Date.now(); const target=csSla(c.mbx)*60, end=c.sub||now, pb=csPendOf(c), hold=(pb?Math.max(0,csWork(Math.max(pb.t,c.recv),Math.max(pb.t,Math.min(pb.done||end,end)))):0)+csWaitHold(c,end), used=Math.max(0,csWork(c.recv,end)-hold), left=target-used;
   const st=c.sub?(used>target?"late":"ontime"):(used>target?"breach":(left<=Math.max(20,target*.25)?"soon":"due"));
-  return {target,used,left,st,hold,pend:!!(pb&&!pb.done&&!c.sub),due:csAdd(c.recv,target+hold),paused:!c.sub&&!csInHours(now),late:!csInHours(c.recv)}; }
+  return {target,used,left,st,hold,pend:!!(pb&&!pb.done&&!c.sub)||csWaiting(c),due:csAdd(c.recv,target+hold),paused:!c.sub&&!csInHours(now),late:!csInHours(c.recv)}; }
 function csPill(c){ const s=csState(c);
   if(s.st==="breach") return `<span class="pill lost">Breached · ${csDur(-s.left)} over</span>`;
   if(s.st==="late") return `<span class="pill lost">Submitted late · ${csDur(s.used)}</span>`;
@@ -4484,11 +4511,11 @@ try{ rbUse(); DATA.rates=RB.exp.slice(); rbLanes(); }catch(e){}
 const CSV={box:"all",f:"open",open:null,cat:null,me:"me"};
 function csVisible(L){ const A=new Set(csAcc(CSV.me)); return L.filter(c=>A.has(c.mbx)||c.who===CSV.me); }
 function csKpis(L){ return mdPricing(L); }
-function csFilter(L){ return L.filter(c=>(CSV.box==="all"||c.mbx===CSV.box)&&(CSV.f==="all"||(CSV.f==="open"&&!c.sub)||(CSV.f==="mine"&&c.who===CSV.me&&!c.sub)||(CSV.f==="new"&&!c.who)||(CSV.f==="breach"&&!c.sub&&csState(c).st==="breach")||(CSV.f==="done"&&c.sub)||(CSV.f==="away"&&!c.sub&&c.who&&!avFree(c.who))))
+function csFilter(L){ return L.filter(c=>(CSV.box==="all"||c.mbx===CSV.box)&&(CSV.f==="all"||(CSV.f==="open"&&!c.sub)||(CSV.f==="mine"&&c.who===CSV.me&&!c.sub)||(CSV.f==="new"&&!c.who)||(CSV.f==="breach"&&!c.sub&&csState(c).st==="breach")||(CSV.f==="done"&&c.sub)||(CSV.f==="wait"&&!c.sub&&csState(c).pend)||(CSV.f==="away"&&!c.sub&&c.who&&!avFree(c.who))))
   .sort((a,b)=>CSV.f==="done"?b.sub-a.sub:(csState(a).left-csState(b).left)); }
 function csListHtml(){ const D=csLoad(), L=csFilter(csVisible(D.cases));
   return L.length?L.map(c=>`<button class="csRow${CSV.open===c.id?" on":""}" data-cs="${c.id}"><span class="csT"><b>${esc(c.subj)}</b><span class="note"><span class="qno">${esc(c.id)}</span> ${esc(c.from)}</span></span>
-    <span class="csM"><span class="pill seen">${esc(csMbx(c.mbx).name)}</span>${c.direct?`<span class="pill new">Direct to ${esc(csName(c.direct))}</span>`:""}${csPill(c)}${csPartPill(c)}<span class="note">${esc(c.who?csName(c.who):"Not assigned")}${avTag(c.who,CSV.me)} · ${csWhen(c.recv)}</span></span></button>`).join(""):`<p class="note" style="padding:var(--sp-3)">No cases here.</p>`; }
+    <span class="csM"><span class="pill seen">${esc(csMbx(c.mbx).name)}</span>${c.direct?`<span class="pill new">Direct to ${esc(csName(c.direct))}</span>`:""}${csPill(c)}${csPartPill(c)}${c.esc&&!c.sub?`<span class="pill lost">Escalated to ${esc(csName(c.esc.to))}</span>`:""}${(c.notes||[]).length?`<span class="pill seen">${c.notes.length} note${c.notes.length>1?"s":""}</span>`:""}<span class="note">${esc(c.who?csName(c.who):"Not assigned")}${avTag(c.who,CSV.me)} · ${csWhen(c.recv)}</span></span></button>`).join(""):`<p class="note" style="padding:var(--sp-3)">No cases here.</p>`; }
 // Mailbox trail: who opened a request of the shared mailbox, who took it, who gave it back and why, with the SLA time left at that moment.
 // Shown only to the leads and the tool owner. Everyone else sees the normal case history.
 const CS_TRAIL={open:"opened it",took:"took it",ret:"returned it to the mailbox",ans:"answered it",asg:"was given it"};
@@ -4506,6 +4533,8 @@ function csDetHtml(c){ if(!c) return `<div class="card"><div class="empty emptyP
    <div class="csMeta"><span><b>Request no.</b> ${esc(c.id)}</span><span><b>Routed to</b> ${esc(csMbx(c.mbx).name)} <span class="note">· ${esc(c.why||"moved by hand")}</span></span>${c.direct?`<span><b>Came in</b> direct to ${esc(csMail(c.direct))} <span class="note">· pulled in and assigned to ${esc(csName(c.direct))}</span></span>`:""}<span><b>From</b> ${esc(c.from)}</span><span><b>Request type</b> ${esc(CS_CAT[c.rt])}</span>
    <span><b>Arrived</b> ${csWhen(c.recv)}${s.late?` <span class="pill open">after hours · clock starts ${String(S.start).padStart(2,"0")}:00</span>${c.ack?' <span class="pill seen">automatic reply sent</span>':""}`:""}</span><span><b>SLA</b> ${csSla(c.mbx)} working h · due ${csWhen(s.due)}</span>
    ${c.ab?`<span><b>Assigned by</b> ${esc(c.ab)}</span>`:""}<span><b>Assigned to</b> <select id="csWho"><option value="">Not assigned</option>${ppl}</select>${!c.who?` <button class="mini ok" id="csTake">Take it</button>`:""}${mine&&!c.sub?` <button class="mini" id="csRet" title="Give it back so someone else can take it. A reason is needed.">Return it to the mailbox</button>`:""}</span></div>
+   ${csCollideHtml(c)}${csEscHtml(c)}
+   ${c.sub?"":`<div class="csBtns csWaitRow">${csWaiting(c)?`<span class="pill pending">Waiting for the customer since ${csWhen(c.waits[c.waits.length-1].from)} · clock stopped</span><button class="mini ok" id="csWaitEnd">Customer answered · restart the clock</button>`:`<button class="mini" id="csWait" title="You asked the customer something (a missing detail, a confirmation). The SLA clock stops until they answer.">Waiting for the customer · stop the clock</button>`}</div>`}
    ${csIbxBlock(c)}
    <div class="csMsgs">${c.msgs.map(m=>`<div class="csMsg ${m.dir}"><div class="note">${m.auto?"<b>Automatic reply</b> · outside working hours · demo: shown here, nothing is sent":m.dir==="in"?esc(m.by):"Sent by "+esc(csName(m.by))+" · to "+esc(CS_CAT[m.cat]||"")}${m.submit?" · <b>submitted</b>":""} · ${csWhen(m.at)}</div><div class="csTx">${esc(m.text).replace(/\n/g,"<br>")}</div></div>`).join("")}</div>
    ${c.sub?`<p class="note">Clock stopped at ${csWhen(c.sub)} when ${esc(csName(c.subBy))} sent the reply and pressed Submit. Time used: ${csDur(s.used)} of ${csSla(c.mbx)}h.</p>`:""}
@@ -4516,6 +4545,7 @@ function csDetHtml(c){ if(!c) return `<div class="card"><div class="empty emptyP
    ${csPOpen(c).length?`<div class="csPAns"><span class="note">This email answers:</span>${csPOpen(c).map((p,i)=>`<label class="csCk"><input type="checkbox" data-pa="${p.k}"${i===0?" checked":""}> ${CS_PART[p.k]}</label>`).join("")}<span class="note bad-t" id="csPErr" aria-live="polite"></span></div>`:""}
    <div class="csBtns"><button class="mini" id="csSend">Send only</button>${c.sub?"":`<button class="btn primary" id="csSub">${csPOpen(c).length?"Send and mark answered":"Send and submit"}</button>`}${!mine&&c.who?`<span class="note">This case is ${esc(csName(c.who))}'s. Reassign it above, or your email counts for you and the case stays with them.</span>`:""}</div>
    <p class="note u-m-t1h">Send only = asking the line or ops, the clock keeps running. Send and submit = the answer, the clock stops.</p></div>
+   ${csNotesHtml(c)}
    <details class="csLog"><summary>Case history</summary><ul>${c.log.map(([t,w])=>`<li><span class="note">${csWhen(t)}</span> ${esc(w)}</li>`).join("")}</ul></details>
    ${csTrailHtml(c)}</div>`; }
 function csSendMsg(c,submit){ let txt=($("csTxt")||{}).value||"", cat=($("csCat")||{}).value||c.rt, now=Date.now();
@@ -4526,12 +4556,12 @@ function csSendMsg(c,submit){ let txt=($("csTxt")||{}).value||"", cat=($("csCat"
   const stop=!!submit&&!rest.length;
   c.msgs.push({dir:"out",cat,by:me,at:now,text:txt||"(email sent)",submit:stop}); c.log.push([now,"Email to "+CS_CAT[cat]+" sent by "+csName(me)+(ans.length?" · answered: "+csPNames(ans):"")+(rest.length?" · still open: "+csPNames(rest)+" · clock keeps running":stop?" and submitted · clock stopped":"")]);
   if(stop){ csTrail(c,"ans"); c.sub=now; c.subBy=me; c.status="submitted"; } CSV.cat=null; csStore(); csRender(); }
-function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIbx(); csAckAll(); const D=csLoad(), ALL=D.cases, L=csVisible(ALL), now=Date.now(), S=csSet(), acc=csAcc(CSV.me);
+function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIbx(); csAckAll(); csEscalate(); const D=csLoad(), ALL=D.cases, L=csVisible(ALL), now=Date.now(), S=csSet(), acc=csAcc(CSV.me);
   if(CSV.box!=="all"&&!acc.includes(CSV.box)) CSV.box="all"; if(CSV.open&&!L.some(c=>c.id===CSV.open)) CSV.open=null;
   const boxes=[["all",acc.length>1?"All my mailboxes":"My mailbox",L.filter(c=>!c.sub).length],...CS_MBX.filter(m=>acc.includes(m.id)).map(m=>[m.id,m.name,L.filter(c=>c.mbx===m.id&&!c.sub).length])];
-  const fs=[["open","Open"],["mine","My cases"],["new","Not assigned"],["breach","Breached"]].concat(CS_AVAIL_ON&&avLead(CSV.me)?[["away","Owner away"]]:[],[["done","Submitted"],["all","All"]]);
+  const fs=[["open","Open"],["mine","My cases"],["new","Not assigned"],["breach","Breached"]].concat(CS_AVAIL_ON&&avLead(CSV.me)?[["away","Owner away"]]:[],[["wait","Waiting for customer"],["done","Submitted"],["all","All"]]);
   p.innerHTML=`<div class="csBar2 csHead"><button class="mini ok" id="csGo">${IBX.state==="loading"?"Reading…":"Check inbox"}</button><span class="note" aria-live="polite" style="margin-right:auto">${ibxStatusTxt()}${csInHours(now)?"":` · <b>Outside working hours:</b> SLA clocks are paused until ${String(S.start).padStart(2,"0")}:00 (Sun to Thu, Cairo)`}</span>
-    <button class="mini" id="csAuto">Auto-assign new cases</button><details class="demoMenu right"><summary>Demo tools · ${esc(csName(CSV.me))}</summary><div class="demoPop"><label class="f">Signed in as<select id="csMe">${CS_PEOPLE.map(x=>`<option value="${x.id}"${x.id===CSV.me?" selected":""}>${esc(x.name)} · ${esc(x.mail)}</option>`).join("")}</select></label><span class="note">Opens: ${acc.map(m=>esc(csMbx(m).addr)).join(", ")}</span><button class="mini" id="csNew">Send a test email</button><button class="mini" id="csOffl">Use offline copy</button><button class="mini" id="csReset" title="Puts the sample cases back and removes rates, quotes and feedback added during a rehearsal">Reset demo</button><span class="note">For rehearsals only. Not part of the real tool.</span></div></details></div>
+    <button class="mini" id="csPick" title="Takes the unassigned case closest to its SLA, from your mailboxes, and opens it">Pick next</button><span class="note" id="csPickMsg" aria-live="polite"></span><button class="mini" id="csAuto">Auto-assign new cases</button><details class="demoMenu right"><summary>Demo tools · ${esc(csName(CSV.me))}</summary><div class="demoPop"><label class="f">Signed in as<select id="csMe">${CS_PEOPLE.map(x=>`<option value="${x.id}"${x.id===CSV.me?" selected":""}>${esc(x.name)} · ${esc(x.mail)}</option>`).join("")}</select></label><span class="note">Opens: ${acc.map(m=>esc(csMbx(m).addr)).join(", ")}</span><button class="mini" id="csNew">Send a test email</button><button class="mini" id="csOffl">Use offline copy</button><button class="mini" id="csReset" title="Puts the sample cases back and removes rates, quotes and feedback added during a rehearsal">Reset demo</button><span class="note">For rehearsals only. Not part of the real tool.</span></div></details></div>
     <div id="csK">${csKpis(L)}</div>
   ${CS_SHIFT_ON&&CSV.me==="me"?`<div class="csTop">${csShiftCard()}</div>`:""}
   ${CS_AVAIL_ON?`<details class="avWrap"><summary class="avSum">My status <b>${esc((CS_ST[avCur(CSV.me).t]||{}).label||"Available")}</b> · leave plan</summary>${avBar(CSV.me)}</details>`:""}
@@ -4550,6 +4580,10 @@ function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIb
   p.querySelectorAll("[data-box]").forEach(b=>b.onclick=()=>{ CSV.box=b.dataset.box; renderCases(); });
   p.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ CSV.f=b.dataset.f; renderCases(); });
   csWireList(p);
+  { const pk=$("csPick"); if(pk) pk.onclick=()=>{ const A=new Set(csAcc(CSV.me)), now2=Date.now();
+      const c=csLoad().cases.filter(x=>!x.sub&&!x.who&&A.has(x.mbx)&&!csState(x,now2).pend).sort((a,b)=>csState(a,now2).left-csState(b,now2).left)[0];
+      if(!c){ const m=$("csPickMsg"); if(m) m.textContent="No unassigned case in your mailboxes right now."; return; }
+      csTrail(c,"took"); c.who=CSV.me; c.ab="Pick next ("+csName(CSV.me)+")"; c.status="assigned"; c.log.push([now2,"Taken with Pick next by "+csName(CSV.me)]); csStore(); CSV.open=c.id; CSV.cat=null; renderCases(); }; }
   $("csAuto").onclick=()=>{ const load=id=>ALL.filter(c=>c.who===id&&!c.sub).length; let n=0;
     L.filter(c=>!c.who&&!c.sub).sort((a,b)=>a.recv-b.recv).forEach(c=>{ let avail=CS_PEOPLE.filter(x=>x.id!=="me"&&csAcc(x.id).includes(c.mbx)&&avFree(x.id)).map(x=>x.id); if(!avail.length) avail=CS_PEOPLE.filter(x=>x.id!=="me"&&csAcc(x.id).includes(c.mbx)).map(x=>x.id); if(!avail.length) avail.push("me"); let d=csDist(c.from+"\n"+c.subj+"\n"+c.body); if(d&&!avFree(d.who)){ const bud=avBuddy(d.who); if(bud&&avFree(bud)&&csAcc(bud).includes(c.mbx)){ c.log.push([Date.now(),"Work distribution owner "+csName(d.who)+" is not available now, so it goes to the buddy, "+csName(bud)]); d={who:bud,key:d.key+", buddy of "+csName(d.who)}; } else { c.log.push([Date.now(),"Work distribution owner "+csName(d.who)+" is not available now, so the fewest-open rule was used"]); d=null; } } const id=d?d.who:avail.slice().sort((a,b)=>load(a)-load(b))[0]; c.who=id; c.status="assigned"; c.ab=d?"Work distribution: "+d.key+" → "+csName(id):"Auto: fewest open cases"; c.log.push([Date.now(),"Auto-assigned to "+csName(id)+(d?" (work distribution: "+d.key+")":" (fewest open cases)")]); n++; });
     csStore(); renderCases(); };
@@ -4583,10 +4617,14 @@ function csWireDet(){ const c=csLoad().cases.find(x=>x.id===CSV.open); if(!c){ C
   const det=$("csDet"); if(det){ det.querySelectorAll("[data-ibxoff]").forEach(b=>b.onclick=()=>{ ibxMarkRead(b.dataset.ibxoff); ibxToOffer(IBX.items.find(x=>x.id===b.dataset.ibxoff)); });
     det.querySelectorAll("[data-ibxq]").forEach(b=>b.onclick=()=>ibxToQuote(IBX.items.find(x=>x.id===b.dataset.ibxq)));
     det.querySelectorAll("[data-ibxgo]").forEach(b=>b.onclick=()=>{ const car=b.dataset.car; ibxToQuote(IBX.items.find(x=>x.id===b.dataset.ibxgo)); let tries=0; const go=()=>{ try{ const row=(OPT_ROWS||[]).find(x=>x.car===car&&x.ok); if(row){ if(!OFFER.has(rowKey(row))) toggleOffer(row,true); laneStep(2); return; } }catch(x){} if(++tries<12) setTimeout(go,300); }; setTimeout(go,700); }); }
+  { const ws=$("csWait"); if(ws) ws.onclick=()=>{ const t0=Date.now(); c.waits=c.waits||[]; c.waits.push({from:t0,by:CSV.me}); c.log.push([t0,"Waiting for the customer (set by "+csName(CSV.me)+") · SLA clock stopped"]); csStore(); renderCases(); };
+    const we=$("csWaitEnd"); if(we) we.onclick=()=>{ const t0=Date.now(), w=c.waits[c.waits.length-1]; w.to=t0; c.log.push([t0,"Customer answered (marked by "+csName(CSV.me)+") · SLA clock running again after "+csDur(csWork(Math.max(w.from,c.recv),t0))+" waiting"]); csStore(); renderCases(); };
+    const na=$("csNoteAdd"); if(na) na.onclick=()=>{ const t=($("csNoteT").value||"").trim(); if(!t) return; const t0=Date.now(); c.notes=c.notes||[]; c.notes.push({by:CSV.me,at:t0,text:t.slice(0,1000)}); c.log.push([t0,"Internal note added by "+csName(CSV.me)]); csStore(); renderCases(); }; }
   if($("csSend")) $("csSend").onclick=()=>csSendMsg(c,false);
   if($("csSub")) $("csSub").onclick=()=>csSendMsg(c,true); }
 // light refresh every 15 s: list, KPIs and my status, never the email box being typed in
 function csLive(){ try{ if(typeof CUR_TAB==="undefined") return;
+  try{ csEscalate(); }catch(e){}
   if(CUR_TAB==="cases"){ csSyncIbx(); csAckAll(); const l=$("csList"); if(l){ const sc=l.scrollTop; l.innerHTML=csListHtml(); l.scrollTop=sc; csWireList(l); } const k=$("csK"); if(k) k.innerHTML=csKpis(csVisible(csLoad().cases));
     const st=$("csMySt"); if(st){ const [t,cl]=csMyState(csMy()); st.textContent=t; st.className="pill "+cl; } }
   if(CUR_TAB==="ckpi"&&!document.activeElement?.closest?.("#p-ckpi")) renderCkpi(); }catch(e){} }
@@ -4599,18 +4637,19 @@ function renderCkpi(){ const p=$("p-ckpi"); if(!p) return; const D=csLoad(), S=c
   const rows=CS_PEOPLE.map(pp=>{ const mine=cs.filter(c=>c.who===pp.id), subd=mine.filter(c=>c.sub), st=mine.map(c=>csState(c,now));
     const ontime=st.filter(s=>s.st==="ontime").length, late=st.filter(s=>s.st==="late").length, brOpen=st.filter(s=>s.st==="breach").length;
     const resp=subd.map(c=>csState(c,now).used), avg=resp.length?resp.reduce((a,b)=>a+b,0)/resp.length:null;
+    const fr1=mine.map(c=>{ const m1=(c.msgs||[]).filter(x=>x.dir==="out"&&!x.auto).sort((a,b)=>a.at-b.at)[0]; return m1?csWork(c.recv,m1.at):null; }).filter(x=>x!=null), fr=fr1.length?fr1.reduce((a,b)=>a+b,0)/fr1.length:null;
     const sent=D.cases.flatMap(c=>c.msgs).filter(x=>x.dir==="out"&&x.by===pp.id&&inPer(x.at)), counted=sent.filter(x=>cnt.has(x.cat));
     const by=k=>sent.filter(x=>x.cat===k).length;
     const a=pp.id==="me"?{active:m.active/6e4,away:(m.away+m.brk)/6e4}:(D.act[pp.id]||{active:0,away:0});
-    return {pp,n:mine.length,subd:subd.length,ontime,late,brOpen,avg,sent:sent.length,counted:counted.length,by,a,pct:subd.length?Math.round(100*ontime/subd.length):null}; });
+    return {pp,fr,n:mine.length,subd:subd.length,ontime,late,brOpen,avg,sent:sent.length,counted:counted.length,by,a,pct:subd.length?Math.round(100*ontime/subd.length):null}; });
   const tot=rows.reduce((a,r)=>({n:a.n+r.n,br:a.br+r.late+r.brOpen,c:a.c+r.counted,ot:a.ot+r.ontime,sd:a.sd+r.subd}),{n:0,br:0,c:0,ot:0,sd:0});
   const per=[["today","Today"],["week","Last 7 days"],["all","All"]];
   p.innerHTML=`<div class="csBar2"><div class="csF">${per.map(([k,l])=>`<button class="mini${CKV.per===k?" ok":""}" data-per="${k}">${l}</button>`).join("")}</div>
    <div class="csCnt"><span class="note">Count in KPIs:</span>${Object.entries(CS_CAT).map(([k,l])=>`<label class="csCk"><input type="checkbox" data-ck="${k}"${cnt.has(k)?" checked":""}> ${l}</label>`).join("")}</div></div>
-  <div class="kpis">${kpi("Cases",tot.n,"assigned in this period")}${kpi("On time",tot.sd?Math.round(100*tot.ot/tot.sd)+"%":"—",`${tot.ot} of ${tot.sd} submitted`,"good")}${kpi("Breaches",tot.br,"late or still over the SLA",tot.br?"bad":"good")}${kpi("Emails counted",tot.c,"with the filter above")}</div>
-  <div class="card"><h3>Per person</h3><div class="csTblW"><table class="csTbl"><thead><tr><th>Person</th><th>Cases</th><th>Submitted</th><th>On time</th><th>Breached</th><th>Avg first answer</th><th>Emails submitted (all)</th>${S.count.map(k=>`<th>${esc(CS_CAT[k])}</th>`).join("")}<th>Counted</th>${CS_SHIFT_ON?"<th>Active</th><th>Away / break</th>":""}</tr></thead>
-   <tbody>${rows.map(r=>`<tr${r.pp.id==="me"?' class="me"':""}><td><b>${esc(r.pp.name)}</b></td><td>${r.n}</td><td>${r.subd}</td><td>${r.pct==null?"—":r.pct+"%"}</td><td>${r.late+r.brOpen?`<span class="pill lost">${r.late+r.brOpen}</span>`:"0"}${r.brOpen?` <span class="note">${r.brOpen} open</span>`:""}</td><td>${r.avg==null?"—":csDur(r.avg)}</td><td>${r.sent}</td>${S.count.map(k=>`<td>${r.by(k)}</td>`).join("")}<td><b>${r.counted}</b></td>${CS_SHIFT_ON?`<td>${csDur(r.a.active)}${CKV.per!=="today"?' <span class="note">today</span>':""}</td><td>${csDur(r.a.away)}</td>`:""}</tr>`).join("")}</tbody></table></div>
-   <p class="note u-m-t2">Every email a person sends is logged. Only the request types ticked above are counted. A breach counts for the person the case is assigned to. Avg first answer = working time from arrival to Send and submit.</p></div>
+  <div class="kpis">${kpi("Cases",tot.n,"assigned in this period")}${kpi("On time",tot.sd?Math.round(100*tot.ot/tot.sd)+"%":"—",`${tot.ot} of ${tot.sd} submitted`,"good")}${kpi("Breaches",tot.br,"late or still over the SLA",tot.br?"bad":"good")}${kpi("Emails counted",tot.c,"with the filter above")}${kpi("Escalated",cs.filter(c=>c.esc).length,"sent to the team lead after a breach",cs.some(c=>c.esc)?"bad":"good")}</div>
+  <div class="card"><h3>Per person</h3><div class="csTblW"><table class="csTbl"><thead><tr><th>Person</th><th>Cases</th><th>Submitted</th><th>On time</th><th>Breached</th><th>Avg first reply</th><th>Avg time to answer</th><th>Emails submitted (all)</th>${S.count.map(k=>`<th>${esc(CS_CAT[k])}</th>`).join("")}<th>Counted</th>${CS_SHIFT_ON?"<th>Active</th><th>Away / break</th>":""}</tr></thead>
+   <tbody>${rows.map(r=>`<tr${r.pp.id==="me"?' class="me"':""}><td><b>${esc(r.pp.name)}</b></td><td>${r.n}</td><td>${r.subd}</td><td>${r.pct==null?"—":r.pct+"%"}</td><td>${r.late+r.brOpen?`<span class="pill lost">${r.late+r.brOpen}</span>`:"0"}${r.brOpen?` <span class="note">${r.brOpen} open</span>`:""}</td><td>${r.fr==null?"—":csDur(r.fr)}</td><td>${r.avg==null?"—":csDur(r.avg)}</td><td>${r.sent}</td>${S.count.map(k=>`<td>${r.by(k)}</td>`).join("")}<td><b>${r.counted}</b></td>${CS_SHIFT_ON?`<td>${csDur(r.a.active)}${CKV.per!=="today"?' <span class="note">today</span>':""}</td><td>${csDur(r.a.away)}</td>`:""}</tr>`).join("")}</tbody></table></div>
+   <p class="note u-m-t2">Every email a person sends is logged. Only the request types ticked above are counted. A breach counts for the person the case is assigned to. Avg first reply = working time from arrival to the first email sent on the case (any email). Avg time to answer = working time from arrival to Send and submit, without the time spent waiting for the customer.</p></div>
   <div class="card"><h3>Breaches in this period</h3>${(()=>{ const B=cs.filter(c=>["breach","late"].includes(csState(c,now).st)); return B.length?`<div class="csTblW"><table class="csTbl"><thead><tr><th>Case</th><th>Mailbox</th><th>Assigned to</th><th>SLA</th><th>Used</th><th>Status</th></tr></thead><tbody>${B.map(c=>{ const s=csState(c,now); return `<tr><td>${esc(c.id)} · ${esc(c.subj)}</td><td>${esc(csMbx(c.mbx).name)}</td><td>${esc(csName(c.who))}</td><td>${csSla(c.mbx)}h</td><td>${csDur(s.used)}</td><td>${csPill(c)}</td></tr>`; }).join("")}</tbody></table></div>`:`<p class="note">No breaches.</p>`; })()}</div>${avTeam(CSV.me)}`; avWire(p,renderCkpi);
   p.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{ CKV.per=b.dataset.per; renderCkpi(); });
   p.querySelectorAll("[data-ck]").forEach(b=>b.onchange=()=>{ const o=csSet(); const set=new Set(o.count); b.checked?set.add(b.dataset.ck):set.delete(b.dataset.ck); o.count=Object.keys(CS_CAT).filter(k=>set.has(k)); csSave(o); renderCkpi(); }); }

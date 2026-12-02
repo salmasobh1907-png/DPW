@@ -224,6 +224,13 @@ In production the cases must move to the database (see section 9).
 
 104. LCL shows only for an LCL request. The LCL card in Rates & offer appears only when the open request has an LCL part; a plain FCL lane does not show it. (Before, it showed whenever LCL rates existed to the destination.)
 105. The tool never opens a mailbox window. In production the email is sent from inside the tool, straight from the DP World shared mailbox over Microsoft Graph (Send As on the shared box) — no Outlook or Gmail window opens, and the sent copy stays in the shared box so the SLA clock can stop. In this demo there is no mail backend, so every "Send", "Email", "Draft" and follow-up button copies the ready text (To, Subject, body) to the clipboard as a stand-in and shows a short note. A single click guard catches every mail link in the page, so no screen can launch a mail client. This is a security rule: the tool prepares and (in production) sends from the shared mailbox itself; it never opens, reads or hands control to a user's own mail client.
+106. Waiting for the customer. On an open case, "Waiting for the customer · stop the clock" stops the SLA clock (same as waiting for the requester); "Customer answered · restart the clock" starts it again. The waiting time is left out of the SLA and of "Avg time to answer", and the filter "Waiting for customer" lists these cases.
+107. Internal notes. Each case has notes for the team only. They are never sent and never go into an email; adding one is written in the case history.
+108. Pick next. Takes the unassigned case with the least SLA time left, from the mailboxes the person can open (cases waiting for the customer are skipped), assigns it to them and opens it.
+109. Collision warning. When someone else opened or took the case in the last 15 minutes and it is not answered yet, the case shows who and when, so the customer does not get two replies. In production this comes from the shared database (who has the case open).
+110. Auto-escalation. When a case passes its SLA with no answer, it is escalated once to the team lead, logged at the moment it breached, and shows "Escalated to …" in the list and the case. Team KPIs counts escalations.
+111. First reply and time to answer. Team KPIs shows "Avg first reply" (arrival to the first email sent on the case, any email) and "Avg time to answer" (arrival to Send and submit, without the waiting time), both in working time.
+
 ## 7. Integrations: prototype vs production
 
 The prototype runs as one page on a prototyping platform that gives the page a few small services through
