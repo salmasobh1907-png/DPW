@@ -501,19 +501,21 @@ body:not(.notes-on) .xp{display:none!important}
 @media (max-width:600px){.pct{font-size:var(--fs-xs)}.pct th,.pct td{padding:var(--sp-2) var(--sp-1)}.pct th:first-child{width:31%}.pct .ofp{padding:var(--sp-1) var(--sp-1);font-size:var(--fs-xs);min-width:38px}}
 .dfb:empty{display:none}.dfb{margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px dashed var(--line)}.dfbh{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2)}.dfbh .mini{margin-left:auto}
 /* dpw-look: brand colours now live in the :root tokens */
-.top{background:color-mix(in srgb,var(--surface) 72%,transparent)!important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
-.legend,.zoom button,.status,.mapcap.rt{background:rgba(23,22,63,.42)!important;border-color:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+.top{background:var(--surface)!important;border-bottom:1px solid var(--line)}
+.legend,.zoom button,.status,.mapcap.rt{background:var(--map-panel)!important;border-color:var(--map-line)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .zoom button{border-radius:var(--r-pill)}
-/* dpw-glass */
+/* dpw-calm (redesign 2 Dec 2026, design system "DP World Platform"): solid panels, no glass blur */
 main.work{background:transparent!important}
-body{background:radial-gradient(900px 520px at 30% 5%,rgba(62,60,144,.30),transparent 70%),radial-gradient(800px 600px at 60% 100%,rgba(0,168,181,.16),transparent 70%),radial-gradient(700px 500px at 100% 20%,rgba(214,40,120,.08),transparent 70%),#eceef6;background-attachment:fixed}
-.card{background:color-mix(in srgb,var(--surface) 68%,transparent)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 24px rgba(30,28,90,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
-.card .card{background:color-mix(in srgb,var(--surface) 80%,transparent)!important}
+body{background:var(--bg)}
+.card{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.card .card{background:var(--surface-2);box-shadow:none}
 .ibxList .ibxRow.on{box-shadow:inset 0 0 0 2px var(--accent)!important;background:var(--accent-soft)!important}
-.side,.rail,nav.side{background:linear-gradient(180deg,var(--nav-2) 0%,var(--nav) 55%,color-mix(in srgb,var(--nav) 82%,#000) 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(900px 520px at 30% 5%,rgba(110,106,220,.22),transparent 70%),radial-gradient(800px 600px at 60% 100%,rgba(0,168,181,.12),transparent 70%),#0b1020;background-attachment:fixed}:root:not([data-theme="light"]) .card{border-color:rgba(255,255,255,.08)!important}}
-:root[data-theme="dark"] body{background:radial-gradient(900px 520px at 30% 5%,rgba(110,106,220,.22),transparent 70%),radial-gradient(800px 600px at 60% 100%,rgba(0,168,181,.12),transparent 70%),#0b1020;background-attachment:fixed}
-:root[data-theme="dark"] .card{border-color:rgba(255,255,255,.08)!important}
+.side,.rail,nav.side{background:var(--nav)}
+/* redesign: stepper, status pills, figures */
+.lsteps button[aria-current="step"] .n{color:var(--accent-ink)}
+.lsteps button.done .n{background:var(--good-soft);color:var(--good)}
+.pill{display:inline-flex;align-items:center;gap:var(--sp-1)}.pill::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+.mono,td.mono,.kpi .v{font-variant-numeric:tabular-nums}
 .mkleg{margin:var(--sp-2) 0 var(--sp-0);display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-3)}.mkleg span{white-space:nowrap}.mkleg i{display:inline-block;width:3px;height:13px;border-radius:var(--r-xs);vertical-align:middle}
 .ibxList>*{flex-shrink:0}
 .csWho{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--sp-3);margin:0 0 var(--sp-3)}.csWho select{max-width:100%}
@@ -1209,6 +1211,10 @@ function gapInfo(buy,is20){ const col=(typeof CARGO!=="undefined"&&CARGO==="rf")
   const V=[...new Set((typeof OPT_ROWS!=="undefined"?OPT_ROWS:[]).filter(r=>r.ok&&r[col]!=null).map(r=>+r[col]))].sort((a,b)=>a-b);
   const nx=V.find(v=>v>buy); if(nx==null) return {m:MRG_DEF,why:"no higher carrier on this lane: standard USD "+MRG_DEF};
   const g=nx-buy, m=Math.max(30,Math.min(200,Math.round(g*0.6/5)*5)); return {m,why:`gap to the next carrier USD ${g}, keep 60%`}; }
+function nextCarrier(buy,is20){ const col=(typeof CARGO!=="undefined"&&CARGO==="rf")?(is20?"rf20":"rf40"):(is20?"r20":"r40"); let best=null;
+  (typeof OPT_ROWS!=="undefined"?OPT_ROWS:[]).forEach(r=>{ const v=r.ok&&r[col]!=null?+r[col]:NaN; if(isFinite(v)&&v>buy&&(!best||v<best.v)) best={car:r.car,v}; }); return best; }
+// TBA rate helpers, shared by the rate table and the Smart pick button (set where the rate table is drawn)
+var tbaMsg=r=>"", needAsk=r=>!!(r&&(r.tba||(r.ok&&r.miss&&r.miss.length)));
 function ruleMargin(is20,buy){ const R=marginRule(); if(R) return is20?R.m20:R.m40; if(buy!=null&&isFinite(buy)&&buy>0) return gapInfo(+buy,is20).m; return MRG_DEF; }
 function marginFor(is20,buy){ if(MRG_MANUAL){ const v=parseFloat($("q-mrg").value); if(isFinite(v)) return v; } return ruleMargin(is20,buy); }
 function syncMargin(){ const is20=/^20/.test($("q-eq").value), R=marginRule(), bq=parseFloat($("q-buy").value); if(!MRG_MANUAL) $("q-mrg").value=ruleMargin(is20,bq);
@@ -1779,7 +1785,7 @@ function renderOptions(kind,rows,ctx){
   const flt=r=>!exC.some(e=>String(r.car).toLowerCase().includes(e));
   const ALLR=rows.filter(flt); let R=ALLR; const polOnly=kind==="exp"&&$("onlyPol").checked; if(polOnly) R=R.filter(r=>r.pol===$("from").value); { const hasT=kind==="exp"&&rows.some(r=>termOf(r)); $("dpwTermWrap").hidden=!hasT; if(hasT&&$("dpwTerm").checked) R=R.filter(r=>termOf(r)!=="Other"); }
   const showExp=$("showExp").checked, nOk=R.filter(r=>r.ok).length;
-  const tbaMsg=r=>r.tba?"This rate has no validity date. We are still waiting for the carrier to confirm the validity."+(r.miss&&r.miss.length>1?"\nAlso missing: "+r.miss.filter(x=>x!=="validity").join(", ")+".":"")+"\n\nUse it in the quotation anyway? Say in the offer that the validity is to be confirmed.":"This rate is still missing: "+(r.miss||[]).join(", ")+". We are waiting for the carrier.\n\nUse it in the quotation anyway? Say in the offer what is to be confirmed.", needAsk=r=>!!(r&&(r.tba||(r.ok&&r.miss&&r.miss.length)));
+  tbaMsg=r=>r.tba?"This rate has no validity date. We are still waiting for the carrier to confirm the validity."+(r.miss&&r.miss.length>1?"\nAlso missing: "+r.miss.filter(x=>x!=="validity").join(", ")+".":"")+"\n\nUse it in the quotation anyway? Say in the offer that the validity is to be confirmed.":"This rate is still missing: "+(r.miss||[]).join(", ")+". We are waiting for the carrier.\n\nUse it in the quotation anyway? Say in the offer what is to be confirmed.", needAsk=r=>!!(r&&(r.tba||(r.ok&&r.miss&&r.miss.length)));
   const S=sortRows(R).filter(r=>r.ok||(isPricing()&&r.tba)||showExp); OPT_ROWS=S; try{ nmRender(kind,ALLR); }catch(e){}
   if(!S.length){
     const oth=polOnly?ALLR.filter(r=>r.ok&&r.pol!==$("from").value):[];
@@ -2551,14 +2557,14 @@ function gapStats(){ if(gapStats.c) return gapStats.c; const t=todayISO(); const
 function renderAdvice(){ const el=$("q-adv"); if(!el) return; const buy=parseFloat($("q-buy").value), mrg=parseFloat($("q-mrg").value)||0; const is20=/^20/.test($("q-eq").value);
   if(!isFinite(buy)||!quote.dest){ el.hidden=true; el.innerHTML=""; return; }
   const rows=(OPT_ROWS||[]).filter(r=>r.ok&&rateOf(r)!=null); const byCar={}; rows.forEach(r=>{ const v=rateOf(r); if(byCar[r.car]==null||v<byCar[r.car]) byCar[r.car]=v; });
-  const pc=(quote.pick&&quote.pick.car)||$("q-car").value; const others=Object.entries(byCar).filter(([c])=>c!==pc).sort((a,b)=>a[1]-b[1]); const rule=ruleMargin(is20), G=gapStats(), tgt=parseFloat($("tgt").value);
+  const pc=(quote.pick&&quote.pick.car)||$("q-car").value; const others=Object.entries(byCar).filter(([c])=>c!==pc).sort((a,b)=>a[1]-b[1]); const rule=ruleMargin(is20,buy), G=gapStats(), tgt=parseFloat($("tgt").value);
   const L=[]; let sug=null;
-  if(!others.length) L.push("Only one valid carrier on this lane in our bank, so there is no gap to measure. Keep at least the rule margin.");
+  if(!others.length) L.push("Only one valid carrier on this lane in our bank, so there is no gap to measure. Set the profit from the market level on this lane (Market alerts, last month's rates), not a flat number.");
   else { const [nc,nv]=others[0]; const gap=nv-buy;
     if(gap>0){ sug=Math.max(rule,Math.floor(gap*0.5/5)*5); if(sug>=gap) sug=rule; L.push(`Next carrier is <b>${esc(nc)}</b> at USD ${money(nv)}: USD ${money(gap)} above this rate. A margin under USD ${money(gap)} keeps your sell below ${esc(nc)}'s cost.`); }
     else if(gap<0) L.push(`This rate is USD ${money(-gap)} above the lowest (<b>${esc(nc)}</b> at USD ${money(nv)}). Quote the lowest unless the customer needs this carrier.`);
     else L.push(`Same cost as ${esc(nc)}.`); }
-  if(tgt>0){ const room=tgt-buy; L.push(room>=rule?`Customer target USD ${money(tgt)} leaves room for a margin up to <b>USD ${money(room)}</b>.`:room>0?`Customer target USD ${money(tgt)} leaves only USD ${money(room)}, under the rule margin of USD ${money(rule)}.`:`Customer target USD ${money(tgt)} is USD ${money(-room)} below our cost. Ask the line for a special rate.`); if(room>0) sug=room; }
+  if(tgt>0){ const room=tgt-buy; L.push(room>=rule?`Customer target USD ${money(tgt)} leaves room for a margin up to <b>USD ${money(room)}</b>.`:room>0?`Customer target USD ${money(tgt)} leaves only USD ${money(room)}, under the suggested profit of USD ${money(rule)} (from the gap to the next carrier).`:`Customer target USD ${money(tgt)} is USD ${money(-room)} below our cost. Ask the line for a special rate.`); if(room>0) sug=room; }
   if(sug!=null&&sug!==mrg) L.push(`Suggested margin: <b>USD ${money(sug)}</b> <button class="mini" id="advUse" type="button">Use it</button>`);
   if(G.n) L.push(`<span class="note">In general: on our ${G.n} destinations with two or more carriers, the lowest 40' rate is about ${Math.round(G.pct)}% (USD ${money(G.usd)}) below the next carrier.</span>`);
   el.hidden=false; el.innerHTML=`<b>Price check</b>`+L.map(x=>`<div>${x}</div>`).join("");
@@ -5105,7 +5111,7 @@ function preChecks(){
     if(pr&&isFinite(buy)){ const cand=(OPT_ROWS||[]).filter(r=>r.ok&&r.car!==P.car&&rateOf(r)!=null&&!SUSP_JEA.test(q.dest&&/jebel ali/i.test(q.dest)?r.car:"")); const low=cand.sort((a,b)=>rateOf(a)-rateOf(b))[0];
       if(low&&rateOf(low)<=buy-25) warn(`${low.car} ex ${low.pol} is USD ${money(buy-rateOf(low))} cheaper. Fine if the customer wants ${car}.`); }
   } else if(!$("q-val").value) warn("No “Valid until” date.");
-  if(isFinite(buy)){ if(!(mrg>0)) stop("Margin is zero or negative."); else { const rule=ruleMargin(is20); if(mrg<rule) warn(`Margin USD ${money(mrg)} is under the rule (USD ${money(rule)}).`); } }
+  if(isFinite(buy)){ if(!(mrg>0)) stop("Margin is zero or negative."); else { const sell=buy+mrg, nx=nextCarrier(buy,is20); if(nx&&sell>=nx.v) warn(`Sell USD ${money(sell)} is not under the next carrier (${nx.car} at USD ${money(nx.v)}). Lower the profit, unless the customer wants this carrier.`); } }
   else if(pr) warn("No buy rate yet.");
   if(!$("q-name").value.trim()) warn("Customer name is empty.");
   if($("q-thcm").value!=="none"&&!$("q-thc").value.trim()) warn("Origin THC is empty but the email mentions THC.");

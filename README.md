@@ -56,6 +56,13 @@ Two views: **Pricing** (sees buy rates and profit) and **Sales** (sell rates onl
 The page runs no AI model. All logic is plain JavaScript in the page. External libraries load from cdnjs with fixed
 versions: pdf.js 3.11.174 (read PDF offers), SheetJS 0.18.5 (Excel), jsPDF 2.5.1 + autotable 3.8.2 (PDF). Fonts: Google Fonts.
 
+Look and design system (2 Dec 2026): the screens follow the "DP World Platform" design system made in Claude Design
+(tokens for colours light and dark, type, spacing, radius, shadows; components Button, Segmented, Field, Tag, Pill,
+KPI tile, Rate row, Profit line, Stepper, Alert, Sidebar). Panels are solid (no glass blur), the sidebar is flat navy,
+every rate and KPI uses IBM Plex Mono with tabular numbers, status pills carry a dot. Mockups of the redesigned screens
+(Pricing: Rates & offer, Profit and checks; Managers: Overview; Sales: Find a rate; phone) are on the Claude Design canvas
+"DP World Platform Redesign". IT builds the production screens from the design system's tokens, not from the page CSS.
+
 ## 4. Screens and data mapping (source → screen → effect)
 
 Full table, one row per sub-screen: `TAB_MAP.csv`. Summary:
@@ -115,7 +122,7 @@ In production the cases must move to the database (see section 9).
 3. Profit on ocean freight only. THC, B/L, telex and local charges pass at cost.
 4. Profit: no lane has a fixed number. It is suggested from the gap to the next carrier and the market level, so it is low where rates are low and higher where the gap is wide; pricing can edit it.
 5. Offer vs quote: an offer goes to sales; it becomes a quote (and counts in hit ratio) only when sales mark it sent to the customer.
-6. Checks before sending: stop on expired rate, suspended line, zero profit, offer valid after the carrier's validity. Warn when a rate ends within 3 days or a cheaper line exists.
+6. Checks before sending: stop on expired rate, suspended line, zero profit, offer valid after the carrier's validity. Warn when a rate ends within 3 days or a cheaper line exists, and when the sell (buy + profit) is not under the next carrier's rate on the lane. There is no "minimum margin" check: no flat number is ever used.
 7. Suspended carriers can be set per lane, with an end date, in Help & settings.
 8. Sokhna: each Sokhna rate shows its terminal. A rate that loads at RSCT carries a red "RSCT terminal" label, for information only: both terminals are used, so it is listed by price and quoted like any other rate, with no warning. In production the terminal should come from a Rates Hub column.
 9. SLA per mailbox in working hours (Sun–Thu, Cairo). The clock stops at the first reply: "Send and submit" in the Inbox, "Send offer to sales" in Rates & offer, or "Read it into Carrier offers" for a carrier offer. Values are placeholders to agree with management.
