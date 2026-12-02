@@ -3253,7 +3253,7 @@ const CS_CAT={cnee:"Consignee request",sales:"Sales request",net:"Network reques
 // work distribution: a customer / word in the email -> the person who owns that work (checked before the fewest-open rule)
 const CS_DIST_DEF=[["Gulf Home Retail","me"],["Nile Valley Foods","omar"],["Delta Textile","omar"],["Mombasa","nour"]];
 const CS_AR_TXT="Dear {name},\n\nThank you for your email. It reached us at {arrived} Egypt time ({utc}), outside our working hours.\nWe work Sunday to Thursday, {from}:00 to {to}:00 Egypt time. Friday and Saturday are our weekend.\nYour request number is {no}. Our team will start on it on {start} Egypt time.\n\nBest regards,\nDP World Logistics - Egypt\n\nThis is an automatic reply.";
-const CS_DEF={ar:true,arText:CS_AR_TXT,start:9,end:17,idle:5,target:8,count:["cnee","sales","net"],sla:{},dist:CS_DIST_DEF};
+const CS_DEF={auto:true,esc:true,ar:true,arText:CS_AR_TXT,start:9,end:17,idle:5,target:8,count:["cnee","sales","net"],sla:{},dist:CS_DIST_DEF};
 function csSet(){ let r={}; try{ r=JSON.parse(localStorage.getItem(CS_SETK)||"{}")||{}; }catch(e){} return Object.assign({},CS_DEF,r,{sla:Object.assign({},r.sla||{})}); }
 function csSave(o){ try{ localStorage.setItem(CS_SETK,JSON.stringify(o)); }catch(e){} }
 function csSla(m){ const S=csSet(); return +(S.sla[m]!=null?S.sla[m]:(CS_MBX.find(x=>x.id===m)||{}).sla||3); }
@@ -3265,6 +3265,14 @@ function csMbx(m){ return CS_MBX.find(x=>x.id===m)||CS_MBX[0]; }
 function csMail(id){ return (CS_PEOPLE.find(p=>p.id===id)||{}).mail||""; }
 function csName(id){ return (CS_PEOPLE.find(p=>p.id===id)||{}).name||"Not assigned"; }
 const CS_H=36e5, CS_D=864e5;
+// Auto-assign on arrival (push): a new request with no work-distribution owner goes to an available person who opens that
+// mailbox, fewest open cases first; on a tie, the one who got a case longest ago (round-robin). Nobody available: it waits in
+// "Not assigned" (Pick next or a lead takes it). Carrier offers are not assigned. Switch: Mailboxes & SLA.
+function csAutoWho(c,ALL){ const load=id=>ALL.filter(x=>x.who===id&&!x.sub).length, last=id=>Math.max(0,...ALL.filter(x=>x.who===id).map(x=>x.asAt||x.recv||0));
+  return CS_PEOPLE.filter(x=>x.id!=="me"&&csAcc(x.id).includes(c.mbx)&&avFree(x.id)).map(x=>x.id).sort((a,b)=>load(a)-load(b)||last(a)-last(b))[0]||null; }
+function csAutoOn(c,ALL){ if(!csSet().auto||c.who||c.sub||c.mbx==="car") return; const now=Date.now(), id=csAutoWho(c,ALL);
+  if(!id){ c.log.push([now,"Nobody who opens "+csMbx(c.mbx).name+" is available now · waits in Not assigned"]); return; }
+  c.who=id; c.status="assigned"; c.asAt=now; c.ab="Auto on arrival: available, fewest open cases"; c.log.push([now,"Auto-assigned on arrival to "+csName(id)+" (available, fewest open cases)"]); }
 function csOff(t){ try{ return slaOff(t); }catch(e){ return 72e5; } }
 function csWD(t){ const w=new Date(t).getUTCDay(); return w!==5&&w!==6; } // Sun-Thu
 // working minutes between a and b (Cairo time, Sun-Thu, start-end)
@@ -3339,7 +3347,7 @@ function csWaiting(c){ const w=(c&&c.waits)||[]; return !!(c&&!c.sub&&w.length&&
 function csWaitHold(c,end){ return ((c&&c.waits)||[]).reduce((a,w)=>a+Math.max(0,csWork(Math.max(w.from,c.recv),Math.min(w.to||end,end))),0); }
 // Auto-escalation: a case over its SLA goes to the team lead once, logged at the moment it breached.
 function csLead(){ return (CS_PEOPLE.find(p=>avLead(p.id))||CS_PEOPLE[0]).id; }
-function csEscalate(){ const D=csLoad(), now=Date.now(); let ch=false;
+function csEscalate(){ if(!csSet().esc) return; const D=csLoad(), now=Date.now(); let ch=false;
   D.cases.forEach(c=>{ if(c.sub||c.esc) return; const s=csState(c,now); if(s.st!=="breach") return; const at=Math.min(now,s.due||now), to=csLead();
     c.esc={at,to}; c.log.push([at,"Escalated to "+csName(to)+" (team lead): SLA of "+csSla(c.mbx)+" working h passed with no answer"]); ch=true; });
   if(ch) csStore(); }
@@ -3410,7 +3418,7 @@ function csSyncIbx(){ if(!IBX.items.length) return false; const D=csLoad(), now=
       const d=off?null:csDist(from+"\n"+subj+"\n"+body);
       c={id:no,ibx:e.id,mbx:R.box,why:R.why,rt:off?"line":e.kind==="net"?"net":"sales",from,subj,body,recv,who:d?d.who:null,direct:null,ab:d?"Work distribution: "+d.key+" → "+csName(d.who):"",status:d?"assigned":"new",msgs:[{dir:"in",by:from,at:recv,text:body}],
         log:[[recv,"Email arrived in "+CS_GROUP+" · routed to "+csMbx(R.box).name+" ("+R.why+")"]]};
-      if(d) c.log.push([recv,"Assigned to "+csName(d.who)+" by work distribution ("+d.key+")"]);
+      if(d) c.log.push([recv,"Assigned to "+csName(d.who)+" by work distribution ("+d.key+")"]); else if(!off) csAutoOn(c,D.cases);
       D.cases.push(c); ch=true; }
     if(c.id!==no){ if(CSV.open===c.id) CSV.open=no; c.id=no; ch=true; }
     if(!c.sub){ let at=null, what="";
@@ -4594,9 +4602,9 @@ function renderCases(){ const p=$("p-cases"); if(!p) return; ibxAuto(); csSyncIb
     const D0=to?null:csDist(from+"\n"+subj+"\n"+body), owner=to||(D0&&D0.who)||null;
     const c={id:"Q-"+(2100+ALL.length+Math.floor(Math.random()*800)),mbx:R.box,why:R.why,rt,from,subj,body,recv:now,who:owner,direct:to||null,ab:to?"Sent direct to "+csName(to):D0?"Work distribution: "+D0.key+" → "+csName(D0.who):"",status:owner?"assigned":"new",msgs:[{dir:"in",by:from,at:now,text:body}],
       log:to?[[now,"Email sent direct to "+csMail(to)+" · pulled into the tool, routed to "+csMbx(R.box).name+" ("+R.why+") and assigned to "+csName(to)]]:[[now,"Email arrived in "+CS_GROUP+" · routed to "+csMbx(R.box).name+" ("+R.why+")"]]};
-    if(D0) c.log.push([now,"Assigned to "+csName(D0.who)+" by work distribution ("+D0.key+")"]);
+    if(D0) c.log.push([now,"Assigned to "+csName(D0.who)+" by work distribution ("+D0.key+")"]); else if(!to) csAutoOn(c,ALL);
     ALL.unshift(c); CSV.f="open"; const can=acc.includes(R.box)||c.who===CSV.me; CSV.open=can?c.id:null;
-    CSV.msg=`<b>${to?"Pulled in from "+esc(csName(to))+"'s own inbox":"Routed"} to ${esc(csMbx(R.box).name)}${to?", assigned to "+esc(csName(to)):D0?", assigned to "+esc(csName(D0.who))+" (work distribution: "+esc(D0.key)+")":", not assigned yet"}</b> <span class="note">· ${esc(R.why)}${can?"":` · ${esc(csName(CSV.me))} cannot open this box, so it is not in this list`}</span>`; csStore(); const m=CSV.msg; renderCases(); CSV.msg=m; };
+    CSV.msg=`<b>${to?"Pulled in from "+esc(csName(to))+"'s own inbox":"Routed"} to ${esc(csMbx(R.box).name)}${to?", assigned to "+esc(csName(to)):D0?", assigned to "+esc(csName(D0.who))+" (work distribution: "+esc(D0.key)+")":c.who?", auto-assigned to "+esc(csName(c.who))+" (available, fewest open cases)":", not assigned yet"}</b> <span class="note">· ${esc(R.why)}${can?"":` · ${esc(csName(CSV.me))} cannot open this box, so it is not in this list`}</span>`; csStore(); const m=CSV.msg; renderCases(); CSV.msg=m; };
   $("csReset").onclick=async()=>{ try{ ["chase","chaseSeed","ibxRead","ibxDone",CS_AVK].forEach(k=>localStorage.removeItem(k)); }catch(e){} AV=null; IBX.read=new Set(); IBX.done=new Set();
     let n=0; if(QT.isOwner||!QT.shared) n=await ibxDoReset(); CS=csSeed(); CSV.open=null; csStore(); renderCases(); CSV.msg=`<b>Demo reset.</b> <span class="note">Sample cases are back${n?" and "+n+" rehearsal items were removed":""}.</span>`; const m=CSV.msg; renderCases(); CSV.msg=m; };
   $("csGo").onclick=()=>ibxLoad(); $("csOffl").onclick=()=>ibxUse(IBX_OFFLINE,"offline"); csWireChase(p); avWire(p,renderCases);
@@ -4660,6 +4668,8 @@ function renderCmbx(){ const p=$("p-cmbx"); if(!p) return; const S=csSet(), L=cs
    ${CS_MBX.map(m=>`<tr><td class="mono">${esc(m.addr)}</td><td><b>${esc(m.name)}</b></td><td>${esc(m.who)}</td><td><input type="number" min="0.5" max="40" step="0.5" data-sla="${m.id}" value="${csSla(m.id)}" style="width:70px"> h</td><td>${CS_PEOPLE.filter(x=>csAcc(x.id).includes(m.id)).map(x=>esc(x.name)).join(", ")}</td><td>${L.filter(c=>c.mbx===m.id&&!c.sub).length}</td><td>${L.filter(c=>c.mbx===m.id&&!c.sub&&csState(c).st==="breach").length}</td></tr>`).join("")}</tbody></table></div></div>
   <div class="card"><h3>Routing from ${CS_GROUP}</h3><p class="note u-m-b2">Every email sent to the group mail lands in the tool as a case and goes to a team box. Rules are checked from the top; the first one that fits wins.</p><div class="csTblW"><table class="csTbl"><thead><tr><th>#</th><th>If</th><th>Goes to</th><th>Cases now</th></tr></thead><tbody>${CS_RULES.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.why)}</td><td><b>${esc(csMbx(r.box).name)}</b></td><td>${L.filter(c=>c.why===r.why).length}</td></tr>`).join("")}<tr><td>${CS_RULES.length+1}</td><td>Nothing fits</td><td><b>Ocean requests</b></td><td>${L.filter(c=>/No rule/.test(c.why||"")).length}</td></tr></tbody></table></div></div>
   <div class="card"><h3>Work distribution</h3><p class="note u-m-b2">Who owns which customer or work. If the email has one of these words (customer name, lane, port), the case goes straight to that person. Checked from the top. If nothing fits, Auto-assign gives it to the person with the fewest open cases.</p>
+   <label class="tg u-m-b2" style="font-size:var(--fs-sm)"><input type="checkbox" id="cmAuto"${S.auto?" checked":""}> Auto-assign every new request on arrival: to an available person who opens that mailbox, fewest open cases first, then the one who got a case longest ago. Nobody available: it waits in Not assigned for Pick next.</label>
+   <label class="tg u-m-b2" style="font-size:var(--fs-sm)"><input type="checkbox" id="cmEsc"${S.esc?" checked":""}> Escalate to the team lead when a request passes its SLA with no answer (once; the request stays with its owner)</label>
    <div class="csTblW"><table class="csTbl"><thead><tr><th>If the email has</th><th>Assign to</th><th></th></tr></thead><tbody id="cdRows">${(S.dist||[]).map(([k,w],i)=>`<tr><td><input type="text" data-dk="${i}" value="${esc(k)}" placeholder="e.g. Gulf Home Retail"></td><td><select data-dw="${i}">${CS_PEOPLE.map(x=>`<option value="${x.id}"${x.id===w?" selected":""}>${esc(x.name)}</option>`).join("")}</select></td><td><button class="mini bad" data-dd="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div>
    <div class="csBtns"><button class="mini" id="cdAdd">Add a line</button><button class="btn primary" id="cdSave">Save distribution</button><span class="note" id="cdSaveMsg" aria-live="polite"></span></div></div>
   <div class="card"><h3>Emails sent to a person directly</h3><p class="note u-m-b1h">A customer or sales may write to one person (for example you or a colleague) instead of ${CS_GROUP}. The tool still pulls it in as a case, routes it with the same rules, and assigns it to that person, so the SLA and KPIs count it.</p>
@@ -4676,6 +4686,7 @@ function renderCmbx(){ const p=$("p-cmbx"); if(!p) return; const S=csSet(), L=cs
    <div class="csBtns"><button class="btn primary" id="cmSave">Save</button><button class="mini" id="cmDef">Back to defaults</button><span class="note" id="cmMsg" aria-live="polite"></span></div></div>`;
   $("cmSave").onclick=()=>{ const o=csSet(); p.querySelectorAll("[data-sla]").forEach(i=>{ const v=+i.value; if(v>0) o.sla[i.dataset.sla]=v; });
     const g=id=>{ const el=$(id); return el?+el.value:0; }; if(g("cmE")>g("cmS")){ o.start=g("cmS"); o.end=g("cmE"); } o.target=g("cmT")||o.target||8; o.idle=g("cmI")||o.idle||5; { const a=$("cmAr"), x=$("cmArT"); if(a) o.ar=a.checked; if(x) o.arText=x.value.trim()||CS_AR_TXT; } csSave(o); renderCmbx(); $("cmMsg").textContent="Saved. SLA clocks use the new hours."; };
+  [["cmAuto","auto"],["cmEsc","esc"]].forEach(([id,k])=>{ const el=$(id); if(el) el.onchange=()=>{ const o=csSet(); o[k]=el.checked; csSave(o); }; });
   $("cmDef").onclick=()=>{ csSave({}); renderCmbx(); };
   const rd=()=>[...p.querySelectorAll("[data-dk]")].map(i=>[i.value.trim(),p.querySelector(`[data-dw="${i.dataset.dk}"]`).value]);
   $("cdAdd").onclick=()=>{ const o=csSet(); o.dist=rd().concat([["","me"]]); csSave(o); renderCmbx(); const L2=p.querySelectorAll("[data-dk]"); if(L2.length) L2[L2.length-1].focus(); };
