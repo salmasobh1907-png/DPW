@@ -629,6 +629,34 @@ body.rehearse .demoMenu{display:inline-block}
 .u-m-t2h{margin:var(--sp-2h) 0 0!important}
 .u-m-b2{margin:0 0 var(--sp-2)!important}
 .u-bad{color:var(--bad)!important}
+
+/* ===== Makeover (2 Dec 2026): every screen follows the "DP World Platform" design system =====
+   title 24/600 · lead 16/600 · body 14 · label 12/600 uppercase · figures in IBM Plex Mono, tabular */
+/* Header: solid bar, screen title in the system's "title" style (desktop) */
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+@media (min-width:821px){
+  .top h1{font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.01em;line-height:1.15}
+  .top .sub{font-size:var(--fs-xs);color:var(--muted)}
+}
+/* Rhythm: 20px between cards in a step, 16px inside a card */
+.pane{gap:var(--sp-5)}
+.card{border-radius:var(--r-lg)}
+/* Card titles in the "lead" style; nested cards one step smaller */
+.card>h3,.card>.sec-h{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.005em;line-height:1.35}
+.card .card>h3,.card .card>.sec-h{font-size:var(--fs-md)}
+/* Tables: one header style everywhere, quiet row hover, aligned figures */
+:is(.rbT,.csTbl,.pct,.opts,.tbl-wrap table) th{background:var(--surface-2);color:var(--muted);font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+:is(.rbT,.csTbl,.tbl-wrap table) tbody tr:hover>td{background:var(--surface-2)}
+td{font-variant-numeric:tabular-nums}
+/* KPI and "Needs you" tiles: same tile, label on top, figure in mono */
+.kpi .k{font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.rbN{flex:1 1 150px;box-shadow:var(--shadow);padding:var(--sp-3) var(--sp-4);gap:var(--sp-0)}
+.rbN b{font:500 var(--fs-xl)/1.15 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:0}
+.rbN.warn b{color:var(--warn)}.rbN.bad b{color:var(--bad)}
+button.rbN:hover{border-color:var(--accent)}
+/* Controls: the system's 36px control height on desktop (touch screens already use 44px) */
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select){min-height:36px;border-radius:var(--r-md)}
+textarea{border-radius:var(--r-md)}
 </style>
 </head>
 <body>

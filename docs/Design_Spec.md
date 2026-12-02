@@ -51,9 +51,13 @@ Font: Inter (body), IBM Plex Mono (request numbers, codes). Weights 400, 500, 60
 | `--fs-xs` | 12px | Chips, table meta, captions (the smallest text anywhere) |
 | `--fs-sm` | 13px | Buttons, table cells, form labels |
 | `--fs-md` | 14px | Body text |
-| `--fs-lg` | 16px | Page title, card titles |
+| `--fs-lg` | 16px | Card titles (lead); page title on phones |
 | `--fs-xl` | 20px | KPI numbers |
-| `--fs-2xl` | 24px | Large KPI numbers, dialog titles |
+| `--fs-2xl` | 24px | Screen title on desktop, large KPI numbers |
+
+Table headers: `--fs-xs`, 600, uppercase, letter-spacing .06em, `--muted` on `--surface-2`.
+Tile and KPI labels use the same label style; tile figures use IBM Plex Mono with tabular numerals.
+Fields and buttons: at least 36px tall on desktop, 44px on touch screens.
 
 ### Spacing, radius, shadow
 
