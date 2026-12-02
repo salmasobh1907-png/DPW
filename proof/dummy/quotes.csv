@@ -1,0 +1,41 @@
+quote_ref,quote_date,customer,pol,pod,eq,qty,key_account,urgent,quoted_carrier,quoted_ocean_total,quoted_surcharges_total,quoted_local_total,quoted_all_in,sell_ocean_per_container,status,lost_reason
+Q-D001,2026-09-23,Dummy customer 2,Damietta,Piraeus,40HC,1,,,Sahara Feeder,1550,0,291,1841,1600,won,
+Q-D002,2026-10-21,Dummy customer 3,Port Said East,Rotterdam,40HC,1,,,Nile Star,1550,150,231,1931,1600,won,
+Q-D003,2026-09-24,Dummy customer 4,Port Said East,Rotterdam,40HC,1,,,Sahara Feeder,2225,150,291,2666,2275,open,
+Q-D004,2026-10-16,Dummy customer 5,Sokhna,Jeddah,40HC,1,,,Aurora Lines,2225,0,206,2431,2275,won,
+Q-D005,2026-11-17,Dummy customer 6,Damietta,Piraeus,40HC,5,,,Nile Star,8375,500,906,9781,1725,won,
+Q-D006,2026-08-07,Dummy customer 7,Alexandria,Mersin,40HC,5,,,Nile Star,10750,0,1331,12081,2200,won,
+Q-D007,2026-10-21,Dummy customer 1,Port Said East,Rotterdam,40HC,2,,,Orion Lines,3150,200,551,3901,1625,open,
+Q-D008,2026-06-21,Dummy customer 2,Sokhna,Jeddah,40HC,1,,,Aurora Lines,1725,250,246,2221,1775,lost,
+Q-D009,2026-06-07,Dummy customer 3,Alexandria,Mersin,40HC,2,yes,,Nile Star,3050,300,461,3811,1575,open,
+Q-D010,2026-08-10,Dummy customer 4,Damietta,Piraeus,40HC,1,,,Nile Star,1525,0,246,1771,1575,open,
+Q-D011,2026-11-14,Dummy customer 5,Damietta,Piraeus,40HC,2,,yes,Orion Lines,3300,0,551,3851,1700,won,
+Q-D012,2026-11-13,Dummy customer 6,Sokhna,Jebel Ali,40HC,2,,,Delta Marine,3450,300,551,4301,1775,won,
+Q-D013,2026-11-07,Dummy customer 7,Sokhna,Jeddah,40HC,5,,,Aurora Lines,10750,0,906,11656,2200,open,
+Q-D014,2026-07-20,Dummy customer 1,Alexandria,Mersin,40HC,5,,,Delta Marine,8875,750,906,10531,1825,won,
+Q-D015,2026-09-20,Dummy customer 2,Sokhna,Jeddah,40HC,5,,,Delta Marine,9000,500,1031,10531,1850,lost,price
+Q-D016,2026-09-05,Dummy customer 3,Sokhna,Jeddah,40HC,1,,,Orion Lines,1700,100,231,2031,1750,open,
+Q-D017,2026-09-09,Dummy customer 4,Alexandria,Mersin,40HC,2,,,Orion Lines,4150,0,461,4611,2125,won,
+Q-D018,2026-08-07,Dummy customer 5,Sokhna,Jeddah,40HC,1,yes,,Delta Marine,1925,0,206,2131,1975,won,
+Q-D019,2026-06-13,Dummy customer 6,Sokhna,Jeddah,40HC,2,,,Sahara Feeder,3400,0,431,3831,1750,won,
+Q-D020,2026-06-03,Dummy customer 7,Sokhna,Jeddah,40HC,2,,,Orion Lines,3950,500,431,4881,2025,won,
+Q-D021,2026-07-03,Dummy customer 1,Damietta,Piraeus,40HC,1,,,Orion Lines,1950,150,231,2331,2000,lost,price
+Q-D022,2026-08-10,Dummy customer 2,Damietta,Piraeus,40HC,5,,yes,Sahara Feeder,9000,0,906,9906,1850,won,
+Q-D023,2026-06-12,Dummy customer 3,Sokhna,Jeddah,40HC,2,,,Aurora Lines,3450,0,551,4001,1775,open,
+Q-D024,2026-11-24,Dummy customer 4,Sokhna,Jeddah,40HC,5,,,Delta Marine,7750,0,1106,8856,1600,open,
+Q-D025,2026-11-19,Dummy customer 5,Port Said East,Rotterdam,40HC,1,,,Aurora Lines,1600,0,231,1831,1650,lost,price
+Q-D026,2026-10-07,Dummy customer 6,Damietta,Piraeus,40HC,5,,,Aurora Lines,11375,0,906,12281,2325,lost,
+Q-D027,2026-10-17,Dummy customer 7,Alexandria,Mersin,40HC,1,yes,,Aurora Lines,1925,0,246,2171,1975,lost,price
+Q-D028,2026-07-03,Dummy customer 1,Alexandria,Mersin,40HC,1,,,Delta Marine,2000,0,291,2291,2050,lost,
+Q-D029,2026-06-15,Dummy customer 2,Damietta,Piraeus,40HC,2,,,Aurora Lines,3150,500,461,4111,1625,lost,price
+Q-D030,2026-10-20,Dummy customer 3,Sokhna,Jeddah,40HC,2,,,Aurora Lines,3150,300,431,3881,1625,lost,
+Q-D031,2026-08-18,Dummy customer 4,Alexandria,Mersin,40HC,1,,,Sahara Feeder,1750,250,231,2231,1800,won,
+Q-D032,2026-07-14,Dummy customer 5,Sokhna,Jeddah,40HC,2,,,Delta Marine,4200,0,461,4661,2150,won,
+Q-D033,2026-09-23,Dummy customer 6,Sokhna,Jebel Ali,40HC,2,,yes,Delta Marine,4250,300,551,5101,2175,won,
+Q-D034,2026-11-23,Dummy customer 7,Port Said East,Rotterdam,40HC,1,,,Orion Lines,1900,150,291,2341,1950,open,
+Q-D035,2026-09-11,Dummy customer 1,Port Said East,Rotterdam,40HC,1,,,Nile Star,1525,100,246,1871,1575,lost,price
+Q-D036,2026-07-24,Dummy customer 2,Sokhna,Jeddah,40HC,2,yes,,Aurora Lines,3200,0,551,3751,1650,won,
+Q-D037,2026-08-06,Dummy customer 3,Sokhna,Jebel Ali,40HC,2,,,Nile Star,3150,300,431,3881,1625,won,
+Q-D038,2026-06-08,Dummy customer 4,Damietta,Piraeus,40HC,1,,,Orion Lines,2225,0,246,2471,2275,open,
+Q-D039,2026-08-12,Dummy customer 5,Sokhna,Jebel Ali,40HC,2,,,Aurora Lines,3600,0,461,4061,1850,won,
+Q-D040,2026-07-05,Dummy customer 6,Sokhna,Jeddah,40HC,2,,,Delta Marine,3200,0,431,3631,1650,lost,

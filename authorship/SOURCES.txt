@@ -1,0 +1,12 @@
+Sources read for 1_OWNERSHIP.md (Egyptian Law No. 82 of 2002, Book Three, Copyright):
+
+- WIPO Lex, Law No. 82 of 2002 on the Protection of Intellectual Property Rights, Egypt
+  https://www.wipo.int/wipolex/en/legislation/details/22066
+- Official English translation, full Book Three text (Articles 138-188)
+  https://en.wikisource.org/wiki/Egyptian_Copyright_Law
+- Andersen Egypt, Law No. 82 of 2002 (PDF)
+  https://eg.andersen.com/wp-content/uploads/2025/10/Law-No.-82-of-2002.pdf
+
+Read on 2026-12-01. Article numbers quoted in 1_OWNERSHIP.md were checked against the
+Wikisource full text. Translations differ slightly between sources; confirm the exact
+Arabic wording in the Official Gazette with a lawyer before relying on it.
